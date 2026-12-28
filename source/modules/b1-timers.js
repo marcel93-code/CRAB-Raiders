@@ -9,7 +9,7 @@ const TRAIN_BASE={...CFG.train},TRAIN_F=[.1,.25,.5,1,1.5,2];
 for(const k in TRAIN_BASE)Object.defineProperty(CFG.train,k,{enumerable:true,get:()=>TRAIN_BASE[k]*TRAIN_F[HL()]});
 const RESEARCH_MS=[MN,15*MN,HR,6*HR,12*HR,24*HR];
 // gathering: a building now holds hours of its own work instead of half a minute
-const SLOW=.15,FILL=[600,3600,7200,14400,21600,28800];
+const SLOW=.03,FILL=[8,8,9,10,11,12].map(h=>h*3600);
 const fastRate=rate;rate=h=>fastRate(h)*SLOW;
 const smallCap=hcap;hcap=h=>{if(!B[h.k].get)return smallCap(h);return Math.max(30*(h.l||1),Math.ceil(rate(h)*FILL[HL()]*(h.path==='b'?2:1)))};
 // one building team; three joust wins earn a second one

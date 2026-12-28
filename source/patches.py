@@ -59,3 +59,18 @@ _times()
 
 # the game is now called Crab Raiders (the save keeps its old internal name, so cities carry over)
 assert s.count('<title>Castle Shores</title>')==1;s=s.replace('<title>Castle Shores</title>','<title>Crab Raiders</title>')
+
+# pace: new upgrade and hall prices, hourly figures, no extra attacks while away
+def _pace():
+    global s
+    def r(a,b):
+        global s
+        assert s.count(a)==1,('pace',a[:80],s.count(a)); s=s.replace(a,b)
+    r("const c=Object.fromEntries(Object.entries(B[h.k].c).map(([r,v])=>[r,v*2**h.l]));c.food=(c.food||0)+10*2**(h.l-1);if(h.l>=2)c.stone=(c.stone||0)+10*h.l;if(h.l>=3)c.sand=(c.sand||0)+5*h.l;const wallish","const c=paceUp(h);const wallish")
+    r("up=Object.fromEntries(Object.entries({wood:100,stone:80,food:60,gold:50}).map(([k,v])=>[k,v*2**hl]));","up=paceHall();")
+    r("rate(h)*60:0),0)","rate(h)*3600:0),0)")
+    r("line('Per minute (estimates for workers)')","line('Per hour (estimates for workers)')")
+    r("s.seen&&Date.now()-s.seen>144e5","false")
+_pace()
+assert 'h.n?rate(h)*60:0' in s
+s=s.replace('h.n?rate(h)*60:0','h.n?rate(h)*3600:0').replace('fish (food) per minute','fish (food) per hour')
