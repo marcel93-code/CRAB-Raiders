@@ -1,0 +1,23 @@
+// ===== Field battles: two armies on open ground. Replaces the castle assault battle mode. =====
+// All battle balance lives in F2. University upgrades and buildings multiply these through modifiers().
+const F2={max:30,x:23,z:21,
+units:{smith:{n:'Swordsmen',one:'swordsman',i:'⚔️',type:'sword',hp:430,atk:6.5,def:22,cd:1.25,v:2.7,r:1.7,block:.25},
+spear:{n:'Pikemen',one:'pikeman',i:'🔱',type:'pike',hp:390,atk:6,def:18,cd:1.3,v:2.4,r:2.6,block:.12},
+archery:{n:'Archers',one:'archer',i:'🏹',type:'archer',hp:170,atk:8,def:4,cd:2.1,v:2.8,r:14,block:0},
+stable:{n:'Crab Riders',one:'crab rider',i:'🦀',type:'rider',hp:760,atk:10,def:24,cd:1.35,v:4.6,r:2.1,block:.1},
+heavy:{n:'Heavy guard',one:'heavy guard',i:'🔨',type:'heavy',hp:820,atk:11,def:30,cd:2,v:2,r:2,block:.3}},
+// attacker type -> defender type
+counter:{sword:{archer:1.6,pike:.9,rider:.85},archer:{pike:1.5,rider:.8,heavy:.7,sword:.85},pike:{rider:1.7,sword:1.25,archer:.9},rider:{sword:1.45,archer:1.6,pike:.65},heavy:{sword:1.15,pike:1.15}},
+flank:1.2,rear:1.4,block:.25,
+charge:{run:3.5,speed:1.55,mult:{rider:2.8,heavy:1.8,sword:1.5,pike:1.3,archer:1},cool:9},
+brace:{dmg:7,stun:1.8},
+forms:{line:{n:'Line',i:'➖',take:.95},shield:{n:'Shield wall',i:'🛡️',arrows:.55,take:.9,speed:.7,block:.15},triplex:{n:'Triplex acies',i:'☰',take:.9,deal:1.05},checker:{n:'Checkerboard',i:'▚',arrows:.75,speed:1.1},wedge:{n:'Wedge',i:'▲',deal:1.15,take:1.05,charge:1.25,speed:1.05},pike:{n:'Pike wall',i:'🔱',take:.85,speed:.55},circle:{n:'Circle',i:'⭕',noflank:1,take:.93,speed:.6},flank:{n:'Flanking',i:'↔️',flank:1.3},custom:{n:'Custom',i:'✋'}},
+terrain:{hill:{n:'Hill',c:'#c2a552',range:3,shot:1.2,melee:1.1},forest:{n:'Forest',c:'#6f9148',arrow:.5,speed:.85,nocharge:1,sight:-3},mud:{n:'Mud',c:'#7a5a38',speed:.55,nocharge:1},rock:{n:'Rocks',c:'#8d939b',block:1},water:{n:'River',c:'#3a9fc4',block:1}},
+unlock:{fireball:1,meteor:1,heal:2,frost:3,cry:4,ward:5,chain:6,blink:7,summon:8,quake:9},maxLevel:10,
+spell:{fireball:{cost:0,cd:.7,d:48,range:18,area:.8},meteor:{cost:60,cd:22,d:230,range:18,area:3.6},chain:{cost:30,cd:9,d:90,range:16,area:1.4,jumps:4},frost:{cost:30,cd:14,range:16,area:4.5,freeze:3},heal:{cost:35,cd:13,heal:170,area:7},ward:{cost:30,cd:18,area:8,dur:8,take:.45},cry:{cost:25,cd:18,area:10,dur:9,deal:1.3},blink:{cost:15,cd:6,range:11,area:.9},quake:{cost:50,cd:28,d:80,range:15,area:5.5,stun:2},summon:{cost:50,cd:35,range:12,area:2,count:3,life:25}},
+maps:[{n:'Green Meadow',ground:'#a9c46c',tip:'Open ground: good for Crab Rider charges.',t:[['forest',-19,0,3.5],['forest',19,-2,3.5]]},
+{n:'Twin Hills',ground:'#b9bd6e',tip:'Hills give archers more range and damage.',t:[['hill',-10,7,4.5],['hill',10,-7,4.5],['hill',-12,-9,3],['mud',9,6,2.5]]},
+{n:'Whispering Forest',ground:'#8fb060',tip:'Trees stop many arrows and every charge.',t:[['forest',-8,1,4],['forest',9,-1,4],['forest',-19,-8,3],['forest',19,8,3]]},
+{n:'Stony Pass',ground:'#bfae7c',tip:'Rocks make narrow ways: hold them with Pikemen.',t:[['rock',-7,0,2.6],['rock',-10.5,1,2.4],['rock',-14,0,2.6],['rock',7,0,2.6],['rock',10.5,-1,2.4],['rock',14,0,2.6],['hill',0,-12,3.5]]},
+{n:'River Crossing',ground:'#a9c46c',tip:'Only two fords cross the river.',river:[[-12,3],[10,3]],t:[['hill',0,10,3.5],['mud',-12,4,2.2]]},
+{n:'Broken Coast',ground:'#d9c27e',tip:'Hill, mud, trees and rocks together.',t:[['hill',-13,2,4],['mud',0,2,3.5],['forest',13,-1,4],['rock',7,6,1.8],['rock',-6,-7,1.8]]}]};
