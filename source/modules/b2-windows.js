@@ -59,11 +59,11 @@ if(!blocked){const act=fn=>()=>{fn(k);wnote=$('msg').textContent;save();ui();dra
 // upgrading from the list uses the same button the building itself shows, so the rules stay the same
 function upgradeHut(h){silent=true;skipUni=true;select(h.x,h.z);const b=[...($('msg').children||[])].find(e=>e.textContent.startsWith('⬆️ Upgrade to level'));if(b){const had=!!h.job;b.onclick();wnote=h.job&&!had?'Upgrade started: '+B[h.k].n+'.':$('msg').textContent.split('✥')[0]}else wnote=$('msg').textContent;sel=null;say('');silent=false;skipUni=false;drawWin(true)}
 function drawUp(){winHead('⬆️ Upgrade · builders '+busy()+'/'+teams()+' busy');if(wnote)we(win,'div',wnote,'wnote');const hl=s.hl||0;
-if(s.hallJob)card(win,'🏰','City hall',[()=>s.hallJob?'Upgrading: '+dur(s.hallJob.end-Date.now())+' left':'Done']);else if(hl<5){const up=HALL_UP(),need=hallNeed(),a=card(win,'🏰','City hall · level '+(hl+1)+' → '+(hl+2),[need||price(up)+' · '+dur(hallMs(hl))],need?'locked':(can(up)?'':'poor'));
+if(s.hallJob)card(win,'🏰','City hall',[()=>s.hallJob?'Upgrading: '+dur(s.hallJob.end-Date.now())+' left':'Done']);else if(hl<5){const up=HALL_UP(),need=hallNeed(),a=card(win,'🏰','City hall · level '+(hl+1)+' → '+(hl+2),[need||price(up)+' · '+dur(hallMs(hl))+missing(up)],need?'locked':(can(up)?'':'poor'));
 if(!need)wbtn(a,'Upgrade',()=>{const b=[...$('menu').children].find(e=>e.textContent.startsWith('🏰 Upgrade city hall'));if(b){b.onclick();wnote=$('msg').textContent;say('')}drawWin(true)})}else card(win,'🏰','City hall',['Highest level']);
 const list=s.huts.filter(h=>!h.build&&!isW(h)&&!isDeco(h)&&h.k!=='road'&&(h.l||1)<5),top=hl+1,rank=h=>(h.job?0:h.dmg?3:h.l>=top?2:1)*10+h.l;list.sort((a,b)=>rank(a)-rank(b));
 if(!list.length)we(win,'p','Nothing to upgrade yet. Build something first.');
-for(const h of list){const capped=h.l>=top,c=upCost(h),a=card(win,B[h.k].i||'🏠',B[h.k].n+' · level '+h.l+(capped?'':' → '+(h.l+1)),[h.job?()=>h.job?'In progress: '+dur(h.job.end-Date.now())+' left':'Done':h.dmg?'Damaged: repair it first':capped?'Upgrade the city hall first':info({...h,l:h.l+1}),!h.job&&!capped&&!h.dmg?price(c)+' · '+dur(upMs(h.l+1)):''],h.job?'':capped||h.dmg?'locked':can(c)?'':'poor');
+for(const h of list){const capped=h.l>=top,c=upCost(h),a=card(win,B[h.k].i||'🏠',B[h.k].n+' · level '+h.l+(capped?'':' → '+(h.l+1)),[h.job?()=>h.job?'In progress: '+dur(h.job.end-Date.now())+' left':'Done':h.dmg?'Damaged: repair it first':capped?'Upgrade the city hall first':info({...h,l:h.l+1}),!h.job&&!capped&&!h.dmg?price(c)+' · '+dur(upMs(h.l+1))+missing(c):''],h.job?'':capped||h.dmg?'locked':can(c)?'':'poor');
 if(h.job)wbtn(a,'⏩ Speed up',()=>openWin('bag'));else if(!capped&&!h.dmg)wbtn(a,'Upgrade',()=>upgradeHut(h))}}
 // ---- Bag: speed-ups, shards, decorations ----
 const BOOSTS=[['boost','5 min',3e5],['boost1h','1 hour',36e5],['boost3h','3 hours',108e5]];
@@ -87,15 +87,15 @@ const winHub=hubTools;hubTools=function(){winHub();showSel()};
 // ---- The first ten steps ----
 const hasBuilt=k=>s.huts.some(h=>h.k===k&&!h.build),hasCrew=k=>s.huts.some(h=>h.k===k&&!h.build&&h.n>0),armySize=()=>Object.values(s.army||{}).reduce((a,n)=>a+n,0);
 const STEPS=[
-{t:'Build a wood hut',how:'Tap 🔨 Build, choose Wood hut, then tap the ground near the driftwood.',ok:()=>hasBuilt('wood'),win:{boost:2,food:30}},
+{t:'Build a wood hut',how:'Tap the 🏰 button, then 🔨 Build, choose Wood hut, then tap the ground near the driftwood.',ok:()=>hasBuilt('wood'),win:{boost:2,food:30}},
 {t:'Send a villager to the wood hut',how:'Tap your wood hut, then ➕ Villager.',ok:()=>hasCrew('wood'),win:{boost:2,wood:20,food:20}},
 {t:'Build a Fishing Hut and give it a villager',how:'Build it on the shore, then tap it and press ➕ Villager.',ok:()=>hasCrew('fish'),win:{boost:2,wood:30,food:10}},
-{t:'Build a living hut',how:'🔨 Build → Living hut. It makes room for more people.',ok:()=>hasBuilt('house'),win:{boost:3,food:30}},
+{t:'Build a living hut',how:'🏰 button → Build → Living hut. It makes room for more people.',ok:()=>hasBuilt('house'),win:{boost:3,food:30}},
 {t:'Collect what your workers made',how:'Tap the bubble over a building when it appears.',ok:()=>!!s.gCollect,win:{boost:2,wood:30,food:20}},
-{t:'Build a stone quarry and give it a villager',how:'🔨 Build → Stone quarry, then ➕ Villager.',ok:()=>hasCrew('stone'),win:{boost:3,wood:50,food:20}},
-{t:'Build an Archery',how:'🔨 Build → War → Archery.',ok:()=>hasBuilt('archery'),win:{boost1h:1,wood:30,food:30,gold:20}},
-{t:'Train your first soldier',how:'Tap 🛡️ Army and press Train 1 next to the archer.',ok:()=>armySize()>0||(s.train||[]).length>0,win:{boost1h:2,wood:350,food:450,gold:300}},
-{t:'Start a battle',how:'Tap ⚔️ Campaign. Choose a side, pick a troop and tap the field to place it. Then press ⚔️ Start battle. During the fight: Charge sends everyone in, Hold keeps them in place, Follow me brings them to your hero, Fall back retreats.',ok:()=>!!s.gBattle,win:{boost1h:1,boost:3,food:100,wood:60}},
+{t:'Build a stone quarry and give it a villager',how:'🏰 button → Build → Stone quarry, then ➕ Villager.',ok:()=>hasCrew('stone'),win:{boost:3,wood:50,food:20}},
+{t:'Build an Archery',how:'🏰 button → Build → War → Archery.',ok:()=>hasBuilt('archery'),win:{boost1h:1,wood:30,food:30,gold:20}},
+{t:'Train your first soldier',how:'Tap 🏰, then 🛡️ Army, and press Train 1 next to the archer.',ok:()=>armySize()>0||(s.train||[]).length>0,win:{boost1h:2,wood:350,food:450,gold:300}},
+{t:'Start a battle',how:'Tap 🏰, then ⚔️ Battle, then Go to the battlefield. Choose a side, pick a troop and tap the field to place it. Then press ⚔️ Start battle. During the fight: Charge sends everyone in, Hold keeps them in place, Follow me brings them to your hero, Fall back retreats.',ok:()=>!!s.gBattle,win:{boost1h:1,boost:3,food:100,wood:60}},
 {t:'Win your first battle',how:'Build more living huts and train villagers, so you have room for about 11 archers and 8 swordsmen. Keep archers behind your swordsmen, and use spearmen against Crab Riders. Retrying costs only the soldiers you lose.',ok:()=>(s.clevel||1)>1,win:{boost3h:1,boost1h:2,wood:150,stone:120,food:100,gold:80}}];
 const WIN_NAME={boost:n=>'⏩ '+n+' speed-up'+(n>1?'s':'')+' of 5 minutes',boost1h:n=>'⏩ '+n+' speed-up'+(n>1?'s':'')+' of 1 hour',boost3h:n=>'⏩ '+n+' speed-up'+(n>1?'s':'')+' of 3 hours',wood:n=>'🪵 '+n+' wood',food:n=>'🐟 '+n+' food',stone:n=>'🪨 '+n+' stone',gold:n=>'🪙 '+n+' gold'};
 function grant(w){for(const k in w)if(k.startsWith('boost'))s[k]=(s[k]||0)+w[k];else s.res[k]=(s.res[k]||0)+w[k]}// guide gifts may go above the storage limit
@@ -110,7 +110,7 @@ let guideShown='';
 function guide(){if(!s.hub||war)return;if(!s.guide){// first time: an existing city gets credit for what it already did, in one go
 s.guide={done:[]};if((s.hl||0)>0||armySize()>0){s.gCollect=true}if((s.clevel||1)>1)s.gBattle=true;const done=STEPS.map((g,i)=>[g,i]).filter(([g])=>g.ok());if(done.length){const sum={};for(const [g,i] of done){s.guide.done.push(i);for(const k in g.win)sum[k]=(sum[k]||0)+g.win[k]}grant(sum);celebrate('Welcome back!','Your city had already done '+done.length+' of the 10 first steps.',Object.keys(sum).map(k=>WIN_NAME[k](sum[k])))}save()}
 if(s.guide.off){guideBar.style.display='none';return}
-STEPS.forEach((g,i)=>{if(!s.guide.done.includes(i)&&g.ok()){s.guide.done.push(i);grant(g.win);celebrate('Well done!','Step '+(i+1)+' of 10 complete: '+g.t+'.'+(i===9?' Now upgrade your city hall to level 2 (🏰 Castle). Your reward pays for it.':''),Object.keys(g.win).map(k=>WIN_NAME[k](g.win[k])));save();ui()}});
+STEPS.forEach((g,i)=>{if(!s.guide.done.includes(i)&&g.ok()){s.guide.done.push(i);grant(g.win);celebrate('Well done!','Step '+(i+1)+' of 10 complete: '+g.t+'.'+(i===9?' Now upgrade your city hall to level 2 (🏰 button → Castle). Your reward pays for it.':''),Object.keys(g.win).map(k=>WIN_NAME[k](g.win[k])));save();ui()}});
 const next=STEPS.findIndex((g,i)=>!s.guide.done.includes(i));if(next<0){guideBar.style.display='none';return}guideBar.style.display='';const t='📜 '+(next+1)+'/10 · '+STEPS[next].t;if(t!==guideShown){guideShown=t;guideBar.innerHTML='';we(guideBar,'span',t);wbtn(guideBar,'How?',()=>showHow(next))}}
 const guideGoals=goals;goals=function(){if(s.hub&&!(s.guide&&(s.guide.off||s.guide.done.length>=10))){$('goal').textContent='';return}guideGoals()};
 const guideCollect=collect;collect=function(h){const r=resOf(h),before=s.res[r];guideCollect(h);if(s.res[r]>before)s.gCollect=true};

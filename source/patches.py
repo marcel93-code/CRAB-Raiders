@@ -74,3 +74,6 @@ def _pace():
 _pace()
 assert 'h.n?rate(h)*60:0' in s
 s=s.replace('h.n?rate(h)*60:0','h.n?rate(h)*3600:0').replace('fish (food) per minute','fish (food) per hour')
+
+assert s.count("'% per trip, holds '+30*l+' '+g")==1
+s=s.replace("'% per trip, holds '+30*l+' '+g","'% faster, stores '+FILL[HL()]/3600+' hours of work'")
