@@ -1,4 +1,3 @@
-
 // ---- Levels you can see: sandy, wood, stone, metal, gold ----
 const LV_C=['#dcc48a','#a9713c','#b9bec6','#7d93ab','#f2c14a'],lvDeco=new Map();
 function lvBuild(h){const l=Math.min(5,h.l||1),c=LV_C[l-1],g=new T.Group();sc.add(g);const hall=h.k==='hub',big=h.k==='house'||h.k==='smith'||h.k==='archery'||h.k==='stable';
@@ -7,7 +6,7 @@ const flag=(x,z)=>{add(g,'cyl','#6b4222',x,1.2+.12*l,z,.09,2.4+.24*l);add(g,'box
 flag(-1.7,1.5);if(hall&&l>=3)flag(1.7,1.5);
 if(big&&l>=3)mdl(g,'homeA',2,0,-.9,1.15,-.5);if(big&&l>=4)mdl(g,'homeB',-2,0,-.9,1.25,.5);
 g.position.set(h.x,H(h.x,h.z),h.z);return g}
-const lvShown=h=>!h.build&&!h.small&&!h.gift&&!isW(h)&&!isDeco(h)&&h.k!=='road'&&h.k!=='board';
+const lvShown=h=>!h.build&&!h.small&&!h.gift&&!isW(h)&&!isLook(h)&&h.k!=='road'&&h.k!=='board';
 function lvMarks(){const want=new Set();if(!war&&s.hub)for(const h of s.huts){if(!lvShown(h))continue;const key=h.k+','+h.x+','+h.z+','+(h.l||1);want.add(key);if(!lvDeco.has(key))lvDeco.set(key,lvBuild(h))}
 if(!war&&s.hub&&!s.hallGift){const key='hall,'+(s.hl||0);want.add(key);if(!lvDeco.has(key)){const g=lvBuild({k:'hub',x:s.hub[0],z:s.hub[1],l:1+(s.hl||0)});g.scale.set(1.6,1.6,1.6);lvDeco.set(key,g)}}
 for(const [k,g] of lvDeco)if(!want.has(k)){sc.remove(g);lvDeco.delete(k)}}
@@ -29,3 +28,4 @@ for(const [k,g] of gifts)if(!want.has(k)){sc.remove(g);gifts.delete(k)}
 s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m)return;if(h.gift)m.visible=false;else if(m.userData.gifted)m.visible=true;m.userData.gifted=!!h.gift});if(meshes[0])meshes[0].visible=!s.hallGift}
 function openGift(q){const h=q.h;if(h)delete h.gift;else delete s.hallGift;save();lvGifts();celebrate(h?B[h.k].n+' is ready!':'Your city hall grew!',h?'Level '+(h.l||1):'City hall level '+(1+(s.hl||0))+'. Room for 5 more people.',[h?B[h.k].i+' '+B[h.k].n+' · level '+(h.l||1):'🏰 More room in your city'])}
 const lvSel=select;select=function(x,z){if(!silent&&!war&&!tool&&!moving){const q=giftList().find(q=>Math.hypot(q.x-x,q.z-z)<(q.h?2.8:4.5));if(q)return openGift(q)}lvSel(x,z)};
+

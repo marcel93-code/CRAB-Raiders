@@ -17,8 +17,8 @@ for(const list of quarters)if(list.length){const one=fuse(list);one.castShadow=f
 // grass, flowers and shore stones: lifted onto the ground and fused
 {const still=deco.children.filter(c=>c.isMesh);if(still.length>20){for(const c of still){c.position.y+=natural(c.position.x,c.position.z);c.updateWorldMatrix(true,false)}for(const half of [still.filter(c=>c.position.x<0),still.filter(c=>c.position.x>=0)]){const one=fuse(half);one.castShadow=false;sc.add(one)}for(const c of still)deco.remove(c)}}
 // the sea foam strips are drawn all at once
-if(T.InstancedMesh&&foam.length){const sheet=new T.InstancedMesh(foam[0].geometry,new T.MeshLambertMaterial({color:'#e8fbff'}),foam.length);sheet.frustumCulled=false;sc.add(sheet);for(const f of foam)sc.remove(f);
-const foamDress=dressUp;dressUp=function(){foamDress();foam.forEach((f,i)=>{f.updateMatrix();sheet.setMatrixAt(i,f.matrix)});sheet.instanceMatrix.needsUpdate=true}}
+if(T.InstancedMesh&&foam.length){const sheet=new T.InstancedMesh(foam[0].geometry,new T.MeshLambertMaterial({color:'#e8fbff'}),foam.length);sheet.frustumCulled=false;sheet.visible=false;sc.add(sheet);for(const f of foam)sc.remove(f);
+const foamDress=dressUp;dressUp=function(){foamDress()}}
 // villagers and city soldiers: still body parts become one piece each, legs keep swinging
 function fusePerson(c){if(c.m.userData.fused!==true){c.m.userData.fused=true;for(const l of c.m.legs)fuseGroup(l);fuseGroup(c.m,o=>o===c.m.load||o===c.gear||c.m.legs.includes(o)||o.isGroup)}
 if(c.gear&&!c.gear.userData.fused){c.gear.userData.fused=true;fuseGroup(c.gear,o=>o.isGroup);for(const g of c.gear.children)if(g.isGroup)fuseGroup(g,o=>o.isGroup)}}

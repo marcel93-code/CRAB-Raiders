@@ -16,7 +16,7 @@ function cityStructures(){const add2=(k,x,z,hp,extra={},src)=>{const m=building(
 add2('hall',0,0,1e9);for(const h of s.huts){const x=h.x-s.hub[0],z=h.z-s.hub[1],l=h.l||1;if(Math.abs(x)>18||Math.abs(z)>18)continue;const q=.6+.4*l;
 if(isW(h))add2(h.k,x,z,({sandwall:700,rwall:1600}[h.k]||1100)*q*(1+.2*lvl('reinforce')),{},h);else if(h.k.endsWith('tower'))add2(h.k,x,z,1200*q,{d:(h.k==='tower'?16:10)*q,r:12},h);else add2(h.k,x,z,1e9,{},h)}
 link(war.st.filter(o=>isFort(o.k)).map(o=>({k:o.k,x:o.m.position.x,z:o.m.position.z,m:o.m})));for(const o of war.st){if(o.k==='gatewall'&&o.src&&o.src.gp!==undefined){const rot=o.m.rotation.y;gateLook(o.m,o.src.gp);o.m.rotation.y=rot}try{squash(o.m,[o.bar,o.m.userData.door,...flags])}catch(e){}}}
-function armyCounts(){const have={};for(const k of F2K)have[k]=war.test?{smith:9,spear:7,archery:8,stable:4,heavy:2}[k]:(s.army||{})[k]||0;const total=F2K.reduce((a,k)=>a+have[k],0),n={};let left=Math.min(F2.max,total);
+function armyCounts(){const have={};for(const k of F2K)have[k]=war.test?{smith:9,spear:7,archery:8,stable:4,heavy:0}[k]:(s.army||{})[k]||0;const total=F2K.reduce((a,k)=>a+have[k],0),n={};let left=Math.min(F2.max,total);
 for(const k of F2K){n[k]=Math.min(left,have[k],Math.round(have[k]*Math.min(1,F2.max/Math.max(1,total))));left-=n[k]}for(const k of F2K)while(left>0&&n[k]<have[k]){n[k]++;left--}return n}
 begin=function(){f2Clean();const L=s.clevel||1,test=testing,defend=defending;sc2.children.filter(c=>c.type==='Group'&&c!==extraSc).forEach(c=>sc2.remove(c));while(extraSc.children.length)extraSc.remove(extraSc.children[0]);for(const f of fx)sc2.remove(f.m);fx=[];for(const f of floats)f.e.remove?.();floats.length=0;for(const t of tiles)t.visible=false;
 const map=defend?{n:'Your city',t:[],tip:'Your walls and gates protect you. Defeat every raider.'}:F2.maps[test?f2Map:(L-1)%F2.maps.length];
@@ -25,12 +25,12 @@ if(defend)cityStructures();f2Ground();f2Grids();
 const a=defend?((s.raids||0)*2.4)%6.283:0;war.front=a;const dx=Math.sin(a),dz=Math.cos(a);
 const n=armyCounts();for(const k of F2K)for(let i=0;i<n[k];i++)war.mine.push(f2Unit(k,false,0,defend?6:12,1));
 if(defend){applyPlan(false,armyPlan(false,dx*7,dz*7,a,'line'),true);war.heroAt=freeSpot({foe:false},dx*4.5,dz*4.5);
-const count=Math.min(F2.max,8+Math.round(power()/350)),kinds=['smith','spear','archery','smith','stable','smith','archery'];for(let i=0;i<count;i++)war.foes.push(f2Unit(kinds[i%kinds.length],true,dx*19,dz*19,Math.min(1.1,.75+.03*(s.raids||0))));applyPlan(true,armyPlan(true,dx*19,dz*19,a+Math.PI,'line'),true);war.ai={tier:2,at:0,phase:'wait',wait:3}}
+const count=Math.min(30,8+Math.round(power()/350)),kinds=['smith','spear','archery','smith','stable','smith','archery'];for(let i=0;i<count;i++)war.foes.push(f2Unit(kinds[i%kinds.length],true,dx*19,dz*19,Math.min(1.1,.75+.03*(s.raids||0))));applyPlan(true,armyPlan(true,dx*19,dz*19,a+Math.PI,'line'),true);war.ai={tier:2,at:0,phase:'wait',wait:3}}
 else{applyPlan(false,armyPlan(false,0,11,Math.PI,'line'),true);war.heroAt=[0,18];deployEnemy(enemyArmy(L));
 const z=new T.Mesh(new T.PlaneGeometry(36,15),new T.MeshBasicMaterial({color:'#ffe14a',transparent:true,opacity:.13,depthWrite:false}));z.rotation.x=-Math.PI/2;z.position.set(0,.09,13.5);sc2.add(z);war.zone=z}
 showHero2();say((defend?'🚨 Raiders! ':'⚔️ Level '+L+': '+map.n+'. ')+map.tip+' Tap a soldier, then a spot, to place it.');warUI()};
 function showHero2(){if(war.heroM)sc2.remove(war.heroM);const m=war.heroM=heroModel();sc2.add(m);const ring=new T.Mesh(new T.RingGeometry(.55,.72,24),new T.MeshBasicMaterial({color:'#ff3b1d'}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;m.add(ring);const [x,z]=war.heroAt;m.position.set(x,f2Height(x,z),z);m.rotation.y=war.defend?war.front:Math.PI}
-function f2Deploy(form){war.form=form;war.pick=null;for(const u of war.mine)u.placed=false;let c=[0,11],face=Math.PI;if(war.defend){face=war.front;c=[Math.sin(face)*7,Math.cos(face)*7]}applyPlan(false,armyPlan(false,c[0],c[1],face,form),true);say(F2.forms[form].n+' formation. Tap a soldier, then a spot, to adjust it.')}
+function f2Deploy(form){war.form=form;war.pick=null;for(const u of war.mine)u.placed=false;let c=[0,war.siege?15:11],face=Math.PI;if(war.defend){face=war.front;c=[Math.sin(face)*7,Math.cos(face)*7]}applyPlan(false,armyPlan(false,c[0],c[1],face,form),true);say(F2.forms[form].n+' formation. Tap a soldier, then a spot, to adjust it.')}
 startBattle=function(){if(!living(false).length)return say('You need at least one soldier. Recruit them in your city.');war.started=true;war.pick=null;if(war.heroM){sc2.remove(war.heroM);war.heroM=null}if(war.zone){sc2.remove(war.zone);war.zone=null}
 f2Hero();war.over2=false;war.cyaw=war.defend?war.front:0;war.zm=1;say(mouseUser()?'WASD move · click: fireball · right click: meteor · M move, H hold, T attack, C charge, R retreat, F formation · V army view':'Left stick: hero. Right stick: fire. Pick a group below, then give an order.');warUI()};
 // ---- One battle tick ----
@@ -43,7 +43,7 @@ f2Shots(dt);f2Effects(dt);
 const all=war.mine.concat(war.foes).filter(u=>u.hp>0);for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i].m.position,b=all[j].m.position,dx=b.x-a.x;if(dx>.95||dx<-.95)continue;const dz=b.z-a.z,d=hyp(dx,dz);if(d>=.9||!d)continue;const n=(.9-d)/d/2,ga=gridOf(all[i]),gb=gridOf(all[j]);if(!ga[cell(a.x-dx*n,a.z-dz*n)]){a.x-=dx*n;a.z-=dz*n}if(!gb[cell(b.x+dx*n,b.z+dz*n)]){b.x+=dx*n;b.z+=dz*n}}
 let fell=false;for(let i=war.st.length-1;i>=0;i--){const o=war.st[i];if(o.hp>0){if(o.k==='gatewall')gateDoor(o.m,war.mine.some(u=>dist(u,o)<3),dt);continue}for(let k=0;k<6;k++)puff(o.m.position.x+Math.random()-.5,1,o.m.position.z+Math.random()-.5,'#c2a366',2,.6);sc2.remove(o.m);war.st.splice(i,1);fell=true}if(fell){war.gv++;f2Grids()}
 for(const list of [war.mine,war.foes])for(let i=list.length-1;i>=0;i--){const u=list[i];if(u.hp>0)continue;list.splice(i,1);u.bar.visible=false;u.die=0;war.dead.push(u);
-if(u===war.god){war.god=null;war.held=null;say('Your hero has fallen. Your soldiers still follow your orders.');warUI();continue}if(u.magic)continue;const side=u.foe?war.stats.felled:war.stats.lost;side[u.k]=(side[u.k]||0)+1;
+if(u===war.god){war.god=null;war.held=null;say('Your hero has fallen. Your soldiers still follow your orders.');warUI();continue}if(u.magic)continue;if(u.siege){crabDown(u);continue}const side=u.foe?war.stats.felled:war.stats.lost;side[u.k]=(side[u.k]||0)+1;
 if(!u.foe&&!war.test){s.army[u.k]=Math.max(0,s.army[u.k]-1);s.crabs=Math.max(1,s.crabs-1);if(takeWounded(u.k))war.stats.wounded=(war.stats.wounded||0)+1;const c=crew.findIndex(c=>c.kind===u.k);if(c>=0)sc.remove(crew.splice(c,1)[0].m);save()}}
 if(!living(false).length)finish(false);else if(!living(true).length)finish(true)};
 // ---- Result ----
@@ -51,11 +51,11 @@ finish=function(won){const L=war.L,st=war.stats,listed=o=>Object.entries(o).map(
 war.over=true;war.held=null;war.won=won&&!war.test;let text='',xp=0;const before=heroLevel();
 if(war.test)text='Test battle: your city is unchanged.';else{xp=st.heroKills*2+(won?20+10*Math.min(L,8):8);s.heroXp=heroXp()+xp;
 if(war.defend){endSiege(won);war.over=true;text=won?'The raid is beaten. '+lastLoot:'The raiders got through. You lost 20% of your supplies and some buildings need repair.'}
-else if(won){const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}else text='Your army is gone. Recruit new soldiers, then try again.';save()}
-result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);
+else if(won){if(war.replay)text=replayLoot();else{const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}}else text=war.lostWhy||'Your army is gone. Recruit new soldiers, then try again.';save()}
+result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);if(typeof battleReport==='function')battleReport(won,result);
 el('p','Your soldiers left ('+sum(left)+'): '+listed(left));el('p','Your losses ('+sum(st.lost)+'): '+listed(st.lost)+(war.test?' (not real)':''));if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'Build a hospital and fallen soldiers will be wounded instead of lost.');el('p','Enemy losses ('+sum(st.felled)+'): '+listed(st.felled));
 el('p','Time '+clock(war.time*1000)+' · hero damage '+Math.round(st.heroDmg)+' · charges stopped by your pikes '+st.stopped);
 if(xp)el('p','Hero +'+xp+' experience · level '+heroLevel()+(heroLevel()>before?' 🎉 Level up!':''));
-if(!war.defend)el('button',war.won?'Next battle':'Fight again').onclick=()=>{result.style.display='none';begin();warUI()};
+if(!war.defend)el('button',war.test?'Practise again':war.won?'Continue the campaign':'Prepare again').onclick=()=>{result.style.display='none';if(war.test){begin();return warUI()}leave();openWin('scout')};
 el('button','🏠 Back to my city').onclick=()=>{result.style.display='none';leave()};result.style.display='';warUI()};
 const leaveField=leave;leave=function(){if(f2On()){if(war.defend&&war.started&&!war.over&&!war.test)endSiege(false);f2Clean();war=null}document.body?.classList?.remove('field');abil.style.display=pad.style.display=pad2.style.display='none';result.style.display='none';leaveField()};

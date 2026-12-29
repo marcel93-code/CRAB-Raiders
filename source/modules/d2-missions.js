@@ -1,4 +1,3 @@
-
 // ---- Mission board: its own building, three missions twice a day, one golden mission, wheel of fortune ----
 B.board={n:'Mission board',c:{wood:20,stone:10},i:'🗺️',info:()=>'New missions at midnight and at noon.'};ECO.splice(1,0,'board');WHY.board='Missions and the wheel of fortune';
 const nxBuilding=building;building=function(k){if(k!=='board')return nxBuilding(k);const g=new T.Group();sc.add(g);add(g,'cyl','#b7a98c',0,.05,0,3.2,.1);for(const n of [-1,1])add(g,'cyl','#6b4222',n*1.1,1.2,0,.22,2.4);add(g,'box','#a9713c',0,1.5,0,2.3,1.4,.18);add(g,'box','#8a2f25',0,2.45,0,2.8,.2,.8);
@@ -29,3 +28,4 @@ const g=m.gold,a=card(win,'🌟','Golden mission: win '+g.need+' campaign battle
 for(const x of m.list){const [n,need]=NXM[x.k],c=card(win,x.got?'✅':'🗺️',n,[Math.min(need,x.p)+' of '+need+' · one spin of the wheel'],x.got?'locked':'');if(x.done&&!x.got)wbtn(c,'Spin',()=>spin(x,false),'on')}
 wbtn(win,'✥ Move or remove the board',()=>{const h=s.huts.find(h=>h.k==='board');closeWin();nxPlain=true;select(h.x,h.z);nxPlain=false})};
 let nxPlain=false;const nxSel=select;select=function(x,z){nxSel(x,z);if(!nxPlain&&!silent&&sel&&sel.k==='board'&&!sel.build&&!moving){sel=null;say('');openWin('missions')}};
+

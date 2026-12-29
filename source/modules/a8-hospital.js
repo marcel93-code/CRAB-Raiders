@@ -1,9 +1,9 @@
 // ---- Hospital: fallen soldiers are wounded, not lost, while there are free beds ----
-Object.assign(B,{hospital:{n:'Hospital',c:{wood:30,stone:20,food:20},i:'🏥',info:l=>5+5*l+' beds for wounded soldiers'}});
+Object.assign(B,{hospital:{n:'Hospital',c:{wood:30,stone:20,food:20},i:'🏥',info:l=>10+10*l+' beds for wounded soldiers'}});
 KKB.hospital=['homeR',3.1];
 const hospCross=building;building=function(k){const g=hospCross(k);if(k==='hospital'){add(g,'box','#fff6df',-1.5,1.3,1.2,1,1,.12);add(g,'box','#d63a2f',-1.5,1.3,1.28,.68,.22,.06);add(g,'box','#d63a2f',-1.5,1.3,1.28,.22,.68,.06);add(g,'cyl','#6b4222',-1.5,.55,1.2,.1,1.1)}return g};
 const HEAL={archery:{food:5,sec:40},smith:{food:8,sec:60},spear:{food:7,sec:50},stable:{food:15,sec:90},heavy:{food:20,sec:120}};
-const hospitals=()=>s.huts.filter(h=>h.k==='hospital'&&!h.build&&!h.dmg),beds=()=>hospitals().reduce((a,h)=>a+5+5*(h.l||1),0),sumOf=o=>Object.values(o||{}).reduce((a,n)=>a+n,0),inBeds=()=>sumOf(s.wounded)+sumOf(s.healing?.list);
+const hospitals=()=>s.huts.filter(h=>h.k==='hospital'&&!h.build&&!h.dmg),beds=()=>hospitals().reduce((a,h)=>a+10+10*(h.l||1),0),sumOf=o=>Object.values(o||{}).reduce((a,n)=>a+n,0),inBeds=()=>sumOf(s.wounded)+sumOf(s.healing?.list);
 function takeWounded(k){if(inBeds()>=beds())return false;(s.wounded=s.wounded||{})[k]=(s.wounded[k]||0)+1;return true}
 const healFood=()=>Object.entries(s.wounded||{}).reduce((a,[k,n])=>a+HEAL[k].food*n,0);
 const healSec=()=>Math.ceil(Object.entries(s.wounded||{}).reduce((a,[k,n])=>a+MIN[k]*60*.2*n,0)/(1+.25*Math.max(0,hospitals().reduce((a,h)=>a+(h.l||1),0)-1)));

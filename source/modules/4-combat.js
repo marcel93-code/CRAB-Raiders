@@ -25,7 +25,7 @@ function f2Arrow(a,t,d,opt){const p=a.m.position,m=new T.Mesh(geo.box,mat(opt?.v
 const oldArrow=arrow;arrow=function(a,t,d,opt){return f2On()?f2Arrow(a,t,d,opt):oldArrow(a,t,d,opt)};
 function f2Shots(dt){for(let i=war.shots.length-1;i>=0;i--){const f=war.shots[i],p=f.m.position,q=f.t.m.position,dx=q.x-p.x,dz=q.z-p.z,d=hyp(dx,dz),st=24*dt;
 if(f.t.hp<=0||d<=Math.max(.6,st)){if(f.t.hp>0){const old=f.a.d;f.a.d=f.d;f2Strike(f.a,f.t,{...f.opt,arrow:true});f.a.d=old}sc2.remove(f.m);war.shots.splice(i,1);continue}
-p.x+=dx/d*st;p.z+=dz/d*st;p.y=1.2+Math.sin(Math.PI*Math.min(1,d/f.from))*Math.min(3,f.from*.12);f.m.lookAt(q.x,1,q.z)}}
+p.x+=dx/d*st;p.z+=dz/d*st;p.y=1.2+(war.rel?war.rel(p.x,p.z):0)+Math.sin(Math.PI*Math.min(1,d/f.from))*Math.min(3,f.from*.12);f.m.lookAt(q.x,(war.rel?war.rel(q.x,q.z):0)+1,q.z)}}
 // ---- One soldier ----
 const farOf=u=>u.type==='archer'?u.r+(T2(u).range||0)+(T2(u).sight||0)+(u.onWall?3:0):u.r+(u.type==='rider'?0:0);
 const reachOf=(u,t)=>t.st?u.r+.6:u.type==='archer'?farOf(u):u.r;

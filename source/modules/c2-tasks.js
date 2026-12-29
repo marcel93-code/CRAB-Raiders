@@ -1,4 +1,3 @@
-
 // ---- Beta: daily tasks with three chests ----
 const TASKS=[['collect','Collect from your buildings 5 times',5,20],['train','Train 5 soldiers',5,20],['work','Start a building or an upgrade',1,20],['battle','Win a battle or defend your city',1,25],['joust','Ride in the joust',1,15]];
 const CHESTS=[[40,{boost:1},.125],[70,{boost:6},.25],[100,{boost:7,shards:1},.5]];
@@ -20,3 +19,4 @@ if(claimable())wbtn(win,'🎁 Claim all ('+claimable()+')',()=>{claimChests();dr
 for(const x of TASKS){const [k,n,need,pt]=x;card(win,taskDone(x)?'✅':'⬜',n,[Math.min(need,t.p[k]||0)+' of '+need+' · '+pt+' points'],taskDone(x)?'locked':'')}
 we(win,'small','New tasks at midnight.')};
 let watchAt=0;const tDress=dressUp;dressUp=function(){tDress();if(Date.now()-watchAt<700)return;watchAt=Date.now();watch()};
+

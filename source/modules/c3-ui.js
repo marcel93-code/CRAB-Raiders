@@ -1,4 +1,3 @@
-
 // ---- Beta: three interfaces to compare. A = today's, B = mobile strategy, C = quiet ----
 const uiCss=document.createElement('style');uiCss.textContent=`
 #win .card small{white-space:pre-line}
@@ -42,3 +41,4 @@ let dressAt=0;const uDress=dressUp;dressUp=function(){uDress();if(Date.now()-dre
 const ready=readyHuts().length;for(const [b,k,cls] of btns){b.className=(cls||'')+(hot[k]?.()?' dot':'');if(k==='collect')b.style.display=ready?'':'none'}};
 // open the look asked for in the address (?look=b), otherwise the one saved
 {const q=globalThis.location?.search?.match(/look=([abc])/);setStyle(q?q[1]:style())}
+

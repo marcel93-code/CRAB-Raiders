@@ -5,8 +5,12 @@ Object.assign(B,{road:{n:'Paved road',c:{stone:2},i:'🛣️',info:()=>'people w
 well:{n:'Well',c:{stone:25,sand:10},i:'⛲',info:l=>'+'+8*l+'% fish from your Fishing Huts (all wells together up to +40%)'},
 glass:{n:'Glassworks',c:{stone:40,wood:30},i:'🔮',get:'gold'},
 fountain:{n:'Fountain square',c:{stone:30,sand:15},i:'⛲',info:l=>'room for '+4*l+' more people'},
-statue:{n:'Hero statue',c:{stone:80,sand:25,gold:40},i:'🗿',info:l=>'+'+4*l+'% soldier health and damage (all statues together up to +20%)'}});
-Object.assign(UNLOCK,{glass:2,fountain:2,statue:3});
+statue:{n:'Hero statue',c:{stone:80,sand:25,gold:40},i:'🗿',info:()=>'only for looks'}});
+Object.assign(UNLOCK,{statue:3});
+// the Glassworks and the Fountain square are gone: old cities get everything back that was spent on them
+{const old={glass:{stone:40,wood:30},fountain:{stone:30,sand:15}},gone=s.huts.filter(h=>old[h.k]);if(gone.length){try{localStorage.setItem('crabcity_before_cleanup',JSON.stringify(s))}catch(e){}const back={};
+for(const h of gone){const c=old[h.k],top=(h.l||1)+(h.job&&!h.job.path?1:0);for(let j=0;j<top;j++){for(const r in c)back[r]=(back[r]||0)+c[r]*2**j;if(j)back.food=(back.food||0)+10*2**(j-1)}if(h.k==='glass'&&h.stock>=1)back.gold=(back.gold||0)+Math.floor(h.stock)}
+s.huts=s.huts.filter(h=>!old[h.k]);for(const r in back)s.res[r]=(s.res[r]||0)+back[r];save();setTimeout(()=>celebrate('Your city was tidied up','The Glassworks and the Fountain square are no longer in the game. You got back what you spent on them, and their workers are free again.',Object.entries(back).map(([r,n])=>'+'+n+' '+r)),600)}}
 // old cities: breeders are no longer needed, so they are taken down and paid back in full
 {let gone=0;for(let i=s.huts.length-1;i>=0;i--)if(s.huts[i].k==='breeder'){s.huts.splice(i,1);gone++;for(const [r,v] of Object.entries(CFG.breeder.cost))s.res[r]=(s.res[r]||0)+v}
 if((s.r||{}).breeding){s.res.gold+=CFG.breeder.research.gold;delete s.r.breeding;gone++}
@@ -14,7 +18,3 @@ if((s.study||{}).breeding){s.res.gold+=CFG.breeder.research.gold;delete s.study.
 for(const q of s.train||[])if(q.ready!==undefined){q.end=Math.min(q.end,Date.now()+CFG.train.stable*6e4);delete q.ready;delete q.pen;gone++}
 if(gone){save();setTimeout(()=>say('Crab Riders no longer need a bred crab. Anything you spent on breeding has been paid back.'),600)}}
 delete RES.breeding;delete UNLOCKS.breeding;
-// Glassworks: workers turn sand (2) into gold (1); without sand they stand idle
-const econProduce=produce;produce=function(now){const gl=s.huts.filter(h=>h.k==='glass'),before=gl.map(h=>h.stock||0);econProduce(now);gl.forEach((h,i)=>{const made=(h.stock||0)-before[i];if(made<=0)return;const ok=Math.min(made,(s.res.sand||0)/2);h.stock=before[i]+ok;s.res.sand=Math.max(0,s.res.sand-ok*2)})};
-const econSpot=spot;spot=function(h){return h.k==='glass'?[h.x+(Math.random()-.5),h.z+1.8]:econSpot(h)};
-const econUnit=f2Unit;f2Unit=function(k,foe,x,z,boost){const u=econUnit(k,foe,x,z,boost);if(!foe){const m=1+Math.min(.2,.04*s.huts.filter(h=>h.k==='statue'&&!h.build&&!h.dmg).reduce((a,h)=>a+(h.l||1),0));if(m>1){u.hp*=m;u.max*=m;u.d*=m}}return u};

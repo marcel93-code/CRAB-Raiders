@@ -62,7 +62,7 @@ for(const k of F2K){const g=war.groups['m'+k],d=g&&war.started&&!war.over&&(g.or
 const aimField=aim;aim=function(){if(!f2On())return aimField();held.visible=guard.visible=false;if(!reticle.parent)sc2.add(reticle);const h=war.god,y=war.cyaw||0,m=war.zm||1,sn=Math.sin(y),cs=Math.cos(y),asp=cam2.aspect||1,tall=asp<1;
 if(war.mouse&&h)war.aim=ground(war.mouse.x,war.mouse.y)||war.aim;if(war.pad2&&h){const {x,y:v}=war.pad2,l=hyp(x,v);if(l>.2){const d=Math.min(1,l)*15,f=-v;war.aim={x:h.m.position.x+(-sn*f+cs*x)/l*d,z:h.m.position.z+(-cs*f-sn*x)/l*d};war.showAim=war.time+1}}
 let px,py,pz,lx,lz;if(war.started&&h&&!war.over2){const p=h.m.position,back=(tall?13:11)*m;cam2.fov=50;px=p.x+sn*back;py=(tall?22:17)*m;pz=p.z+cs*back;lx=p.x-sn*1.5;lz=p.z-cs*1.5}
-else{cam2.fov=50;const d=Math.max(48,Math.min(78,21/(Math.tan(25*Math.PI/180)*asp)))*m;lx=0;lz=war.started?0:4;px=lx+sn*d*.5;py=d*.86;pz=lz+cs*d*.5}
+else{cam2.fov=50;const d=Math.max(48,Math.min(78,21/(Math.tan(25*Math.PI/180)*asp)))*m;lx=0;lz=war.started?0:war.siege?11:war.camp?7:4;px=lx+sn*d*.5;py=d*.86;pz=lz+cs*d*.5}
 if(war.shake>0){war.shake-=.016;px+=(Math.random()-.5)*war.shake;pz+=(Math.random()-.5)*war.shake}
 cam2.updateProjectionMatrix();cam2.position.set(px,py,pz);cam2.lookAt(lx,0,lz);
 const show=h&&war.started&&!war.over&&!war.over2&&war.aim&&(mouseUser()||war.time<(war.showAim||0));reticle.visible=!!show;if(show){const [x,z]=aimPoint2(18);reticle.position.set(x,f2Height(x,z)+.15,z);retRing.scale.setScalar(.9);retMat.color.set('#ff3b1d')}marksF()};

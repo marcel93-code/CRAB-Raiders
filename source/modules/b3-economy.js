@@ -1,4 +1,3 @@
-
 // ---- Pace (after Last War): an upgrade costs what a city earns while it is being built,
 // about half from gathering and half from winning battles ----
 var G_HOUR=[400,600,1000,1500,2000,2500];// a typical city's gathering per hour at each hall level
@@ -26,3 +25,4 @@ const had=s.raidAt;paceRaid(dt);if(!had&&s.raidAt){s.raidPlan?.t.shift();save()}
 function dailyChest(){const day=new Date().toDateString();if(!s.hub||war||s.chest===day||(typeof jo!=='undefined'&&jo))return;s.chest=day;
 s.boost=(s.boost||0)+3;s.boost1h=(s.boost1h||0)+1;const got=ecoLoot(1);save();celebrate('Daily chest',got,['⏩ 3 speed-ups of 5 minutes','⏩ 1 speed-up of 1 hour'])}
 const paceDress=dressUp;let chestAt=0;dressUp=function(){paceDress();if(Date.now()-chestAt<1500)return;chestAt=Date.now();dailyChest()};
+

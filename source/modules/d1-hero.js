@@ -1,5 +1,4 @@
-
-// ---- Second hero: the Seahorse Knight, as strong as the sea spirit but made to stop charges ----
+// ---- Second hero: the Seahorse Knight, as strong as the Fire Fish but made to stop charges ----
 const nxStars=()=>(s.stars||{}).knight||0,champ=()=>s.champ==='knight'&&nxStars()?'knight':'sea',NX_COST=[20,25,30],NX_CD=12;
 function buyStar(){const n=nxStars();if(n>=3)return;const cost=NX_COST[n];if((s.shards||0)<cost)return say('You need '+cost+' hero shards. You have '+(s.shards||0)+'.');
 s.shards-=cost;(s.stars=s.stars||{}).knight=n+1;if(!n)s.champ='knight';save();nxCityHeroKey='';celebrate(n?'The Seahorse Knight grows stronger':'New hero: the Seahorse Knight',n?'He now has '+(n+1)+' stars and a new look.':'He is chosen. Change hero in the scout report or at the altar.',['★'.repeat(n+1)])}
@@ -25,7 +24,7 @@ add(body,'cyl','#8a5a30',.6,1.7,.75,.11,2.8).rotation.x=1.5;add(body,'cone',trim
 if(stars>2)for(let i=0;i<3;i++)add(body,'cone','#f2c14a',(i-1)*.18,2.65,-.02,.1,.25);g.scale.setScalar(1.15+.08*stars);return g}
 const nxSeaModel=heroModel;heroModel=function(){return champ()==='knight'?nxKnightModel(nxStars()):nxSeaModel()};
 // glide above the ground and turn smoothly
-function nxGlide(m,dt,moving){const b=m.userData.body;if(!b)return;const t=performance.now()/1000,want=m.rotation.y;let have=m.userData.yaw===undefined?want:m.userData.yaw;const d=Math.atan2(Math.sin(want-have),Math.cos(want-have));have+=d*Math.min(1,dt*7);m.userData.yaw=have;b.rotation.y=have-want;b.rotation.z=-Math.max(-.25,Math.min(.25,d*.5));b.rotation.x=moving?.12:0;b.position.y=.65+Math.sin(t*3)*.16}
+function nxGlide(m,dt,moving){const b=m.userData.body;if(!b)return m.parent===sc?fishStroll(m,dt,moving):undefined;const t=performance.now()/1000,want=m.rotation.y;let have=m.userData.yaw===undefined?want:m.userData.yaw;const d=Math.atan2(Math.sin(want-have),Math.cos(want-have));have+=d*Math.min(1,dt*7);m.userData.yaw=have;b.rotation.y=have-want;b.rotation.z=-Math.max(-.25,Math.min(.25,d*.5));b.rotation.x=moving?.12:0;b.position.y=.65+Math.sin(t*3)*.16}
 const nxHero=f2Hero;f2Hero=function(){nxHero();const u=war.god;if(!u||champ()!=='knight')return;const p=1+.08*(nxStars()-1);u.champ='knight';u.n='Seahorse Knight';u.v*=1.15;u.d*=p;u.hp*=p;u.max=u.hp;u.cool=0;u.dash=0;if(!war.defend){u.face=Math.PI;u.m.rotation.y=Math.PI}};
 const nxStep=heroStep2;heroStep2=function(u,dt){nxStep(u,dt);if(u.champ!=='knight')return;u.cool=Math.max(0,u.cool-dt);
 if(u.dash>0){u.dash-=dt;u.face=u.dashDir;const p=u.m.position,x=Math.max(-F2.x,Math.min(F2.x,p.x+Math.sin(u.face)*17*dt)),z=Math.max(-F2.x,Math.min(F2.x,p.z+Math.cos(u.face)*17*dt));p.x=x;p.z=z;u.moved=true;u.m.rotation.y=u.face;
@@ -41,8 +40,8 @@ const nxSpells=()=>[...new Set(['fireball','meteor',...loadout()])],nxSpell=()=>
 const nxControls=controls;controls=function(){nxControls();const u=war&&war.god;if(!u||u.champ!=='knight'||war.over||war.over2||!war.started)return;const k=nxSpell();war.slot=[k,k];
 abil.innerHTML='';abilEls={};const mk=(id,icon,label,fn)=>{const e=document.createElement('button'),t=document.createElement('span'),n=document.createElement('small');t.textContent=icon;n.textContent=label;e.append(t,n);e.onpointerdown=ev=>{ev.preventDefault?.();fn(true)};e.onpointerup=e.onpointerleave=e.onpointercancel=()=>fn(false);e.title=label;abil.append(e);if(id==='charge')nxBtn={e,n};else abilEls[id]={e,n}};
 mk('atk','⚔️','',on=>{war.keys.a=on});mk('charge','🐎','Charge',on=>{if(on)nxCharge()});mk(k,SPELLS[k].i,'',on=>{if(on){cast2(k);f2Hud()}});boom.style.display='none'};
-function nxHeroCards(box){const n=nxStars(),a=card(box,'🔥','Sea spirit',['Casts all your spells.']);wbtn(a,champ()==='sea'?'✅ Chosen':'Choose',()=>nxPick('sea'));
-const b=card(box,'🐎','Seahorse Knight'+(n?' '+'★'.repeat(n):''),['Stops charges: crab riders hurt him half as much. Charge button and one spell. As strong as the sea spirit.'],n?'':'locked');
+function nxHeroCards(box){const n=nxStars(),a=card(box,'🔥','Fire Fish',['Casts all your spells.']);wbtn(a,champ()==='sea'?'✅ Chosen':'Choose',()=>nxPick('sea'));
+const b=card(box,'🐎','Seahorse Knight'+(n?' '+'★'.repeat(n):''),['Stops charges: crab riders hurt him half as much. Charge button and one spell. As strong as the Fire Fish.'],n?'':'locked');
 if(n)wbtn(b,champ()==='knight'?'✅ Chosen':'Choose',()=>nxPick('knight'));if(n<3)wbtn(b,(n?'★ Improve':'Unlock')+' · '+NX_COST[n]+' shards',()=>{buyStar();nxRedraw()});
 if(n){const row=we(box,'div',null,'chips');we(row,'span','His spell: ');for(const k of nxSpells())wbtn(row,SPELLS[k].i+' '+SPELLS[k].n,()=>{s.knightSpell=k;save();nxRedraw()},nxSpell()===k?'on':'')}
 we(box,'small','You have '+(s.shards||0)+' hero shards.')}
@@ -60,3 +59,4 @@ const nxSoldier=soldier;soldier=function(c,dt,posts){const i=nxGuards.indexOf(c)
 const back=1.7+Math.floor(i/2)*1.3,side=i%2?.8:-.8,p=nxPos;c.up=false;ptStep(c,p.x-p.dx*back-p.dz*side,p.z-p.dz*back+p.dx*side,dt);return true};
 // the Jouster from the earlier beta becomes the Seahorse Knight, with the same stars
 if((s.stars||{}).jouster&&!s.stars.knight){s.stars.knight=s.stars.jouster;delete s.stars.jouster;if(s.champ==='jouster')s.champ='knight';save()}
+

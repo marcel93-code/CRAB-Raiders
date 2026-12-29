@@ -17,7 +17,7 @@ const EARN_WINS=3;teams=()=>(s.jwins||0)>=EARN_WINS?2:1;
 const busyMsg=()=>teams()>1?'Both building teams are busy.':'Your building team is busy. Win '+(EARN_WINS-(s.jwins||0))+' more joust'+(EARN_WINS-(s.jwins||0)>1?'s':'')+' to earn a second team.';
 // the road to the top: the hall only grows once enough buildings have reached its level
 const HALL_NEED=[2,4,7,11,16];
-function hallNeed(){const l=(s.hl||0)+1,n=HALL_NEED[l-1];if(!n)return'';const have=s.huts.filter(h=>!h.build&&!h.k.endsWith('wall')&&h.k!=='road'&&!DECO[h.k]&&(h.l||1)>=l).length;return have>=n?'':'City hall level '+(l+1)+' needs '+n+' buildings at level '+l+' (you have '+have+').'}
+function hallNeed(){const l=(s.hl||0)+1,n=HALL_NEED[l-1];if(!n)return'';const have=s.huts.filter(h=>!h.build&&!h.k.endsWith('wall')&&h.k!=='road'&&!isLook(h)&&(h.l||1)>=l).length;return have>=n?'':'City hall level '+(l+1)+' needs '+n+' buildings at level '+l+' (you have '+have+').'}
 // the city hall now takes time too, and keeps a building team busy
 const hutsBusy=busy;busy=()=>hutsBusy()+(s.hallJob?1:0);
 const hallDone=finishJobs;finishJobs=function(){hallDone();if(s.hallJob&&s.hallJob.end<=Date.now()){delete s.hallJob;s.hl=(s.hl||0)+1;say('Your city hall grew. Room for 5 more people.');save();ui()}};

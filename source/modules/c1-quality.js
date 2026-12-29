@@ -1,4 +1,3 @@
-
 // ---- Beta: collect all, "what am I missing", resource overview, scout report ----
 const readyHuts=()=>s.huts.filter(h=>resOf(h)&&!h.build&&(h.stock||0)>=1);
 const premium=()=>!!s.premium,PREMIUM_MSG='⭐ Collect all is a premium function. It can be bought once payments exist; until then, tap the bubbles.';
@@ -16,10 +15,6 @@ function scoutData(){const L=s.clevel||1,cfg=enemyArmy(L),foe={};for(const k of 
 const mine=Object.fromEntries(Object.entries(s.army||{}).filter(([k,n])=>n>0&&F2.units[k]));
 const power2=(o,boost)=>Object.entries(o).reduce((a,[k,n])=>a+n*worth(k)*boost,0),them=power2(foe,cfg.boost),us=power2(mine,1),r=us/them;
 return{L,foe,mine,them:Math.round(them),us:Math.round(us),r,verdict:!us?'You have no soldiers yet':r>=1.1?'Likely win':r>=.85?'Close fight':'Likely loss'}}
-DRAW.scout=function(){const d=scoutData(),list=o=>Object.entries(o).map(([k,n])=>n+' '+(n>1?plural(F2.units[k].one):F2.units[k].one)).join(', ')||'nobody';winHead('🔭 Scout report · stage '+d.L);
-card(win,'🏴','Enemy · strength '+d.them,[list(d.foe)]);card(win,'🛡️','Your army · strength '+d.us,[list(d.mine)]);
-we(win,'div',(d.r>=1.1?'🟢 ':d.r>=.85?'🟡 ':'🔴 ')+d.verdict+' (an estimate: placement, orders and your hero can change it)','wnote');
-we(win,'p','Victory pays about 4 hours of gathering, once per stage.');
-if(s.army&&d.us)wbtn(win,'⚔️ Go to the battlefield',()=>{closeWin();testing=false;enter()},'go');
-wbtn(win,'🛡️ Train more soldiers',()=>openWin('army'))};
+DRAW.scout=function(){campScout()};
 $('camp').onclick=()=>{if(war||!s.hub){testing=false;return enter()}openWin('scout')};
+

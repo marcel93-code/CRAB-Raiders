@@ -1,14 +1,13 @@
-
 // ---- The old captain's advice ----
 const tipsOn=()=>!s.noTips;
 function counsel(){const d=scoutData(),out=[],avg=(worth('archery')+worth('smith'))/2,n=Math.max(0,Math.ceil((1.1*d.them-d.us)/avg)),f=d.foe,m=d.mine;
 out.push(n?'Numbers: train about '+n+' more soldiers.':'Numbers: your army is large enough.');
-if((f.stable||0)>=3&&(m.spear||0)<(f.stable||0))out.push('Mix: bring spearmen, they have '+f.stable+' Crab Riders.');else if((m.smith||0)+(m.spear||0)+(m.heavy||0)<(m.archery||0))out.push('Mix: more swordsmen in front of your archers.');else if((m.archery||0)<((m.smith||0))/2)out.push('Mix: add archers behind your swordsmen.');else out.push('Mix: your army is well balanced.');
+if((f.stable||0)>=3&&(m.spear||0)<(f.stable||0))out.push('Mix: bring spearmen, they have '+f.stable+' riders.');else if((m.smith||0)+(m.spear||0)+(m.heavy||0)<(m.archery||0))out.push('Mix: more swordsmen in front of your archers.');else if((m.archery||0)<((m.smith||0))/2)out.push('Mix: add archers behind your swordsmen.');else out.push('Mix: your army is well balanced.');
 out.push((f.archery||0)>=6?'Formation: a shield wall against their archers.':(f.stable||0)>=3?'Formation: a pike line against their charge.':'Formation: swordsmen in a line, archers behind.');return{d,n,out}}
 function captain(box,lines){const c=we(box,'div',null,'captain');const face=we(c,'div',null,'face');face.innerHTML='<svg viewBox="0 0 40 40" width="54" height="54"><circle cx="20" cy="22" r="13" fill="#e8b98f"/><path d="M6 17Q8 3 20 3T34 17Z" fill="#8d939b"/><rect x="5" y="15" width="30" height="4" rx="2" fill="#6d737c"/><circle cx="15" cy="22" r="1.6" fill="#222"/><circle cx="25" cy="22" r="1.6" fill="#222"/><path d="M9 26Q20 44 31 26Q26 30 20 27Q14 30 9 26Z" fill="#f4f4f4"/></svg>';
 const t=we(c,'div');we(t,'b','Old captain');for(const l of lines)we(t,'div','• '+l)}
 const nxScoutTips=DRAW.scout;DRAW.scout=function(){nxScoutTips();if(!tipsOn())return;const q=counsel();if(q.d.r<.85&&q.d.us){const before=[...win.children].find(e=>e.tagName==='H4');const hold=document.createElement('div');captain(hold,q.out);win.insertBefore(hold,before||null)}};
-function battleReport(won,box){if(war.test||!tipsOn())return;const q=counsel(),L=(s.clevel||1),lost=Object.values(war.stats.lost||{}).reduce((a,n)=>a+n,0),total=lost+living(false).filter(u=>!u.god&&!u.magic).length;
+function battleReport(won,box){if(war.test||!tipsOn())return;const q=counsel(),L=war.replay?war.L+1:(s.clevel||1),lost=Object.values(war.stats.lost||{}).reduce((a,n)=>a+n,0),total=lost+living(false).filter(u=>!u.god&&!u.magic).length;
 if(!war.defend){if(won){s.lossRun=0;const f=total?lost/total:0,n=f<=.25?3:f<=.55?2:1;we(box,'div','★'.repeat(n)+'☆'.repeat(3-n),'stars');(s.stageStars=s.stageStars||{})[L-1]=Math.max(n,(s.stageStars||{})[L-1]||0)}else{s.lossStage===L?s.lossRun++:(s.lossStage=L,s.lossRun=1)}save()}
 if(won)return;const k=war.killers||{},by=Object.entries(k).sort((a,b)=>b[1]-a[1]).map(([u,n])=>n+' to their '+plural(F2.units[u]?F2.units[u].one:'soldier'));
 if(by.length)we(box,'p','Your losses: '+by.join(', ')+'.');captain(box,q.out);

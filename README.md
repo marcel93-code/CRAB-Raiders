@@ -1,6 +1,9 @@
 # Crab Raiders
-A 3D city builder with battles and a daily crab joust. The whole game is `index.html`.
+A 3D city builder with field battles, a campaign of 75 battles, castle sieges, city invasions and a daily crab joust. The whole game is `index.html`.
 
-- `source/` holds the parts it is built from. Run `python3 source/build.py` to rebuild `index.html`.
+- `source/base.html` is the page with the core of the city. `source/modules/` holds everything built on top, put in by name order.
+- Change files in `source/`, then run `python3 source/build.py`. Never edit `index.html` by hand: it is overwritten.
+- `python3 source/build.py --check` tells you if `index.html` is up to date.
+- Battles: `1-data` (numbers), `2-world` (terrain, walking), `3-army` (squads, formations), `4-combat` (soldiers), `5-ai` (enemy), `6-hero`, `7-battle` (start, one step, result), `8-ui` (buttons, camera), `e3-campaign` (castles, siege crabs).
 - Saved cities live in each player's own browser, not in this folder.
-- 3D models: KayKit packs by Kay Lousberg (kaylousberg.com), CC0.
+- 3D models: KayKit packs by Kay Lousberg (kaylousberg.com) and Kenney Nature Kit, all CC0.

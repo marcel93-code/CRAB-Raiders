@@ -1,4 +1,3 @@
-
 // ---- Merchant ship: once a day for two hours, three offers ----
 const NX_STAY=72e5,harbour=()=>s.huts.find(h=>h.k==='harbour'&&!h.build&&!h.dmg);
 function shipPlan(){const day=today();if(s.ship?.day!==day){const d=new Date();d.setHours(8,0,0,0);s.ship={day,at:Math.round(+d+Math.random()*12*36e5),offers:null,seen:false,bell:false}}return s.ship}
@@ -20,3 +19,4 @@ let nxShipFrom=0;function shipTick(){const h=harbour(),here=!war&&!!h&&shipHere(
 shipBtn.style.display=here&&!wk&&!p.seen?'':'none'}
 // the ship sails in from the sea, and grows with the harbour
 function shipSail(){const h=harbour();if(!h||!ship.visible)return;const k=Math.max(0,1-(performance.now()-nxShipFrom)/9000);ship.position.z+=k*k*26;ship.position.x+=k*k*8;ship.scale.setScalar(1+.18*((h.l||1)-1))}
+
