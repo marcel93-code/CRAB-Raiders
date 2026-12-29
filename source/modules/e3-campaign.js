@@ -26,7 +26,7 @@ scouts:{archery:.45,smith:.25,stable:.3},wood:{archery:.35,smith:.21,spear:.18,s
 const mixWorth=m=>Object.entries(m).reduce((a,[k,f])=>a+f*worth(k),0);
 // how clever the enemy commander is (1 to 5), and what he likes to do. It follows from who he brings.
 const skillOf=b=>b<4?1:b<13?2:b<26?3:b<51?4:5,styleOf=b=>{const S=STORY[bt(b)],c=chOf(b);return S.style||{riders:'cavalry',archers:'archer',scouts:'archer',pikes:'defensive',elite:'tactical',basic:'aggressive',heavy:c===3?'defensive':'aggressive'}[S.mix]||['','aggressive','tactical','defensive'][c]};
-enemyArmy=function(L){f2Seed=(L*7919+13)%2147483647;f2Rnd();const c=chOf(L),S=STORY[bt(L)],sg=S.siege,boost=CAMP.boost(L)*.96*(sg?CAMP.castle[sg].b[c-1]*(L>25?1.1:1):CAMP.fieldBoost[c-1]),tier=L<4?1:L<13?2:3,mix={...MIX[sg?'siege':S.mix]};
+enemyArmy=function(L){f2Seed=(L*7919+13)%2147483647;f2Rnd();const c=chOf(L),S=STORY[bt(L)],sg=S.siege,boost=CAMP.boost(L)*.96*(sg?CAMP.castle[sg].b[c-1]*(L>25?1.1:1):CAMP.fieldBoost[c-1]*F2.ai.give[skillOf(L)]),tier=L<4?1:L<13?2:3,mix={...MIX[sg?'siege':S.mix]};
 if(L<8&&mix.heavy){mix.smith=(mix.smith||0)+mix.heavy;delete mix.heavy}
 // an army of strong soldiers is smaller, so a battle is as hard as its number says
 let n=foeCount(L);if(!sg)n=Math.round(n*Math.max(.7,Math.min(1.15,mixWorth(L<3?MIX.basic:c===1?MIX.shore:c===2?MIX.wood:MIX.stone)/mixWorth(mix))))-(S.guns||0)*3-(S.boss?2:0);

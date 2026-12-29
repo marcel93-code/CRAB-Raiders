@@ -14,18 +14,23 @@ brace:{dmg:7,stun:1.8},
 // squads: soldiers per squad · mob: how many can fight one enemy at once · shove: a hard hit makes a foot soldier stagger back
 squad:{size:10,stable:6},mob:{foot:3,big:5,hero:6,boss:9},shove:{chance:.2,stun:.3,push:.35},
 // what a soldier looks for: nearer is better, these are bonuses in metres
-want:{counter:3,keep:1.2,hitsMe:1.5,hitsArchers:2.5,chargingRider:4,weak:1.5,pikeWall:-5,crowded:-2.5},
+want:{counter:3,keep:1.2,hitsMe:1.5,hitsArchers:2.5,fav:[0,0,3,5,8,10],chargingRider:4,weak:1.5,pikeWall:-5,crowded:-2.5},
 // enemy commander: guard = seconds a squad stays with its archers, flankMax = seconds for the way around, pull = metres riders fall back after a charge
 ai:{guard:40,flankMax:13,pull:9,threat:9,
 // skill 1 to 5: seconds between two decisions, and what a commander of this skill can do
-react:[0,1.8,1.3,1,.8,.6],can:{brace:2,guard:2,pull:2,avoidPikes:3,terrain:3,flank:3,counter:4,read:4,regroup:4,reserve:4,timing:5},
+react:[0,1.8,1.3,1,.8,.6],can:{brace:2,guard:2,pull:2,avoidPikes:3,terrain:3,flank:3,counter:4,read:4,regroup:4,reserve:4,timing:5,match:2,volley:4,rescue:3,join:3,peel:4,ring:3},
+// match, rideDuel, want.fav = how much he cares who fights whom, by skill; risk = how far riders stay from pike walls
+// ringOdds = riders go around only when your free riders are fewer than this share of his
+// match = who fights whom counts this many metres; volley = seconds between two volleys of his archers
+match:[0,0,3,6,9,12],// a clever commander needs less extra strength: measured, so that your chance to win stays the same
+give:[1,1,.985,.955,.92,.92],volley:9,braceAt:17,rideDuel:[0,0,4,12,26,40],risk:20,ringOdds:1.1,rideMax:11,join:14,
 // how long a squad keeps an order, how long the whole plan stays, when a beaten squad falls back (share of its health) and for how long
 keep:3,plan:8,regroup:{health:.42,odds:1.5,rest:8}},
-styles:{aggressive:{n:'Aggressive',i:'⚔️',d:'comes fast and looks for a direct fight',hint:'Hold your line and let them run into your pikes.'},
-defensive:{n:'Defensive',i:'🛡️',d:'holds good ground and waits for you',hint:'Shoot them from afar or go around them.'},
+styles:{aggressive:{n:'Aggressive',i:'⚔️',d:'comes fast and looks for a direct fight',hint:'Hold your line and let them run into your pikes.',mix:{smith:.46,spear:.16,archery:.22,stable:.16}},
+defensive:{n:'Defensive',i:'🛡️',d:'holds good ground and waits for you',hint:'Shoot them from afar or go around them.',mix:{smith:.34,spear:.32,archery:.24,stable:.1}},
 tactical:{n:'Tactical',i:'♟️',d:'goes around your side and picks its targets',hint:'Watch your sides and keep a squad in reserve.'},
-cavalry:{n:'Rider lord',i:'🐎',d:'tries to break your lines with riders',hint:'Keep pikemen near your archers.'},
-archer:{n:'Master archer',i:'🏹',d:'shoots from afar and protects the archers',hint:'Close in fast, with riders or a shield wall.'}},
+cavalry:{n:'Rider lord',i:'🐎',d:'tries to break your lines with riders',hint:'Keep pikemen near your archers.',mix:{smith:.32,spear:.18,archery:.26,stable:.24}},
+archer:{n:'Master archer',i:'🏹',d:'shoots from afar and protects the archers',hint:'Close in fast, with riders or a shield wall.',mix:{smith:.28,spear:.24,archery:.38,stable:.1}}},
 forms:{line:{n:'Line',i:'➖',take:.95},shield:{n:'Shield wall',i:'🛡️',arrows:.55,take:.9,speed:.7,block:.15},triplex:{n:'Triplex acies',i:'☰',take:.9,deal:1.05},checker:{n:'Checkerboard',i:'▚',arrows:.75,speed:1.1},wedge:{n:'Wedge',i:'▲',deal:1.15,take:1.05,charge:1.25,speed:1.05},pike:{n:'Pike wall',i:'🔱',take:.85,speed:.55},circle:{n:'Circle',i:'⭕',noflank:1,take:.93,speed:.6},flank:{n:'Flanking',i:'↔️',flank:1.3},custom:{n:'Custom',i:'✋'}},
 terrain:{hill:{n:'Hill',c:'#c2a552',range:3,shot:1.2,melee:1.1},forest:{n:'Forest',c:'#6f9148',arrow:.5,speed:.85,nocharge:1,sight:-3},mud:{n:'Mud',c:'#7a5a38',speed:.55,nocharge:1},rock:{n:'Rocks',c:'#8d939b',block:1},water:{n:'River',c:'#3a9fc4',block:1}},
 unlock:{fireball:1,meteor:1,heal:2,frost:3,cry:4,ward:5,chain:6,blink:7,summon:8,quake:9},maxLevel:10,

@@ -34,7 +34,7 @@ const reachOf=(u,t)=>t.st?u.r+.6:u.type==='archer'?farOf(u):u.r;
 function pick(u,list,max){let best=null,bv=1e9;const p=u.m.position;for(const o of list){if(o.hp<=0)continue;const d=hyp(o.m.position.x-p.x,o.m.position.z-p.z);if(d>max)continue;const bow=u.type==='archer';if(war.solids&&war.solids.length&&(bow||max<4)&&solidBetween(u,o,bow)){if(max<4||u.r>=max-6)continue}
 const w=F2.want;let v=d*(bow?.8:1)-(((F2.counter[u.type]||{})[o.type]||1)-1)*w.counter;if(o===u.foeTg)v-=w.keep;if(o.mt===u)v-=w.hitsMe;if(o.mt&&o.mt.type==='archer'&&(bow||u.k==='smith'||u.k==='heavy'))v-=w.hitsArchers;
 if(bow){if(o.charging&&o.type==='rider')v-=w.chargingRider;v-=w.weak*(1-o.hp/o.max)}else if(!o.st){const m=(o.mob||0)-(u.mt===o?1:0),c=mobCap(o);if(m>=c)v+=-w.crowded+(m-c)*1.5;if(u.type==='rider'&&o.k==='spear'&&o.form==='pike'&&o.inSlot)v-=w.pikeWall}
-if(u.want&&isT(o,u.want))v-=40;if(v<bv){bv=v;best=o}}return best}
+if(u.want&&isT(o,u.want))v-=40;if(u.fav&&isT(o,u.fav))v-=w.fav[war.ai?.skill||0]||0;if(v<bv){bv=v;best=o}}return best}
 // so many soldiers can fight one enemy at the same time; the others look for somebody else or wait for a gap
 // is there a rock, a house or a standing wall between two soldiers? Arrows fly over low things, over walls and from high places
 function solidBetween(a,b,arrow){if(arrow&&(a.perch||b.perch||a.onWall))return false;const p=a.m.position,q=b.m.position,dx=q.x-p.x,dz=q.z-p.z,l2=dx*dx+dz*dz;if(l2<.6)return false;
