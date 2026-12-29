@@ -10,7 +10,7 @@ function deployEnemy(cfg){for(const k of cfg.list)war.foes.push(f2Unit(k,true,0,
 let z=-13;applyPlan(true,armyPlan(true,0,z,0,cfg.form),true);
 const seat=(g,x0,z0)=>{g.x=x0;g.z=z0;assign(g);for(const u of gl(g)){u.placed=false;let [x,zz]=world(g,u.off);[x,zz]=freeSpot(u,Math.max(-22,Math.min(22,x)),zz);u.m.position.set(x,f2Height(x,zz),zz);u.off=local(g,x,zz)}},G=k=>sqIds(true).filter(id=>kindOf(id)===k).map(id=>war.groups['f'+id]).filter(Boolean);
 if(cfg.tier>1){const hill=war.terrain.filter(t=>t[0]==='hill'&&t[2]<-4)[0],bows=G('archery');if(hill&&bows.length)seat(bows[0],hill[1],hill[2]);const side=f2Rnd()<.5?-1:1;G('stable').forEach((g,i)=>seat(g,(i%2?-side:side)*14,-11))}
-for(const g of G('spear')){g.form='pike';assign(g)}war.ai={tier:cfg.tier,form:cfg.form,at:0,phase:'wait',wait:cfg.tier===1?6:10}}
+for(const g of G('spear')){g.form='pike';assign(g)}war.ai={tier:cfg.tier,skill:cfg.skill||cfg.tier,style:cfg.style||'aggressive',st:{},form:cfg.form,at:0,phase:'wait'};war.ai.wait=war.ai.skill<2?6:war.ai.style==='aggressive'?3:war.ai.style==='cavalry'?4:cfg.tier===1?6:8}
 function enemyThink(dt){const ai=war.ai;if(!ai||(ai.at-=dt)>0)return;if(war.sqMaxF)return squadThink(ai);ai.at=ai.tier===1?1.6:ai.tier===2?1:.6;
 const mine=living(false),foes=living(true);if(!mine.length||!foes.length)return;const by=(foe,k)=>living(foe,k),G=k=>war.groups['f'+k],has=k=>G(k)&&by(true,k).length;
 const closest=Math.min(...foes.map(f=>{let d=1e9;for(const m of mine){const v=dist(f,m);if(v<d)d=v}return d}));
@@ -37,34 +37,94 @@ const free=by(true,'stable').some(u=>(u.chargeAt||0)<=war.time),target=['archery
 if(free&&target&&gap(here,pc[target].c)<(ai.tier>2?24:16)&&(closest<5||war.time>20))order(true,'stable','charge',target);else if(!free&&closest<3)go('stable','advance')}
 }
 
-// ---- Enemy commander on open ground: every squad has a job ----
-// front = straight at you · guard = stays before the archers · flank = goes around and hits your archers · reserve = steps in when the front gets thin
-function giveJobs(ai){const ids=sqIds(true),foot=ids.filter(id=>kindOf(id)==='smith'||kindOf(id)==='heavy'),x=id=>centre(living(true,id))[0];ai.job={};ai.t0=war.time;ai.n0=living(true).length;for(const id of ids)ai.job[id]=kindOf(id)==='archery'?'bow':kindOf(id)==='stable'?'ride':'front';if(ai.tier<2)return;
-const bows=ids.some(id=>kindOf(id)==='archery'),pikes=ids.filter(id=>kindOf(id)==='spear');
-// a second squad of pikes guards the archers; without one a sword squad does it
-if(bows){if(pikes.length>1)ai.job[pikes[1]]='guard';else if(foot.length>2)ai.job[foot[foot.length-1]]='guard'}
-const free=foot.filter(id=>ai.job[id]==='front');if(ai.tier>2&&free.length>1){const f=free.slice().sort((a,b)=>Math.abs(x(b))-Math.abs(x(a)))[0];ai.job[f]='flank';ai.side=x(f)>=0?1:-1;if(free.length>3)ai.job[free.find(id=>id!==f)]='reserve'}}
-function squadThink(ai){ai.at=ai.tier===1?1.6:ai.tier===2?1:.6;const mine=living(false),foes=living(true);if(!mine.length||!foes.length)return;const G=id=>war.groups['f'+id],A=F2.ai;
-let closest=1e9;for(const f of foes)for(const m of mine){const v=dist(f,m);if(v<closest)closest=v}
-if(ai.phase==='wait'){if(war.time<ai.wait&&closest>9&&!foes.some(u=>u.hp<u.max))return;ai.phase='engage'}if(!ai.job)giveJobs(ai);
-const S=sqIds(true).map(id=>({id,k:kindOf(id),l:living(true,id),g:G(id)})).filter(q=>q.g&&q.l.length);for(const q of S)q.c=centre(q.l);
-const P=[...sqIds(),...['ram','cannon'].filter(k=>living(false,k).length)].map(id=>{const l=living(false,id);return{id,k:kindOf(id),l,c:centre(l),busy:l.filter(u=>u.near&&u.near.hp>0&&u.type!=='archer').length>l.length*.3}});if(!P.length)return;
-const go=(q,type,a)=>{if(q.g.order===type&&(type==='advance'||type==='hold'||q.g.target===a))return;order(true,q.id,type,a)},near=(c,list,max=99)=>{let b=null,bd=max;for(const p of list){const d=gap(p.c,c);if(d<bd){bd=d;b=p}}return b},march=(q,to)=>{if(q.g.order!=='move'||gap(q.g.dest||q.c,to)>3)order(true,q.id,'move',to)};
+// ---- Enemy commander on open ground. He looks at the field, chooses a plan and gives every squad a job ----
+// plan: press = attack · hold = wait on good ground · shoot = archers work, the front stays before them
+// job: front · guard = before the archers · flank = around your side · reserve · bow · ride · back = falling back to regroup
+const JOBI={front:'⚔️',hold:'⛰️',guard:'🛡️',flank:'↪️',reserve:'⏳',bow:'🎯',ride:'👀',charge:'💨',back:'↩️'};
+const upow=u=>Math.sqrt(Math.max(0,u.hp)*(1+(u.def||0)/100)*u.d/(u.cd||1)),powOf=l=>l.reduce((a,u)=>a+upow(u),0);
+const foeSide=x=>x>=0?'right':'left';
+function foeSay(ai,key,text){if(war.time<(ai.said?.[key]||0)||war.time<(ai.quiet||0))return;(ai.said=ai.said||{})[key]=war.time+25;ai.quiet=war.time+3.5;ai.log=(ai.log||[]).concat(text).slice(-20);foeMsg(text)}
+// a free place near x,z on the enemy's walking map
+function openSpot(x,z){x=Math.max(-20,Math.min(20,x));z=Math.max(-F2.z+2,Math.min(F2.z-2,z));for(let i=0;i<50;i++){const a=i*2.4,r=.7*Math.sqrt(i),X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(!war.grid.foe[cell(X,Z)]&&Math.abs(X)<22&&Math.abs(Z)<22)return[X,Z]}return[x,z]}
+// the ground this commander would like to hold: a hill, a river crossing, or simply his own half
+function goodGround(ai,c){const near=t=>gap([t[1],t[2]],[c[0]*.5,-7]),hill=war.terrain.filter(t=>t[0]==='hill'&&t[2]<4&&t[2]>-17).sort((a,b)=>near(a)-near(b))[0],river=war.map.river;
+if(ai.can('terrain')&&river)return{kind:'river',spots:river.map(f=>[f[0],-4.2]),bows:[river.reduce((a,f)=>a+f[0]/river.length,0),-9.5]};
+if(ai.can('terrain')&&hill)return{kind:'hill',mid:[hill[1],hill[2]+hill[3]*.5+1.8],bows:[hill[1],hill[2]]};return{kind:'field',mid:[c[0]*.5,Math.min(-6,c[1]+2)],bows:[c[0]*.5,Math.min(-11,c[1]-3)]}}
+// look at the field: strength, troop types, losses, who is open, who is already fighting
+function lookAround(ai,S,P,mine,foes){const n=mine.length,share=k=>mine.filter(u=>u.k===k).length/n,v=ai.v={ratio:powOf(foes)/Math.max(1,powOf(mine)),bows:share('archery'),ride:share('stable'),pikes:share('spear'),foot:share('smith')+share('spear'),myBows:foes.filter(u=>u.k==='archery').length/foes.length,lost:1-foes.length/ai.n0,contact:foes.some(u=>u.type!=='archer'&&u.near&&u.near.hp>0)};
+const hp=foes.reduce((a,u)=>a+u.hp,0);v.shot=!v.contact&&hp<(ai.hp||hp)-1;ai.fire=v.shot?(ai.fire||0)+ai.dt:0;ai.hp=hp;
+for(const p of P){const foot=P.filter(o=>o!==p&&o.k!=='archery');let cover=99;for(const o of foot)cover=Math.min(cover,gap(o.c,p.c));p.open=p.k==='archery'?cover>6.5||foot.filter(o=>gap(o.c,p.c)<=6.5).every(o=>o.busy):p.busy&&cover>7;const g=war.groups['m'+p.id];p.face=g?g.face:Math.PI;p.wall=p.k==='spear'&&g&&g.form==='pike'&&!p.busy}return v}
+// the plan of the whole army; it changes only for a good reason and stays for a while
+function makePlan(ai,v){const st=ai.style,t=war.time-ai.t0;let want,why;
+if(ai.amb||ai.skill<2)want='press',why='attack';
+else if(st==='aggressive')want='press',why='attack';
+else if(st==='defensive')want=t>80||v.ratio>1.9||ai.fire>9?'press':'hold',why=ai.fire>9?'tired':'ground';
+else if(st==='archer')want=v.myBows<.12||t>95||v.ratio>1.9||ai.fire>14?'press':'shoot',why='shoot';
+else if(st==='cavalry')want=t>9||v.contact?'press':'hold',why='ride';
+else want=t>11||v.contact?'press':'hold',why='tactic';
+// answers to your army, for commanders who can read it
+if(ai.can('read')&&!ai.amb){if(v.bows>.42&&st!=='defensive'&&v.myBows<v.bows){want='press';why='yourBows'}else if(v.bows>.42&&ai.fire>4){want='press';why='yourBows'}else if(v.ride>.3&&t<45&&st!=='aggressive'){want='hold';why='yourRiders'}else if(v.foot>.72&&v.myBows>=.25&&t<60&&st!=='aggressive'&&st!=='cavalry'){want='shoot';why='yourFoot'}}
+if(ai.plan&&(want===ai.plan||war.time<ai.planAt))return;ai.plan=want;ai.planAt=war.time+F2.ai.plan;ai.plans=(ai.plans||0)+1;
+foeSay(ai,'plan',why==='yourBows'?'⚔️ You have many archers: the enemy runs at them!':why==='yourRiders'?'🔱 The enemy fears your riders and forms up behind pikes.':why==='yourFoot'?'🏹 The enemy keeps away from your foot soldiers and shoots.':why==='tired'?'⚔️ Tired of your arrows, the enemy leaves his position!':want==='press'?'⚔️ The enemy attacks!':want==='shoot'?'🏹 The enemy lets the archers work first.':ai.ground.kind==='hill'?'⛰️ The enemy holds the hill and waits for you.':ai.ground.kind==='river'?'🌊 The enemy guards the crossing.':'🛡️ The enemy waits for your move.')}
+function giveJobs(ai,S,P,v){const foot=S.filter(q=>q.k==='smith'||q.k==='heavy'),pikes=S.filter(q=>q.k==='spear'),bows=S.some(q=>q.k==='archery');ai.job={};for(const q of S)ai.job[q.id]=q.k==='archery'?'bow':q.k==='stable'?'ride':'front';
+if(bows&&ai.can('guard')){const many=v.ride>.2||ai.style==='archer';if(pikes.length>1||pikes.length&&foot.length>1&&many)ai.job[pikes[pikes.length-1].id]='guard';else if(foot.length>2)ai.job[foot[foot.length-1].id]='guard'}
+const free=foot.filter(q=>ai.job[q.id]==='front');if(ai.can('flank')&&!ai.amb&&free.length>1&&(ai.style==='tactical'||ai.skill>=4&&ai.style!=='defensive'&&free.length>2)){
+// go around the side where fewer of your squads stand, with the squad that is already nearest to it
+const w=x=>P.reduce((a,p)=>a+(p.c[0]*x>2?p.l.length*(p.k==='archery'?.4:1):0),0);ai.side=w(1)<=w(-1)?1:-1;const f=free.slice().sort((a,b)=>b.c[0]*ai.side-a.c[0]*ai.side)[0];ai.job[f.id]='flank';if(free.length>3&&ai.can('reserve'))ai.job[free.find(q=>q!==f).id]='reserve'}}
+function squadThink(ai){const A=F2.ai;ai.dt=A.react[ai.skill];ai.at=ai.dt;const mine=living(false),foes=living(true);if(!mine.length||!foes.length)return;ai.can=k=>ai.skill>=A.can[k];
+const S=sqIds(true).map(id=>({id,k:kindOf(id),l:living(true,id),g:war.groups['f'+id]})).filter(q=>q.g&&q.l.length);for(const q of S){q.c=centre(q.l);q.st=ai.st[q.id]=ai.st[q.id]||{lock:0,max:q.l.reduce((a,u)=>a+u.hp,0)};q.health=q.l.reduce((a,u)=>a+u.hp,0)/q.st.max;q.busy=q.l.filter(u=>u.near&&u.near.hp>0&&u.type!=='archer').length>q.l.length*.25}
+const P=[...sqIds(),...['ram','cannon'].filter(k=>living(false,k).length)].map(id=>{const l=living(false,id);return{id,k:kindOf(id),l,c:centre(l),busy:l.filter(u=>u.near&&u.near.hp>0&&u.type!=='archer').length>l.length*.3}});if(!P.length||!S.length)return;
+let closest=1e9;for(const f of foes)for(const m of mine){const d=dist(f,m);if(d<closest)closest=d}
+if(ai.phase==='wait'){if(war.time<ai.wait&&closest>9&&!foes.some(u=>u.hp<u.max))return;ai.phase='engage';ai.t0=war.time;ai.n0=foes.length;ai.ground=goodGround(ai,centre(foes))}
+const v=lookAround(ai,S,P,mine,foes);makePlan(ai,v);if(!ai.job)giveJobs(ai,S,P,v);
+const near=(c,list,max=99)=>{let b=null,bd=max;for(const p of list){const d=gap(p.c,c);if(d<bd){bd=d;b=p}}return b},soldiers=(c,r,list)=>list.filter(u=>hyp(u.m.position.x-c[0],u.m.position.z-c[1])<r).length;
+// one place gives all orders: a squad keeps an order for some seconds, so nobody runs to and fro
+const cmd=(q,type,a,job,o={})=>{const g=q.g,st=q.st;if(g.order==='charge'&&!o.now)return false;const same=type==='move'?g.order==='move'&&gap(g.dest||q.c,a)<3.5||g.order==='hold'&&gap(q.c,a)<3:g.order===type&&(type!=='attack'&&type!=='charge'||g.target===a);if(same){st.job=job;if(o.prefer!==undefined)g.prefer=o.prefer;return true}if(!o.now&&war.time<st.lock)return false;if(g.form==='pike'&&type==='advance'){g.form='line'}
+order(true,q.id,type,a);g.prefer=o.prefer||null;st.lock=war.time+(o.keep||A.keep);st.job=job;ai.changes=(ai.changes||0)+1;st.n=(st.n||0)+1;return true};
 // never let the battle stall
-if(war.time-war.lastHit>18){for(const q of S){if(q.g.form!=='line'){q.g.form='line'}go(q,'attack',near(q.c,P).id)}return}
-const bows=S.filter(q=>q.k==='archery'),riders=P.filter(p=>p.k==='stable'),pikes=P.filter(p=>p.k==='spear'),thin=foes.length<ai.n0*.6;
-const brace=(q,r,guard)=>{const g=q.g,mid=[(r.c[0]+guard[0]*2)/3,(r.c[1]+guard[1]*2)/3],face=Math.atan2(r.c[0]-q.c[0],r.c[1]-q.c[1]);if(gap(mid,q.c)>4.5)return march(q,mid);if(g.form!=='pike'||g.order!=='hold'||Math.abs(Math.atan2(Math.sin(face-g.face),Math.cos(face-g.face)))>.6){g.order='hold';g.dest=null;g.x=q.c[0];g.z=q.c[1];g.face=face;g.form='pike';assign(g)}};
-for(const q of S){let job=ai.job[q.id];
-if(job==='guard'&&(!bows.length||thin||war.time-ai.t0>A.guard))job=ai.job[q.id]='front';if(job==='reserve'&&(thin||war.time-ai.t0>25||closest<4&&S.some(o=>ai.job[o.id]==='front'&&o.l.length<5)))job=ai.job[q.id]='front';
-if(job==='guard'){const b=near(q.c,bows),t=near(b.c,P.filter(p=>p.k!=='archery'),A.threat);if(t){if(q.k==='spear'&&t.k==='stable')brace(q,t,b.c);else go(q,'attack',t.id);continue}const f=near(b.c,P),dx=f.c[0]-b.c[0],dz=f.c[1]-b.c[1],l=hyp(dx,dz)||1;march(q,[b.c[0]+dx/l*3.5,b.c[1]+dz/l*3.5]);continue}
-if(job==='reserve'){const f=near(q.c,S.filter(o=>ai.job[o.id]==='front'));if(f){const m=near(f.c,P),dx=f.c[0]-m.c[0],dz=f.c[1]-m.c[1],l=hyp(dx,dz)||1;if(gap([f.c[0]+dx/l*5,f.c[1]+dz/l*5],q.c)>3)march(q,[f.c[0]+dx/l*5,f.c[1]+dz/l*5])}continue}
-if(job==='flank'){const aim=near(q.c,P.filter(p=>p.k==='archery'))||near(q.c,P),way=[ai.side*17,Math.min(12,aim.c[1]-1)],hit=q.l.filter(u=>u.near&&u.near.hp>0).length>q.l.length*.25;if(hit||war.time-ai.t0>A.flankMax||gap(q.c,way)<3.5||gap(q.c,aim.c)<8){ai.job[q.id]='front';go(q,hit?'advance':'attack',hit?undefined:aim.id)}else march(q,way);continue}
-if(job==='front'){if(q.k==='spear'&&ai.tier>1){const r=near(q.c,riders,ai.tier>2?18:12);if(r&&!q.g.loose){brace(q,r,q.c);continue}if(q.g.form==='pike'&&!r){q.g.form='line';assign(q.g)}}
-if(ai.tier>1&&q.k!=='spear'){const b=near(q.c,bows,12),t=b&&near(b.c,P.filter(p=>p.k!=='archery'),6);if(t){go(q,'attack',t.id);continue}}if(q.g.order==='attack'&&q.g.target&&living(false,q.g.target).length&&q.g.loose)continue;go(q,'advance');continue}
-if(job==='bow'){let d=1e9;for(const m of mine)if(m.type!=='archer'){const v=gap(q.c,[m.m.position.x,m.m.position.z]);if(v<d)d=v}const front=S.some(o=>o.k!=='archery'&&o.k!=='stable');
-if(ai.tier>1&&d<4.5&&front&&war.time>(q.g.fled||0)){q.g.fled=war.time+6;order(true,q.id,'retreat',[q.c[0]*.7,Math.max(-F2.z+2,q.c[1]-6)])}else if(q.g.order==='retreat'&&q.g.dest)continue;else if(!q.l.some(u=>u.near)&&!(ai.tier>1&&T2(q.l[0]).range&&war.time<45))go(q,'advance');else if(q.g.order==='advance'||q.g.order==='attack')order(true,q.id,'hold');continue}
-// riders: charge what stands open, keep away from pike walls, fall back to get their breath, charge again
-if(q.g.order==='charge')continue;if(ai.tier===1){go(q,'advance');continue}const ready=q.l.filter(u=>(u.chargeAt||0)<=war.time).length>q.l.length/2;
-if(ready){q.g.back=0;const max=ai.tier>2?26:17;let best=null,bv=1e9;for(const p of P){if(p.k==='spear')continue;const d=gap(q.c,p.c);if(d>max)continue;if(ai.tier>2&&pikes.some(o=>gap(o.c,p.c)<4.5))continue;const v=d-(p.k==='archery'?9:0)-(p.busy?6:0);if(v<bv){bv=v;best=p}}if(!best&&war.time>60)best=near(q.c,P.filter(p=>p.k!=='spear'))||near(q.c,P);if(best&&(closest<5||war.time>14))order(true,q.id,'charge',best.id);continue}
-if(!q.g.back&&ai.tier>1){q.g.back=1;const p=near(q.c,P),dx=q.c[0]-p.c[0],dz=q.c[1]-p.c[1],l=hyp(dx,dz)||1,clampX=v=>Math.max(-F2.x+2,Math.min(F2.x-2,v));if(q.l.length>2){order(true,q.id,'retreat',[clampX(q.c[0]+dx/l*A.pull),clampX(q.c[1]+dz/l*A.pull)]);continue}}
-if(!(q.g.order==='retreat'&&q.g.dest)&&closest<3)go(q,'advance')}}
+if(war.time-war.lastHit>18&&war.time-(ai.woke||-99)>12){ai.woke=war.time;ai.plan='press';ai.planAt=war.time+20;for(const q of S)cmd(q,'attack',near(q.c,P).id,'front',{now:1,keep:8})}
+const bows=S.filter(q=>q.k==='archery'),riders=P.filter(p=>p.k==='stable'),walls=P.filter(p=>p.k==='spear'&&(p.wall||!p.busy)),fronts=S.filter(q=>ai.job[q.id]==='front').sort((a,b)=>a.c[0]-b.c[0]),G=ai.ground,thin=v.lost>.4;
+const brace=(q,r,guard)=>{const g=q.g,mid=openSpot((r.c[0]+guard[0]*2)/3,(r.c[1]+guard[1]*2)/3),face=Math.atan2(r.c[0]-q.c[0],r.c[1]-q.c[1]);if(gap(mid,q.c)>4.5&&gap(r.c,q.c)>8)return cmd(q,'move',mid,'guard');if(g.form!=='pike'||g.order!=='hold'||Math.abs(Math.atan2(Math.sin(face-g.face),Math.cos(face-g.face)))>.7){if(war.time<(q.st.turn||0))return;q.st.turn=war.time+1.6;g.order='hold';g.dest=null;g.x=q.c[0];g.z=q.c[1];g.face=face;g.form='pike';assign(g)}q.st.job='guard'};
+// which of your squads suits this squad best: near, a type it is good against, and not already taken by two others
+const prey=q=>{let b=null,bv=1e9;const type=q.l[0].type;for(const p of P){const c=(F2.counter[type]||{})[p.l[0].type]||1;let x=gap(p.c,q.c);if(ai.can('counter'))x-=(c-1)*9+(p.open?3:0);x+=S.filter(o=>o!==q&&o.g.prefer===p.id).length*3;if(q.g.prefer===p.id)x-=3;if(x<bv){bv=x;b=p}}return b};
+const wear=(q,f)=>{if(q.g.form===f||q.g.loose||q.busy||war.time<(q.st.form||0)||!allowed(f,q.k))return;q.st.form=war.time+12;q.g.form=f;assign(q.g)};
+for(const q of S){const job=ai.job[q.id],st=q.st,g=q.g;
+// stuck: wants to go somewhere but has not moved for a while and fights nobody
+if((g.order==='move'||g.order==='advance'||g.order==='attack')&&!q.l.some(u=>u.near)){if(!st.at||gap(st.at,q.c)>.8){st.at=q.c;st.since=war.time}else if(war.time-st.since>5){st.since=war.time;st.stuck=(st.stuck||0)+1;g.nav=null;for(const u of q.l)u.nav=null;if(g.form!=='line'&&g.form!=='pike')g.form='line';cmd(q,st.stuck%2?'attack':'advance',st.stuck%2?near(q.c,P).id:undefined,'front',{now:1,keep:5});if(job==='flank')ai.job[q.id]='front';continue}}else st.at=null;
+// falling back once, when badly hurt and outnumbered, to stand behind friends for a moment
+if(st.back){if(war.time<st.back)continue;st.back=0;st.lock=0;ai.job[q.id]=q.k==='stable'?'ride':'front'}
+if(ai.can('regroup')&&!st.once&&job!=='bow'&&q.busy&&q.health<A.regroup.health&&S.length>2&&foes.length>9&&soldiers(q.c,6,mine)>soldiers(q.c,6,foes)*A.regroup.odds){const f=near(q.c,S.filter(o=>o!==q&&!o.busy&&gap(o.c,q.c)>5))||bows[0];if(f){const p=near(q.c,P),dx=f.c[0]-p.c[0],dz=f.c[1]-p.c[1],l=hyp(dx,dz)||1;st.once=1;st.back=war.time+A.regroup.rest;st.job='back';order(true,q.id,'retreat',openSpot(f.c[0]+dx/l*3,f.c[1]+dz/l*3));ai.changes++;foeSay(ai,'back','↩️ Beaten enemy '+foeName(q.id)+' fall back to regroup.');continue}}
+if(job==='guard'){if(!bows.length||thin||war.time-ai.t0>A.guard&&ai.style!=='archer'){ai.job[q.id]='front';continue}const b=near(q.c,bows),t=near(b.c,P.filter(p=>p.k!=='archery'),A.threat);if(t){if(q.k==='spear'&&t.k==='stable')brace(q,t,b.c);else cmd(q,'attack',t.id,'guard');continue}const f=near(b.c,riders,20)||near(b.c,P),dx=f.c[0]-b.c[0],dz=f.c[1]-b.c[1],l=hyp(dx,dz)||1;cmd(q,'move',openSpot(b.c[0]+dx/l*3.8,b.c[1]+dz/l*3.8),'guard',{keep:4});continue}
+if(job==='reserve'){const weak=fronts.find(o=>o.health<.5&&o.busy);if(thin||weak||war.time-ai.t0>30||closest<4&&near(q.c,P,5)){ai.job[q.id]='front';if(weak)foeSay(ai,'res','⏳ The enemy sends his reserve into the fight.');continue}const f=near(q.c,fronts);if(f){const m=near(f.c,P),dx=f.c[0]-m.c[0],dz=f.c[1]-m.c[1],l=hyp(dx,dz)||1;cmd(q,'move',openSpot(f.c[0]+dx/l*5,f.c[1]+dz/l*5),'reserve',{keep:4})}continue}
+if(job==='flank'){const aim=near(q.c,P.filter(p=>p.k==='archery'))||near(q.c,P),way=st.way=st.way||openSpot(ai.side*Math.min(18,6+Math.max(...P.map(p=>p.c[0]*ai.side))),Math.min(9,aim.c[1]-3)),t=war.time-(st.go||(st.go=war.time)),r=near(q.c,riders,9);
+if(q.busy||r&&!r.busy){ai.job[q.id]='front';cmd(q,'advance',undefined,'front',{now:1});continue}
+// the best commanders wait until the front lines have met, then strike from the side
+const there=gap(q.c,way)<3.5||gap(q.c,aim.c)<8;if(t>A.flankMax||v.contact&&t>4&&gap(q.c,aim.c)<16||there&&(!ai.can('timing')||v.contact||t>A.flankMax-3)){ai.job[q.id]='front';cmd(q,'attack',aim.id,'flank',{now:1,keep:8});foeSay(ai,'hit','↪️ Attack from the '+foeSide(q.c[0])+'!');continue}
+if(!there&&cmd(q,'move',way,'flank',{keep:5}))foeSay(ai,'flank','↪️ An enemy squad goes around your '+foeSide(ai.side)+' side!');continue}
+if(job==='front'){const close=near(q.c,P,7),r=q.k==='spear'&&ai.can('brace')?near(q.c,riders,ai.can('avoidPikes')?17:11):null;
+if(r&&!g.loose&&!r.busy){brace(q,r,q.c);foeSay(ai,'brace','🔱 Enemy pikemen turn to meet your riders.');continue}
+if(g.form==='pike'&&!r&&(q.k!=='spear'||ai.plan==='press')){g.form='line';assign(g)}
+// help archers in trouble
+if(ai.can('guard')&&q.k!=='spear'&&!q.busy){const b=near(q.c,bows,13),t=b&&near(b.c,P.filter(p=>p.k!=='archery'),5.5);if(t){cmd(q,'attack',t.id,'guard',{keep:4});continue}}
+if(ai.can('read')&&v.shot&&(q.k==='smith'||q.k==='heavy'))wear(q,'shield');
+if(ai.plan!=='press'&&!q.busy&&!close){const i=fronts.indexOf(q),n=fronts.length,to=ai.plan==='shoot'&&bows.length?(b=>{const m=near(b.c,P),dx=m.c[0]-b.c[0],dz=m.c[1]-b.c[1],l=hyp(dx,dz)||1,o=(i-(n-1)/2)*7;return[b.c[0]+dx/l*4.5+dz/l*o,b.c[1]+dz/l*4.5-dx/l*o]})(bows[0]):G.spots?(f=>[f[0]+(Math.floor(i/G.spots.length))*3,f[1]-Math.floor(i/G.spots.length)*2.5])(G.spots[i%G.spots.length]):[G.mid[0]+(i-(n-1)/2)*7,G.mid[1]];cmd(q,'move',openSpot(...to),'hold',{keep:5});continue}
+if(g.order==='attack'&&g.target&&living(false,g.target).length&&war.time<st.lock)continue;const p=prey(q);cmd(q,'advance',undefined,'front',{prefer:ai.can('counter')?p.id:null,now:!!close&&(g.order==='hold'||g.order==='move')});continue}
+if(job==='bow'){const foot=mine.filter(m=>m.type!=='archer');let d=1e9;for(const m of foot){const x=gap(q.c,[m.m.position.x,m.m.position.z]);if(x<d)d=x}const mates=S.filter(o=>o.k!=='archery'&&!st.back),safe=mates.length?near(q.c,mates.filter(o=>gap(o.c,q.c)>3))||mates[0]:null;
+if(g.order==='retreat'&&g.dest)continue;if(ai.can('brace')&&d<(ai.style==='archer'?6.5:4.8)&&safe&&war.time>(st.fled||0)){st.fled=war.time+11;const t=near(q.c,P.filter(p=>p.k!=='archery'))||P[0],dx=safe.c[0]-t.c[0],dz=safe.c[1]-t.c[1],l=hyp(dx,dz)||1,to=openSpot((q.c[0]+safe.c[0])/2+dx/l*5,(q.c[1]+safe.c[1])/2+dz/l*5);if(gap(to,t.c)>gap(q.c,t.c)+3){cmd(q,'retreat',to,'back',{now:1,keep:4});foeSay(ai,'bows','↩️ Enemy archers look for a safer place.');continue}}
+const shooting=q.l.some(u=>u.near);if(!shooting&&ai.plan==='hold'&&!v.contact){cmd(q,'move',openSpot(...G.bows),'bow',{keep:5});continue}
+if(!shooting){const lead=fronts.length?Math.min(...fronts.map(f=>gap(f.c,near(f.c,P).c))):0,own=near(q.c,P);
+// archers never walk in front of their own line
+if(fronts.length&&gap(q.c,own.c)<lead-1&&ai.can('guard')&&war.time-ai.t0<50)cmd(q,'hold',undefined,'bow');else cmd(q,'advance',undefined,'bow')}else if(g.order==='advance'||g.order==='attack'||g.order==='move')cmd(q,'hold',undefined,'bow',{keep:2});else st.job='bow';continue}
+// ---- riders: look for an opening, charge, fall back, breathe, again ----
+if(g.order==='charge'){st.job='charge';continue}if(ai.skill<2){cmd(q,'advance',undefined,'ride');continue}const ready=q.l.filter(u=>(u.chargeAt||0)<=war.time).length>q.l.length/2,early=ai.style==='cavalry'||ai.amb?3:ai.style==='aggressive'?7:12;
+if(ready){st.pull=0;let best=null,bv=1e9;const lone=war.time-ai.t0>38;for(const p of P){if(p.k==='spear')continue;const d=gap(p.c,q.c);let x=d-(p.k==='archery'?9:0)-(p.busy?6:0)-(p.open?5:0)-(bows.some(b=>gap(b.c,p.c)<5)?6:0);if(F2.terrain[terr(...p.c)]?.nocharge)x+=7;
+// is there a pike wall next to the target or on the way?
+const dx=p.c[0]-q.c[0],dz=p.c[1]-q.c[1],l2=dx*dx+dz*dz||1,risk=walls.some(w=>{if(gap(w.c,p.c)<4.5)return true;const t=((w.c[0]-q.c[0])*dx+(w.c[1]-q.c[1])*dz)/l2;return t>.1&&t<.95&&gap(w.c,[q.c[0]+dx*t,q.c[1]+dz*t])<3.5});if(risk)x+=ai.can('avoidPikes')?14:4;if(x<bv){bv=x;best=p}}
+const nerve=ai.style==='cavalry'?17:lone?40:ai.skill>2?12:14;if(best&&bv<nerve&&(war.time-ai.t0>early||v.contact||bv<0)){if(cmd(q,'charge',best.id,'charge',{now:1,keep:2}))foeSay(ai,'charge','💨 Enemy riders charge your '+(best.k==='archery'?'archers':F2.units[best.k].n.toLowerCase())+'!');continue}
+if(lone&&!best)cmd(q,'attack',near(q.c,P).id,'front');else if(!q.busy){
+// wait on the wing, out of reach, on the side where your army is thin
+const w=st.wing=st.wing||(q.c[0]>=0?1:-1),m=centre(mine);if(near(q.c,P,6))cmd(q,'advance',undefined,'front');else cmd(q,'move',openSpot(w*16,Math.min(2,Math.max(-14,m[1]-14))),'ride',{keep:6});if(walls.length&&war.time-ai.t0>early)foeSay(ai,'wait','👀 Enemy riders avoid your pikes and look for a gap.')}else cmd(q,'advance',undefined,'front');continue}
+// fall back only when the fight goes badly here: pikes all around, or clearly more of yours. Otherwise stay and win it
+const here=mine.filter(u=>hyp(u.m.position.x-q.c[0],u.m.position.z-q.c[1])<5),spears=here.filter(u=>u.type==='pike').length;
+if(!st.pull&&ai.can('pull')&&q.l.length>2&&foes.length>8&&(spears>q.l.length*.6||powOf(here)>powOf(foes.filter(u=>hyp(u.m.position.x-q.c[0],u.m.position.z-q.c[1])<5))*1.5)){st.pull=1;const p=near(q.c,P),dx=q.c[0]-p.c[0],dz=q.c[1]-p.c[1],l=hyp(dx,dz)||1;cmd(q,'retreat',openSpot(q.c[0]+dx/l*A.pull,q.c[1]+dz/l*A.pull),'back',{now:1,keep:3});continue}
+if(!(g.order==='retreat'&&g.dest)&&near(q.c,P,4))cmd(q,'advance',undefined,'front')}}

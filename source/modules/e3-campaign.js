@@ -8,7 +8,7 @@ boost:b=>.88+.0245*(b-1),
 castle:{gate:{w:8,d:6,z:-11,q:1,b:[1.12,1.35,1.4]},city:{w:8,d:6,z:-11,q:1,b:[1.05,1.45,1.5]},capital:{w:10,d:6,z:-11,q:1.12,b:[1.22,1.6,1.65]},keep:{w:12,d:8,z:-12,q:1.2,b:[1.35,1.7,1.75]}},
 // a commander in the open: health compared to a heavy guard; until half of his army is gone he takes only this part of the damage
 boss:{hp:2.2,royal:3.4,guarded:.25},gun:{hp:1100,def:20,d:95,cd:6,r:15,near:3.5},
-fieldBoost:[1,1.12,1.12],
+fieldBoost:[.95,1.04,1.04],
 hp:{gate:2600,wall:1900,tower:2600},hard:[0,1,1.5,2.1],
 ram:{hp:3400,def:40,d:240,cd:1.7,v:2.1,r:2.7},cannon:{hp:2300,def:30,d:175,cd:4.2,v:2,r:13,splash:1.8},
 maxRam:2,maxCannon:3,rulerHp:2.4,replays:5,
@@ -24,12 +24,14 @@ const bossOf=b=>{const id=storyOf(b).boss;return id?[BOSS[id][0],id]:null},battl
 const MIX={basic:{smith:.45,spear:.25,archery:.3},shore:{smith:.32,spear:.24,archery:.28,stable:.12,heavy:.04},riders:{stable:.42,smith:.24,archery:.2,spear:.14},archers:{archery:.5,spear:.25,smith:.25},pikes:{spear:.45,archery:.25,smith:.15,stable:.15},heavy:{heavy:.3,smith:.25,spear:.15,archery:.3},elite:{heavy:.18,smith:.24,spear:.18,archery:.22,stable:.18},
 scouts:{archery:.45,smith:.25,stable:.3},wood:{archery:.35,smith:.21,spear:.18,stable:.22,heavy:.04},stone:{smith:.24,spear:.2,archery:.2,stable:.16,heavy:.2},siege:{archery:.4,smith:.26,spear:.18,stable:.06,heavy:.1}};
 const mixWorth=m=>Object.entries(m).reduce((a,[k,f])=>a+f*worth(k),0);
+// how clever the enemy commander is (1 to 5), and what he likes to do. It follows from who he brings.
+const skillOf=b=>b<4?1:b<13?2:b<26?3:b<51?4:5,styleOf=b=>{const S=STORY[bt(b)],c=chOf(b);return S.style||{riders:'cavalry',archers:'archer',scouts:'archer',pikes:'defensive',elite:'tactical',basic:'aggressive',heavy:c===3?'defensive':'aggressive'}[S.mix]||['','aggressive','tactical','defensive'][c]};
 enemyArmy=function(L){f2Seed=(L*7919+13)%2147483647;f2Rnd();const c=chOf(L),S=STORY[bt(L)],sg=S.siege,boost=CAMP.boost(L)*.96*(sg?CAMP.castle[sg].b[c-1]*(L>25?1.1:1):CAMP.fieldBoost[c-1]),tier=L<4?1:L<13?2:3,mix={...MIX[sg?'siege':S.mix]};
 if(L<8&&mix.heavy){mix.smith=(mix.smith||0)+mix.heavy;delete mix.heavy}
 // an army of strong soldiers is smaller, so a battle is as hard as its number says
 let n=foeCount(L);if(!sg)n=Math.round(n*Math.max(.7,Math.min(1.15,mixWorth(L<3?MIX.basic:c===1?MIX.shore:c===2?MIX.wood:MIX.stone)/mixWorth(mix))))-(S.guns||0)*3-(S.boss?2:0);
 const list=[];for(const [k,f] of Object.entries(mix))for(let j=0;j<Math.round(n*f);j++)list.push(k);while(list.length<n)list.push('smith');list.length=n;
-const forms=tier===1?['line']:tier===2?['line','shield','checker','pike']:['shield','pike','triplex','wedge','checker','flank','line'];return{list,boost,tier,guns:S.guns||0,form:forms[Math.floor(f2Rnd()*forms.length)]}};
+const forms=tier===1?['line']:tier===2?['line','shield','checker','pike']:['shield','pike','triplex','wedge','checker','flank','line'];return{list,boost,tier,skill:skillOf(L),style:styleOf(L),guns:S.guns||0,form:forms[Math.floor(f2Rnd()*forms.length)]}};
 // ---- Battlefields ----
 F2.max=50;F2.terrain.snow={n:'Deep snow',c:'#f3f8fb',speed:.62,nocharge:1};
 for(const [k,n] of [['house','Houses'],['pillar','Pillars'],['well','Fountain'],['pond','Pond'],['forge','Forge'],['crystal','Crystals']])F2.terrain[k]={n,c:'#8d939b',block:1};
@@ -164,7 +166,7 @@ showHero2();say('⚔️ '+map.n+'. '+storyOf(b).g+' '+map.tip);warUI()};
 // bushes, stones and flag poles of the old battlefield: joined once, hidden inside a capital
 let decor=null;function fieldDecor(bushes,poles){if(!decor){decor=[new T.Object3D(),new T.Object3D()];for(const o of sc2.children.filter(o=>o.isMesh&&o!==field&&o.material.isMeshLambertMaterial&&!o.material.transparent&&(o.geometry===geo.cone||o.geometry===geo.ball||o.geometry===geo.cyl||o.geometry===geo.box))){const h=o.material.color.getHexString();decor[h==='8a9a4a'||h==='8d939b'?0:1].add(o)}scatterDone=true;for(const g of decor){sc2.add(g);squash(g,[])}}decor[0].visible=bushes;decor[1].visible=poles}
 // two groups wait on both sides of the road
-function ambush(){let i=0;for(const k of sqIds(true)){const g=war.groups['f'+k];if(!g||!living(true,k).length)continue;const side=i++%2?1:-1;g.x=side*17;g.z=-6+(i>2?-6:0);g.face=-side*1.2;if(g.form==='flank'||g.form==='circle')g.form='line';assign(g);for(const u of living(true,k)){u.placed=false;let [x,z]=world(g,u.off);x=Math.max(-22,Math.min(22,x));[x,z]=freeSpot(u,x,z);u.m.position.set(x,f2Height(x,z),z);u.off=local(g,x,z);u.face=g.face}}war.ai.wait=2}
+function ambush(){let i=0;for(const k of sqIds(true)){const g=war.groups['f'+k];if(!g||!living(true,k).length)continue;const side=i++%2?1:-1;g.x=side*17;g.z=-6+(i>2?-6:0);g.face=-side*1.2;if(g.form==='flank'||g.form==='circle')g.form='line';assign(g);for(const u of living(true,k)){u.placed=false;let [x,z]=world(g,u.off);x=Math.max(-22,Math.min(22,x));[x,z]=freeSpot(u,x,z);u.m.position.set(x,f2Height(x,z),z);u.off=local(g,x,z);u.face=g.face}}war.ai.wait=2;war.ai.amb=1}
 // ---- Research, the Siege workshop and its crabs ----
 RES.siegecraft={n:'Siege craft',c:250,t:8*36e5,max:1};RES.cannons={n:'Crab cannons',c:900,t:24*36e5,max:1};TREE.find(t=>t[0]==='Military')[1].push('siegecraft','cannons');
 UNLOCKS.siegecraft='Siege workshop and ram crab: needed for every city with walls';UNLOCKS.cannons='Cannon crab. Needs Siege craft and a level 2 Siege workshop';
@@ -202,7 +204,7 @@ function campScout(){const d=scoutData(),b=d.L,c=chOf(b),nm=(k,n)=>k==='stable'&
 winHead((S.siege?'🏰 ':'📜 ')+'Battle '+b+' · '+battleName(b));we(win,'small',CHAP[c].i+' Chapter '+c+' · '+CHAP[c].land+' of Auroria · against the '+(b>75?'outlaws':CHAP[c].folk));const br=we(win,'div',null,'brief');we(br,'div',null,'pic').innerHTML=fieldPic(b);we(br,'p',S.t);we(win,'div','🎯 '+S.g,'goalline');
 if(R){const h=we(win,'div',null,'captain');we(h,'div',null,'face').innerHTML=faceSvg(R[1],64);const t=we(h,'div');we(t,'b',R[0]);we(t,'div',S.siege?'Waits behind the walls. Break them, then send your soldiers in.':'Hides behind the army until half of it is beaten. If the commander falls, everybody surrenders.')}
 const rq=needs(b);if(rq.length)card(win,blocked(b)?'🔒':'🐏','To get through the walls',rq.map(([t,ok])=>(ok?'✅ ':'⬜ ')+t));
-card(win,'🏴','Enemy · strength '+d.them,[list(d.foe)]);card(win,'🛡️','Your army · strength '+d.us,[own(d.mine)+(SG().ram+SG().cannon?' · siege crabs: '+SG().ram+' ram, '+SG().cannon+' cannon':'')+(b>25?(b>50?' · Captain Shellback, 2 clan warriors and 2 elves':' · Captain Shellback and 4 clan warriors'):'')]);
+card(win,'🏴','Enemy · strength '+d.them,[list(d.foe)]);if(!S.siege){const F=F2.styles[styleOf(b)];card(win,F.i,'Commander: '+F.n,['He '+F.d+'. '+F.hint])}card(win,'🛡️','Your army · strength '+d.us,[own(d.mine)+(SG().ram+SG().cannon?' · siege crabs: '+SG().ram+' ram, '+SG().cannon+' cannon':'')+(b>25?(b>50?' · Captain Shellback, 2 clan warriors and 2 elves':' · Captain Shellback and 4 clan warriors'):'')]);
 we(win,'div',(d.r>=1.1?'🟢 ':d.r>=.85?'🟡 ':'🔴 ')+d.verdict+' (an estimate: placement, orders and your hero can change it)','wnote');we(win,'p',b<nowB()?'You already won this one. Training gives a small prize, '+CAMP.replays+' times a day.':'Victory pays about 4 hours of gathering.');
 if(blocked(b)){const step=rq.findIndex(n=>!n[1]);wbtn(win,['🎓 Open research','🔨 Open building list','🐏 Open the Siege workshop'][step],()=>{if(step===0){const h=s.huts.find(h=>h.k==='school'&&!h.build);if(!h){closeWin();return say('Build a university first (city hall level 2).')}closeWin();uniSchool=h;uni.style.display='';drawUni()}else if(step===1){wtab='war';openWin('build')}else openWin('shop')},'go')}
 else if(Object.keys(d.mine).length)wbtn(win,'⚔️ Go to the battlefield',()=>goBattle(b),'go');wbtn(win,'🗺️ Campaign map',()=>openWin('camp'));wbtn(win,'🛡️ Train more soldiers',()=>openWin('army'))}
