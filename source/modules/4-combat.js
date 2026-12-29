@@ -29,7 +29,12 @@ p.x+=dx/d*st;p.z+=dz/d*st;p.y=1.2+(war.rel?war.rel(p.x,p.z):0)+Math.sin(Math.PI*
 // ---- One soldier ----
 const farOf=u=>u.type==='archer'?u.r+(T2(u).range||0)+(T2(u).sight||0)+(u.onWall?3:0):u.r+(u.type==='rider'?0:0);
 const reachOf=(u,t)=>t.st?u.r+.6:u.type==='archer'?farOf(u):u.r;
-function pick(u,list,max){let best=null,bv=1e9;const p=u.m.position;for(const o of list){if(o.hp<=0)continue;const d=hyp(o.m.position.x-p.x,o.m.position.z-p.z);if(d>max)continue;let v=d-(((F2.counter[u.type]||{})[o.type]||1)-1)*3;if(o===u.foeTg)v-=1.2;if(u.want&&o.k===u.want)v-=40;if(v<bv){bv=v;best=o}}return best}
+function pick(u,list,max){let best=null,bv=1e9;const p=u.m.position;for(const o of list){if(o.hp<=0)continue;const d=hyp(o.m.position.x-p.x,o.m.position.z-p.z);if(d>max)continue;let v=d-(((F2.counter[u.type]||{})[o.type]||1)-1)*3;if(o===u.foeTg)v-=1.2;if(u.type!=='archer'&&!o.st){const m=(o.mob||0)-(u.mt===o?1:0),c=mobCap(o);if(m>=c)v+=2.5+(m-c)*1.5}if(u.want&&o.k===u.want)v-=40;if(v<bv){bv=v;best=o}}return best}
+// so many soldiers can fight one enemy at the same time; the others look for somebody else or wait for a gap
+const mobCap=o=>o.ruler?9:o.god?6:o.k==='stable'||o.siege||o.gun?5:3,claim=(u,t)=>{if(u.mt===t)return;if(u.mt)u.mt.mob--;u.mt=t;if(t)t.mob=(t.mob||0)+1};
+// walk up to an enemy from a side where no comrade stands yet
+function f2Close(u,t,dt,speed){const p=u.m.position,q=t.m.position;if((u.turnAt||0)<war.time){u.turnAt=war.time+.3;const a=Math.atan2(p.x-q.x,p.z-q.z),d=dist(u,t);u.turn=0;for(const o of (u.foe?war.foes:war.mine))if(o!==u&&o.hp>0&&o.mt===t&&dist(o,t)<d){const b=Math.atan2(Math.sin(a-Math.atan2(o.m.position.x-q.x,o.m.position.z-q.z)),Math.cos(a-Math.atan2(o.m.position.x-q.x,o.m.position.z-q.z)));if(Math.abs(b)<.75)u.turn+=(b>=0?1:-1)*(.8-Math.abs(b))}u.turn=Math.max(-1.7,Math.min(1.7,u.turn))}
+const a=Math.atan2(p.x-q.x,p.z-q.z)+(u.turn||0),r=Math.min(u.r*.8,1.7);return f2Go(u,q.x+Math.sin(a)*r,q.z+Math.cos(a)*r,dt,speed)||f2Go(u,q.x,q.z,dt,speed)}
 function swing(u,t){u.face=Math.atan2(t.m.position.x-u.m.position.x,t.m.position.z-u.m.position.z);attack(u,t)}
 function soldierStep(u,dt,them){u.moved=false;if(u.stun>0){u.stun-=dt;u.run=0;return}
 if(u.magic){if(war.time>u.magic){u.hp=0;return}if(u.swing<0){const t=pick(u,them,30);if(t){if(dist(u,t)<=reachOf(u,t))swing(u,t);else f2Go(u,t.m.position.x,t.m.position.z,dt)}}return}
@@ -38,35 +43,46 @@ const order=g.order,archer=u.type==='archer';u.want=order==='attack'||order==='c
 if(order==='charge'&&u.charged){const t=pick(u,u.want?them.filter(o=>o.k===u.want):them,40)||pick(u,them,40),tx=t?t.m.position.x:hx,tz=t?t.m.position.z:hz;
 if(t&&dist(u,t)<=u.r+.2){if(u.run>=F2.charge.run&&!archer){swing(u,t);impact(u,t);return}u.charged=false;swing(u,t);return}if(!t&&off<1){u.charged=false;return}u.charging=u.run>=F2.charge.run;if(u.charging&&u.type==='rider'&&Math.random()<dt*10)puff(p.x,.2,p.z,'#fff6df',1,.4);f2Go(u,tx,tz,dt,F2.charge.speed);return}
 u.charging=false;
-if((u.think-=dt)<=0){u.think=.2+Math.random()*.12;u.near=pick(u,them,archer?farOf(u):u.r+.15);u.foeTg=pick(u,them,archer?40:u.want?40:12)}
+if((u.think-=dt)<=0){u.think=.2+Math.random()*.12;u.near=pick(u,them,archer?farOf(u):u.r+.15);u.foeTg=pick(u,them,archer?40:u.want?40:g.last?60:12);if(!archer&&u.near)claim(u,u.near)}
 let near=u.near&&u.near.hp>0&&dist(u,u.near)<=(archer?farOf(u):u.r+.3)?u.near:null,tg=u.foeTg&&u.foeTg.hp>0?u.foeTg:null;
 // raiders break a wall or gate that bars their way
 if(u.blockedWay&&u.foe&&war.defend&&!near){let w=null,bd=1e9;for(const o of war.st){if(o.hp<=0||o.hp>1e8)continue;const d=dist(u,o);if(d<bd){bd=d;w=o}}if(w){if(bd<=u.r+1)swing(u,w);else f2Go(u,w.m.position.x,w.m.position.z,dt),u.blockedWay=true;return}}
 if(order==='retreat'){if(off>.35)f2Go(u,hx,hz,dt,1.15);else u.face=g.face;return}
 if(order==='move'){if(near&&!archer&&dist(u,near)<=u.r&&facing(near,u)>.2){swing(u,near);return}if(off>.35)f2Go(u,hx,hz,dt);else if(near)swing(u,near);else u.face=g.face;return}
-if(order==='attack'&&tg&&tg.k===g.target){if(dist(u,tg)<=(archer?farOf(u):u.r)){swing(u,tg);return}if(near){swing(u,near);return}f2Go(u,tg.m.position.x,tg.m.position.z,dt);return}
+if(order==='attack'&&tg&&tg.k===g.target){if(dist(u,tg)<=(archer?farOf(u):u.r)){swing(u,tg);return}if(near){swing(u,near);return}if(archer)f2Go(u,tg.m.position.x,tg.m.position.z,dt);else{claim(u,tg);f2Close(u,tg,dt)}return}
 if(near){// melee troops being attacked stop shooting and fight
 if(archer){const m=them.find(o=>o.type!=='archer'&&o.hp>0&&dist(u,o)<2);if(m){u.d*=.45;swing(u,m);u.d/=.45;return}}swing(u,near);return}
-if(!archer&&tg){const fromHome=hyp(tg.m.position.x-hx,tg.m.position.z-hz),leash=order==='advance'?6:2.4;if(fromHome<=leash+u.r){f2Go(u,tg.m.position.x,tg.m.position.z,dt);return}}
+if(!archer&&tg){const fromHome=hyp(tg.m.position.x-hx,tg.m.position.z-hz),leash=g.last?60:order==='advance'?(g.loose?10:6):g.loose?4:2.4;if(fromHome<=leash+u.r&&((tg.mob||0)<mobCap(tg)||u.mt===tg)){claim(u,tg);f2Close(u,tg,dt);return}}if(!archer)claim(u,null);
 if(off>.35)f2Go(u,hx,hz,dt);else u.face=u.form==='circle'&&u.off?Math.atan2(p.x-g.x,p.z-g.z):g.face;}
+// Where a squad advances to: the nearest enemy, but straight ahead rather than sideways, and not where two other squads already fight
+function laneTarget(g,them){const busy2=Object.values(war.groups).filter(o=>o!==g&&o.foe===g.foe&&o.order==='advance'&&o.k!=='archery'&&o.aim&&o.aim.hp>0&&gl(o).length),fx0=Math.sin(g.face),fz=Math.cos(g.face);let best=null,bv=1e9;
+for(const o of them){if(o.perch)continue;const dx=o.m.position.x-g.x,dz=o.m.position.z-g.z,d=hyp(dx,dz);let v=d+Math.abs(dx*fz-dz*fx0)*(d>5?.7:.2)-(o===g.aim?1.5:0);if(g.k!=='archery')for(const b of busy2){const q=hyp(b.aim.m.position.x-o.m.position.x,b.aim.m.position.z-o.m.position.z);if(q<5)v+=(5-q)*1.1}if(v<bv){bv=v;best=o}}return best}
+// Archers whose front line is gone step back behind the nearest squad that still fights
+function archersBack(g,list){const c=centre(list),t=nearest(war.foes.filter(o=>o.type!=='archer'&&!o.gun),c[0],c[1],5.5);if(!t)return;let best=null,bd=1e9;for(const id of sqIds()){if(kindOf(id)==='archery')continue;const l=living(false,id);if(l.length<3)continue;const q=centre(l),d=gap(q,c);if(d>2.5&&d<bd){bd=d;best=q}}if(!best)return;
+const f=centre(living(true)),dx=best[0]-f[0],dz=best[1]-f[1],l=hyp(dx,dz)||1,was=g.order;order(false,g.sq,'move',[best[0]+dx/l*4.5,best[1]+dz/l*4.5]);g.then=was;g.backAt=war.time+7;say(sqName(g.sq)+' step back behind another squad.')}
 // ---- Group anchors ----
-function groupStep(g,dt){const list=living(g.foe,g.k);if(!list.length)return;const them=(g.foe?war.mine:war.foes).filter(o=>o.hp>0&&(!war.defend||true));
+function groupStep(g,dt){const list=gl(g);if(!list.length)return;
+// after a loss the back row steps into the gaps
+if(g.gap&&war.time>(g.gapAt||0)&&g.form!=='custom'&&g.form!=='circle'&&(g.order==='hold'||g.order==='advance'||g.order==='move')){g.gap=false;g.gapAt=war.time+1.2;assign(g)}
+// once swords have crossed the squad fights more freely; when it is quiet again it closes its ranks
+const hot=list.reduce((n,u)=>n+(u.near&&u.near.hp>0&&u.type!=='archer'?1:0),0);if(hot)g.loose=war.time;else if(g.loose&&war.time-g.loose>3)g.loose=0;
+if(!g.foe&&g.k==='archery'&&!war.siege&&(g.order==='hold'||g.order==='advance')&&war.time>(g.backAt||0))archersBack(g,list);const them=(g.foe?war.mine:war.foes).filter(o=>o.hp>0&&(!war.defend||true));g.last=g.order==='advance'&&g.k!=='archery'&&!war.siege&&them.length<=8;
 let cx2=0,cz2=0;for(const u of list){cx2+=u.m.position.x/list.length;cz2+=u.m.position.z/list.length}
-if(g.order==='attack'){const tl=them.filter(o=>o.k===g.target);if(!tl.length){g.order='hold';g.target=null;g.x=cx2;g.z=cz2;assign(g);if(!g.foe)say(F2.units[g.k].n+': target destroyed, holding.')}else{let a=0,b=0;for(const o of tl){a+=o.m.position.x/tl.length;b+=o.m.position.z/tl.length}g.face=Math.atan2(a-cx2,b-cz2);g.x=cx2;g.z=cz2}return}
+if(g.order==='attack'){const tl=them.filter(o=>o.k===g.target);if(!tl.length){g.order='hold';g.target=null;g.x=cx2;g.z=cz2;assign(g);if(!g.foe)say(sqName(g.sq)+': target destroyed, holding.')}else{let a=0,b=0;for(const o of tl){a+=o.m.position.x/tl.length;b+=o.m.position.z/tl.length}g.face=Math.atan2(a-cx2,b-cz2);g.x=cx2;g.z=cz2}return}
 if(g.order==='charge'){g.x=cx2;g.z=cz2;if(war.time>g.until||!list.some(u=>u.charged)){g.order='hold';g.target=null;g.x=cx2;g.z=cz2;g.form=g.form==='custom'?'line':g.form;assign(g)}return}
 let dest=g.dest;
-if(g.order==='advance'){const engaged=list.filter(u=>u.near&&u.near.hp>0&&dist(u,u.near)<=u.r+.4).length;if(engaged>=Math.max(1,list.length*.6))return;const t=them.slice().sort((a,b)=>hyp(a.m.position.x-g.x,a.m.position.z-g.z)-hyp(b.m.position.x-g.x,b.m.position.z-g.z))[0];if(!t)return;dest=[t.m.position.x,t.m.position.z];const d=hyp(dest[0]-g.x,dest[1]-g.z);if(g.k==='archery'&&d<F2.units.archery.r-2)return;g.face=Math.atan2(dest[0]-g.x,dest[1]-g.z)}
+if(g.order==='advance'){const engaged=list.filter(u=>u.near&&u.near.hp>0&&dist(u,u.near)<=u.r+.4).length;if(engaged>=Math.max(1,list.length*(g.k==='archery'||war.siege?.6:.3)))return;if(!g.aim||g.aim.hp<=0||war.time>(g.aimAt||0)){g.aimAt=war.time+1.5;g.aim=laneTarget(g,them)}const t=g.aim;if(!t)return;dest=[t.m.position.x,t.m.position.z];const d=hyp(dest[0]-g.x,dest[1]-g.z);if(g.k==='archery'?d<F2.units.archery.r-2:d<1.6)return;g.face=Math.atan2(dest[0]-g.x,dest[1]-g.z)}
 if(!dest)return;const lead=list[0];let lag=0;for(const u of list){const [hx,hz]=world(g,u.off||[0,0]);lag+=Math.min(9,hyp(hx-u.m.position.x,hz-u.m.position.z))/list.length}if(lag>2.6)return;
-const d=hyp(dest[0]-g.x,dest[1]-g.z);if(d<.3){if(g.order==='move'||g.order==='retreat'){g.order='hold';g.dest=null}return}
+const d=hyp(dest[0]-g.x,dest[1]-g.z);if(d<.3){if(g.order==='move'||g.order==='retreat'){g.order=g.then||'hold';g.then=null;g.dest=null}return}
 const grid2=g.foe?war.grid.foe:war.grid.own;let tx=dest[0],tz=dest[1];if(!clearLine(grid2,{x:g.x,z:g.z},dest)){if(!g.nav||war.time-g.navAt>1.2){g.nav=route(grid2,{x:g.x,z:g.z},dest).path;g.navAt=war.time}while(g.nav.length>1&&hyp(g.nav[0][0]-g.x,g.nav[0][1]-g.z)<.8)g.nav.shift();if(g.nav.length)[tx,tz]=g.nav[0]}
 const slow=Math.min(...list.map(u=>u.v))*(F2.forms[g.form]?.speed||1)*(g.order==='retreat'?1.15:.95),dx=tx-g.x,dz=tz-g.z,l=hyp(dx,dz)||1,st=Math.min(l,slow*dt);g.x+=dx/l*st;g.z+=dz/l*st}
 // ---- Orders: the same for both armies ----
-function order(foe,k,type,a){const g=war.groups[groupKey(foe,k)];if(!g||!living(foe,k).length)return false;const list=living(foe,k);let cx2=0,cz2=0;for(const u of list){cx2+=u.m.position.x/list.length;cz2+=u.m.position.z/list.length}
-g.nav=null;g.dest=null;g.target=null;for(const u of list){u.charged=false;u.charging=false;u.think=0}
+function order(foe,k,type,a){const g=war.groups[groupKey(foe,k)];if(!g&&!foe)return sqIds().filter(id=>kindOf(id)===k&&war.groups['m'+id]).map(id=>order(false,id,type,a)).some(Boolean);if(!g||!living(foe,k).length)return false;const list=living(foe,k);let cx2=0,cz2=0;for(const u of list){cx2+=u.m.position.x/list.length;cz2+=u.m.position.z/list.length}
+g.nav=null;g.dest=null;g.target=null;g.then=null;for(const u of list){u.charged=false;u.charging=false;u.think=0}
 if(type==='move'||type==='retreat'){const [x,z]=a;g.x=cx2;g.z=cz2;if(type==='move'){if(hyp(x-cx2,z-cz2)>1)g.face=Math.atan2(x-cx2,z-cz2)}else g.face=Math.atan2(cx2-x,cz2-z);assign(g);g.dest=[Math.max(-F2.x+1,Math.min(F2.x-1,x)),Math.max(-F2.x+1,Math.min(F2.x-1,z))]}
 else if(type==='hold'){g.x=cx2;g.z=cz2;assign(g)}
 else if(type==='advance'){g.x=cx2;g.z=cz2;assign(g)}
 else if(type==='attack'){g.target=a;g.x=cx2;g.z=cz2}
 else if(type==='charge'){if(typeof a==='string')g.target=a;else{g.x=a[0];g.z=a[1];g.face=Math.atan2(a[0]-cx2,a[1]-cz2)}g.until=war.time+9;for(const u of list){if((u.chargeAt||0)<=war.time){u.charged=true;u.run=0}else u.charged=false}if(!list.some(u=>u.charged)){g.order='hold';return false}}
-else if(type==='form'){g.x=cx2;g.z=cz2;g.form=formFor(a,k);assign(g);g.order='hold';return true}
+else if(type==='form'){g.x=cx2;g.z=cz2;g.form=formFor(a,g.k);assign(g);g.order='hold';return true}
 g.order=type;return true}
