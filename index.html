@@ -72,6 +72,7 @@ body.fighting #cams{display:none}@media(pointer:coarse){body.fighting #war butto
 <div class="row" id="bar"><button id="tc">🏰 Castle</button><button id="tw">👥 Workers</button><button id="ecob">📊 Economy</button><button id="camp">⚔️ Campaign</button><button id="test">🧪 Test</button><button id="new">New game</button></div></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+try{const v=localStorage.getItem('crabcity');if(v&&!localStorage.getItem('crabcity_before_update2'))localStorage.setItem('crabcity_before_update2',v)}catch(e){}
 const $=i=>document.getElementById(i),T=THREE,say=t=>{const m=$('msg');m.textContent=t;if(t&&m.animate)m.animate([{transform:'translateY(6px)',opacity:.2},{transform:'none',opacity:1}],250)};
 const coast=x=>20+3*Math.sin(x*.11)+1.5*Math.sin(x*.29);
 const WOODS=[[-32,-22,7],[-14,9,6],[24,-6,8],[36,-34,7]],ROCKS=[[-38,6,4],[4,-30,5],[34,9,4]];
@@ -547,7 +548,7 @@ const P=pathsOf(h);if(P&&h.l>=2&&!h.job)for(const p of ['a','b']){if(h.path===p)
 if(h.path&&P)m().append(' Path: '+P[h.path]+'.');
 if(h.k==='harbour')tradeButtons(h,btn,again,spend)};
 // Harbour: a merchant ship is in port for 5 of every 10 minutes. Barter only, so gold still comes from mines and battles.
-const shipHere=()=>Date.now()%6e5<3e5;
+let shipHere=()=>Date.now()%6e5<3e5;
 function tradeButtons(h,btn,again,spend){if(!shipHere())return $('msg').append(' The next merchant ship arrives in '+clock(6e5-Date.now()%6e5)+'.');const get=Math.min(28,13+3*h.l+3*lvl('routes'));$('msg').append(' A merchant ship is in port. ');
 for(const [from,to] of [['wood','stone'],['stone','wood'],['food','sand'],['sand','food'],['wood','food'],['food','wood']])btn('Give 30 '+RN[from]+' get '+get+' '+RN[to],()=>{if(s.res[to]>=store(to))return say('Storage for '+to+' is full.');if(spend({[from]:30})){gain(to,get);again()}});
 for(const r of ['wood','food','stone'])btn('Buy '+2*get+' '+RN[r]+' for 20 🪙',()=>{if(s.res[r]>=store(r))return say('Storage for '+r+' is full.');if(spend({gold:20})){gain(r,2*get);again()}})}
@@ -1179,7 +1180,7 @@ for(const n of [-1,1]){add(g,'ball','#fff',n*.27,1.22,.42,.24,.26,.16);add(g,'ba
 add(g,'box',R,0,.82,.55,.34,.09,.08);add(g,'cone',R,0,1.05,-.72,.75,.6,.16).rotation.x=-1.57;
 for(const [x,z,h] of [[0,.05,.7],[-.18,-.2,.45],[.18,-.2,.5]]){add(g,'cone','#ff3b1d',x,1.68,z,.28,h);add(g,'cone',Y,x,1.62,z+.06,.15,h*.65)}return g}
 function godModel(k){const m=crab();m.traverse(o=>{if(o.isMesh&&o.material===mat('#3a72b8'))o.material=mat(GODS[k][1])});if(k==='turtle'){add(m,'ball','#2f6b35',0,.7,-.3,1.5,1,1.4);for(const n of [-1,1])add(m,'ball','#3f8f46',n*.5,1.35,.4,.35,.3)}return m}
-const heroModel=()=>{const k=heroKind(),m=k==='fish'?fishModel():godModel(k);m.scale.setScalar(k==='fish'?1.6:2.2);return m};
+let heroModel=()=>{const k=heroKind(),m=k==='fish'?fishModel():godModel(k);m.scale.setScalar(k==='fish'?1.6:2.2);return m};
 // ---- Placing the hero ----
 function showHero(){if(war.heroM)sc2.remove(war.heroM);const m=war.heroM=heroModel();sc2.add(m);const ring=new T.Mesh(new T.RingGeometry(.55,.72,24),new T.MeshBasicMaterial({color:'#ff3b1d'}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;m.add(ring);m.position.set(war.heroAt[0],0,war.heroAt[1]);m.rotation.y=war.defend?0:Math.atan2(war.keep.m.position.x-war.heroAt[0],war.keep.m.position.z-war.heroAt[1])}
 const heroBegin=begin;begin=function(from){heroBegin(from);war.heroAt=war.defend?[0,3.5]:turnPt(0,(Math.ceil(WAR.zone.z0/WAR.cell))*WAR.cell);deploy(war.form);showHero();say((war.defend?'🚨 Defend your city! ':'⚔️ Level '+war.L+': '+war.cfg.name+'. ')+'Your hero has a red ring: tap it, then tap where it starts. Place your soldiers, then Start battle.');warUI()};
@@ -1648,7 +1649,7 @@ war.over=true;war.held=null;war.won=won&&!war.test;let text='',xp=0;const before
 if(war.test)text='Test battle: your city is unchanged.';else{xp=st.heroKills*2+(won?20+10*Math.min(L,8):8);s.heroXp=heroXp()+xp;
 if(war.defend){endSiege(won);war.over=true;text=won?'The raid is beaten. '+lastLoot:'The raiders got through. You lost 20% of your supplies and some buildings need repair.'}
 else if(won){const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}else text='Your army is gone. Recruit new soldiers, then try again.';save()}
-result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);
+result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);if(typeof battleReport==='function')battleReport(won,result);
 el('p','Your soldiers left ('+sum(left)+'): '+listed(left));el('p','Your losses ('+sum(st.lost)+'): '+listed(st.lost)+(war.test?' (not real)':''));if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'Build a hospital and fallen soldiers will be wounded instead of lost.');el('p','Enemy losses ('+sum(st.felled)+'): '+listed(st.felled));
 el('p','Time '+clock(war.time*1000)+' · hero damage '+Math.round(st.heroDmg)+' · charges stopped by your pikes '+st.stopped);
 if(xp)el('p','Hero +'+xp+' experience · level '+heroLevel()+(heroLevel()>before?' 🎉 Level up!':''));
@@ -2475,6 +2476,207 @@ const ready=readyHuts().length;for(const [b,k,cls] of btns){b.className=(cls||''
 // ---- Research screen: redraw only when something changes, so a tap is never swallowed ----
 const rDraw=drawUni;let rSig='',uniHeld=false;uni.addEventListener?.('pointerdown',()=>uniHeld=true);for(const ev of ['pointerup','pointercancel'])globalThis.addEventListener?.(ev,()=>setTimeout(()=>uniHeld=false,50));
 drawUni=function(){if(uni.style.display==='none'){rSig='';return}const sig=JSON.stringify([Math.floor(s.res.gold),s.r,s.study,uniMsg,slotsR(),hallLvl(),Object.keys(s.study||{}).length&&Math.floor(Date.now()/1000)]);if(sig===rSig&&uni.children.length)return;if(rSig&&uniHeld)return;rSig=sig;rDraw()};
+
+// ---- Second hero: the Seahorse Knight, as strong as the sea spirit but made to stop charges ----
+const nxStars=()=>(s.stars||{}).knight||0,champ=()=>s.champ==='knight'&&nxStars()?'knight':'sea',NX_COST=[20,25,30],NX_CD=12;
+function buyStar(){const n=nxStars();if(n>=3)return;const cost=NX_COST[n];if((s.shards||0)<cost)return say('You need '+cost+' hero shards. You have '+(s.shards||0)+'.');
+s.shards-=cost;(s.stars=s.stars||{}).knight=n+1;if(!n)s.champ='knight';save();nxCityHeroKey='';celebrate(n?'The Seahorse Knight grows stronger':'New hero: the Seahorse Knight',n?'He now has '+(n+1)+' stars and a new look.':'He is chosen. Change hero in the scout report or at the altar.',['★'.repeat(n+1)])}
+function nxKnightModel(stars){const g=new T.Group();g.legs=[];sc.add(g);const body=new T.Group();g.add(body);g.userData.body=body;
+const sea=['#2bb3a3','#2bb3a3','#2b86c9','#7a55c7'][stars],trim=stars>2?'#f2c14a':stars>1?'#dfe6ee':'#e8893a';
+for(const [y,z,r] of [[.95,.55,.55],[.75,.2,.75],[.7,-.25,.7],[.5,-.6,.5],[.25,-.75,.36],[.12,-.55,.26],[.2,-.38,.18]])add(body,'ball',sea,0,y,z,r,r*1.05,r);
+add(body,'ball',sea,0,1.35,.75,.45,.6);add(body,'ball',sea,0,1.75,.9,.52,.45);add(body,'cyl',sea,0,1.68,1.3,.17,.6).rotation.x=1.45;for(const n of [-1,1]){add(body,'ball','#10222b',n*.2,1.85,1.05,.11,.11);add(body,'cone',trim,n*.15,2.1,.8,.14,.3);add(body,'box',trim,n*.42,.8,.15,.05,.5,.4).rotation.z=n*.5}
+for(let i=0;i<4;i++)add(body,'cone',trim,0,1.55-i*.28,.42-i*.22,.14,.3).rotation.x=-.8;
+const steel=stars>2?'#d9b85a':'#9aa9ba',dark='#5d6b7c',cloth='#b23a2e';
+// caparison over the seahorse, saddle and legs in plate
+add(body,'box',cloth,0,.95,-.12,1.08,.55,.95);add(body,'box',trim,0,.67,-.12,1.12,.1,.99);add(body,'box','#6b4222',0,1.26,-.1,.8,.16,.75);
+for(const n of [-1,1]){add(body,'box',steel,n*.56,1.17,.08,.26,.3,.66);add(body,'box',dark,n*.6,.75,.32,.24,.64,.26);add(body,'box',steel,n*.6,.43,.44,.26,.16,.42)}
+// breastplate, tabard, broad pauldrons and arms
+add(body,'box',dark,0,1.45,-.12,.62,.3,.5);add(body,'box',steel,0,1.82,-.1,.84,.6,.56);add(body,'box',cloth,0,1.66,.2,.36,.66,.05);add(body,'box',trim,0,1.86,.23,.2,.2,.04).rotation.z=.785;
+for(const n of [-1,1]){add(body,'ball',steel,n*.56,2.08,-.1,.54,.42,.58);add(body,'box',trim,n*.56,1.91,-.1,.44,.07,.5);add(body,'box',dark,n*.57,1.74,.08,.2,.42,.22);add(body,'box',steel,n*.57,1.6,.32,.22,.2,.46)}
+// great helm with visor and plume, shield on the left arm
+add(body,'cyl',steel,0,2.4,-.08,.46,.44);add(body,'ball',steel,0,2.6,-.08,.46,.24);add(body,'box','#1d2630',0,2.45,.15,.32,.07,.05);add(body,'box',trim,0,2.33,.155,.05,.22,.04);
+add(body,'cone',cloth,0,2.86,-.14,.2,.5).rotation.x=-.45;add(body,'cone',cloth,0,2.8,-.34,.17,.48).rotation.x=-1.1;
+add(body,'box',trim,-.82,1.62,.2,.08,.82,.66);add(body,'box',cloth,-.87,1.64,.2,.05,.66,.5);add(body,'ball',trim,-.9,1.66,.2,.08,.22,.22);
+// a long cape in two falls
+add(body,'box',cloth,0,1.72,-.52,.86,.82,.06).rotation.x=.38;add(body,'box',cloth,0,1.12,-.86,1.06,.66,.06).rotation.x=.8;if(stars>1)add(body,'box',trim,0,.89,-1.1,1.1,.1,.08).rotation.x=.8;
+add(body,'cyl','#8a5a30',.6,1.7,.75,.11,2.8).rotation.x=1.5;add(body,'cone',trim,.6,1.8,2.3,.26,.55).rotation.x=1.5;add(body,'cyl',trim,.6,1.66,.15,.36,.12).rotation.x=1.5;
+if(stars>2)for(let i=0;i<3;i++)add(body,'cone','#f2c14a',(i-1)*.18,2.65,-.02,.1,.25);g.scale.setScalar(1.15+.08*stars);return g}
+const nxSeaModel=heroModel;heroModel=function(){return champ()==='knight'?nxKnightModel(nxStars()):nxSeaModel()};
+// glide above the ground and turn smoothly
+function nxGlide(m,dt,moving){const b=m.userData.body;if(!b)return;const t=performance.now()/1000,want=m.rotation.y;let have=m.userData.yaw===undefined?want:m.userData.yaw;const d=Math.atan2(Math.sin(want-have),Math.cos(want-have));have+=d*Math.min(1,dt*7);m.userData.yaw=have;b.rotation.y=have-want;b.rotation.z=-Math.max(-.25,Math.min(.25,d*.5));b.rotation.x=moving?.12:0;b.position.y=.65+Math.sin(t*3)*.16}
+const nxHero=f2Hero;f2Hero=function(){nxHero();const u=war.god;if(!u||champ()!=='knight')return;const p=1+.08*(nxStars()-1);u.champ='knight';u.n='Seahorse Knight';u.v*=1.15;u.d*=p;u.hp*=p;u.max=u.hp;u.cool=0;u.dash=0;if(!war.defend){u.face=Math.PI;u.m.rotation.y=Math.PI}};
+const nxStep=heroStep2;heroStep2=function(u,dt){nxStep(u,dt);if(u.champ!=='knight')return;u.cool=Math.max(0,u.cool-dt);
+if(u.dash>0){u.dash-=dt;u.face=u.dashDir;const p=u.m.position,x=Math.max(-F2.x,Math.min(F2.x,p.x+Math.sin(u.face)*17*dt)),z=Math.max(-F2.x,Math.min(F2.x,p.z+Math.cos(u.face)*17*dt));p.x=x;p.z=z;u.moved=true;u.m.rotation.y=u.face;
+for(const f of war.foes)if(f.hp>0&&!u.hit.has(f)&&dist(u,f)<2.6){u.hit.add(f);hurt(f,u.d,u);f.stun=Math.max(f.stun||0,f.k==='stable'?2.5:1)}}
+nxGlide(u.m,dt,u.moved);if(nxBtn){nxBtn.n.textContent=u.cool>0?Math.ceil(u.cool)+'s':'Charge';nxBtn.e.style.opacity=u.cool>0?'.45':'1'}};
+let nxBtn=null;
+function nxCharge(){const u=war&&war.god;if(!u||u.champ!=='knight'||u.hp<=0||war.over||!war.started||u.cool>0)return false;const t=war.foes.filter(f=>f.hp>0&&dist(u,f)<14).sort((a,b)=>dist(u,a)-dist(u,b))[0];
+if(!u.moved&&t)u.face=Math.atan2(t.m.position.x-u.m.position.x,t.m.position.z-u.m.position.z);u.dashDir=u.face;u.dash=.55;u.hit=new Set();u.cool=NX_CD-nxStars();return true}
+// strong against charges: crab riders hurt him half as much, and he hurts them more
+const nxHurt=hurt;hurt=function(t,v,by,kind){if(by&&t.champ==='knight'&&by.k==='stable')v*=.5;if(by&&by.champ==='knight'&&t.k==='stable')v*=1.4;const real=nxHurt(t,v,by,kind);if(t.hp<=0&&!t.foe&&by&&by.foe&&!t.nxDown&&war){t.nxDown=1;const k=war.killers||(war.killers={});k[by.k]=(k[by.k]||0)+1}return real};
+// one spell of his choice, plus the charge
+const nxSpells=()=>[...new Set(['fireball','meteor',...loadout()])],nxSpell=()=>nxSpells().includes(s.knightSpell)?s.knightSpell:'fireball';
+const nxControls=controls;controls=function(){nxControls();const u=war&&war.god;if(!u||u.champ!=='knight'||war.over||war.over2||!war.started)return;const k=nxSpell();war.slot=[k,k];
+abil.innerHTML='';abilEls={};const mk=(id,icon,label,fn)=>{const e=document.createElement('button'),t=document.createElement('span'),n=document.createElement('small');t.textContent=icon;n.textContent=label;e.append(t,n);e.onpointerdown=ev=>{ev.preventDefault?.();fn(true)};e.onpointerup=e.onpointerleave=e.onpointercancel=()=>fn(false);e.title=label;abil.append(e);if(id==='charge')nxBtn={e,n};else abilEls[id]={e,n}};
+mk('atk','⚔️','',on=>{war.keys.a=on});mk('charge','🐎','Charge',on=>{if(on)nxCharge()});mk(k,SPELLS[k].i,'',on=>{if(on){cast2(k);f2Hud()}});boom.style.display='none'};
+function nxHeroCards(box){const n=nxStars(),a=card(box,'🔥','Sea spirit',['Casts all your spells.']);wbtn(a,champ()==='sea'?'✅ Chosen':'Choose',()=>nxPick('sea'));
+const b=card(box,'🐎','Seahorse Knight'+(n?' '+'★'.repeat(n):''),['Stops charges: crab riders hurt him half as much. Charge button and one spell. As strong as the sea spirit.'],n?'':'locked');
+if(n)wbtn(b,champ()==='knight'?'✅ Chosen':'Choose',()=>nxPick('knight'));if(n<3)wbtn(b,(n?'★ Improve':'Unlock')+' · '+NX_COST[n]+' shards',()=>{buyStar();nxRedraw()});
+if(n){const row=we(box,'div',null,'chips');we(row,'span','His spell: ');for(const k of nxSpells())wbtn(row,SPELLS[k].i+' '+SPELLS[k].n,()=>{s.knightSpell=k;save();nxRedraw()},nxSpell()===k?'on':'')}
+we(box,'small','You have '+(s.shards||0)+' hero shards.')}
+function nxPick(k){s.champ=k;save();nxCityHeroKey='';nxRedraw()}
+function nxRedraw(){if(altarBox.style.display!=='none')drawAltar();else if(wk)drawWin(true)}
+const nxScout=DRAW.scout;DRAW.scout=function(){nxScout();we(win,'h4','🦸 Hero for this battle');nxHeroCards(win)};
+const nxAltar=drawAltar;drawAltar=function(){nxAltar();if(altarBox.style.display==='none')return;const box=document.createElement('div');box.className='nxhero';we(box,'b','🦸 Hero of the village and of battle');nxHeroCards(box);altarBox.append(box)};
+// ---- The chosen hero walks the city with up to six soldiers in formation ----
+let nxCityHero=null,nxCityHeroKey='',nxAt=0,nxLast=performance.now(),nxPos={x:0,z:0,dx:0,dz:1},nxGuards=[];
+function nxWalk(){const now=performance.now(),dt=Math.min(.1,(now-nxLast)/1000);nxLast=now;if(!s.hub||war){if(nxCityHero)nxCityHero.visible=false;return}
+const key=champ()+nxStars()+(s.god||'')+(s.hero||'');if(key!==nxCityHeroKey){nxCityHeroKey=key;if(nxCityHero)sc.remove(nxCityHero);nxCityHero=heroModel();nxCityHero.scale.multiplyScalar(.8)}
+const loop=ptCity().foot;nxAt+=dt*1.4;nxPos=ptAt(loop,nxAt);const m=nxCityHero;m.visible=true;m.position.set(nxPos.x,H(nxPos.x,nxPos.z),nxPos.z);m.rotation.y=Math.atan2(nxPos.dx,nxPos.dz);nxGlide(m,dt,true);
+nxGuards=crew.filter(c=>!c.hut&&!c.post&&c.kind!=='stable').slice(0,6)}
+const nxSoldier=soldier;soldier=function(c,dt,posts){const i=nxGuards.indexOf(c);if(i<0||foes.length||war||!s.hub)return nxSoldier(c,dt,posts);
+const back=1.7+Math.floor(i/2)*1.3,side=i%2?.8:-.8,p=nxPos;c.up=false;ptStep(c,p.x-p.dx*back-p.dz*side,p.z-p.dz*back+p.dx*side,dt);return true};
+// the Jouster from the earlier beta becomes the Seahorse Knight, with the same stars
+if((s.stars||{}).jouster&&!s.stars.knight){s.stars.knight=s.stars.jouster;delete s.stars.jouster;if(s.champ==='jouster')s.champ='knight';save()}
+
+// ---- Mission board: its own building, three missions twice a day, one golden mission, wheel of fortune ----
+B.board={n:'Mission board',c:{wood:20,stone:10},i:'🗺️',info:()=>'New missions at midnight and at noon.'};ECO.splice(1,0,'board');WHY.board='Missions and the wheel of fortune';
+const nxBuilding=building;building=function(k){if(k!=='board')return nxBuilding(k);const g=new T.Group();sc.add(g);add(g,'cyl','#b7a98c',0,.05,0,3.2,.1);for(const n of [-1,1])add(g,'cyl','#6b4222',n*1.1,1.2,0,.22,2.4);add(g,'box','#a9713c',0,1.5,0,2.3,1.4,.18);add(g,'box','#8a2f25',0,2.45,0,2.8,.2,.8);
+for(const [x,y,c] of [[-.65,1.75,'#fff6df'],[.05,1.55,'#ffe27a'],[.7,1.8,'#fff6df'],[-.3,1.15,'#fff6df'],[.6,1.15,'#ffd0d0']])add(g,'box',c,x,y,.11,.5,.45,.04);return g};
+const NXM={collect:['Collect from buildings 3 times',3],train:['Train 3 soldiers',3],work:['Start a building or an upgrade',1],battle:['Win a battle or defend your city',1],research:['Start a research',1],folk:['Train 2 villagers',2],joust:['Ride in the joust',1]};
+const nxHasBoard=()=>s.huts.some(h=>h.k==='board'&&!h.build);
+function missions(){const d=new Date(),key=today()+'-'+(d.getHours()<12?0:1),m=s.mis&&s.mis.day?s.mis:(s.mis={key:'',day:'',list:[],gold:null});
+if(m.key!==key){m.key=key;const keys=Object.keys(NXM),a=Math.floor(Math.random()*keys.length);m.list=[0,2,4].map(i=>({k:keys[(a+i)%keys.length],p:0,done:false,got:false}))}
+if(m.day!==today()||!m.gold){m.day=today();m.gold={p:0,need:2,done:false,got:false}}return m}
+function nxProgress(k,n){if(!s.hub||!nxHasBoard())return;for(const x of missions().list)if(x.k===k&&!x.done){x.p+=n;if(x.p>=NXM[k][1]){x.done=true;say('🗺️ Mission done: spin the wheel at the mission board.')}}}
+const nxBump=bump;bump=function(k,n=1){nxBump(k,n);nxProgress(k,n)};
+const nxRes=startResearch;startResearch=function(k){const n=Object.keys(s.study||{}).length,r=nxRes(k);if(Object.keys(s.study||{}).length>n)nxProgress('research',1);return r};
+const nxFolk=trainWorker;trainWorker=function(){const n=wq().length;nxFolk();if(wq().length>n)nxProgress('folk',1)};
+let nxCamp=null;function nxGoldWatch(){if(!s.hub||!nxHasBoard())return;const L=s.clevel||1,g=missions().gold;if(nxCamp!==null&&L>nxCamp&&!g.done){g.p+=L-nxCamp;if(g.p>=g.need){g.done=true;say('🌟 Golden mission done: spin the golden wheel.')}}nxCamp=L}
+const nxReady=()=>{if(!nxHasBoard())return 0;const m=missions();return m.list.filter(x=>x.done&&!x.got).length+(m.gold.done&&!m.gold.got?1:0)};
+// [label, weight, boosts, big speed-ups, shards, hours of gathering]
+const WHEEL=[['5 min',30,1,0,0,0],['Resources',28,0,0,0,.1],['2 × 5 min',14,2,0,0,0],['More resources',14,0,0,0,.25],['Hero shard',10,0,0,1,0],['1 hour',4,0,1,0,0]];
+const GOLDWHEEL=[['1 hour',35,0,1,0,0],['3 shards',30,0,0,3,0],['Big resources',35,0,0,0,1]];
+let nxSpin=null;
+function spin(x,gold){if(nxSpin||!x.done||x.got)return;x.got=true;const list=gold?GOLDWHEEL:WHEEL;let r=Math.random()*list.reduce((a,w)=>a+w[1],0),i=0;while(r>list[i][1]){r-=list[i][1];i++}const [name,,b,b1,sh,hours]=list[i],lines=[];
+if(b){s.boost=(s.boost||0)+b;lines.push('⏩ '+b+' speed-up'+(b>1?'s':'')+' of 5 minutes')}if(b1){s.boost1h=(s.boost1h||0)+b1;lines.push('⏩ 1 speed-up of 1 hour')}if(sh){s.shards=(s.shards||0)+sh;lines.push('🧩 '+sh+' hero shard'+(sh>1?'s':''))}if(hours)lines.push(ecoLoot(hours));save();
+const host=document.createElement('div');host.id='wheel';nxSpin=host;const box=we(host,'div',null,'box');we(box,'h3',gold?'🌟 Golden wheel':'🎡 Wheel of fortune');we(box,'div','▼','pin');const w=we(box,'div',null,'disc'),n=list.length,C=['#f2c14a','#4fb3c9','#e8734a','#8fc75a','#b07fd6','#f08fb0'];
+w.style.background='conic-gradient('+list.map((_,j)=>C[j%6]+' '+j*360/n+'deg '+(j+1)*360/n+'deg').join(',')+')';list.forEach((q,j)=>{const t=we(w,'span',q[0]);t.style.transform='rotate('+(j+.5)*360/n+'deg) translateY(-92px)'});
+document.body.append(host);setTimeout(()=>{w.style.transform='rotate('+(1800-(i+.5)*360/n)+'deg)';try{jAudio();for(let k=0;k<14;k++)jTone(900,.04,'square',.08,null,k*k*.012)}catch(e){}},60);
+setTimeout(()=>{we(box,'b','You won: '+name);for(const l of lines)we(box,'p',l);wbtn(box,'Continue',()=>{host.remove();nxSpin=null;if(wk)drawWin(true)})},2900)}
+DRAW.missions=function(){const m=missions(),left=12-new Date().getHours()%12;winHead('🗺️ Mission board · new in '+left+' h');
+const g=m.gold,a=card(win,'🌟','Golden mission: win '+g.need+' campaign battles today',[Math.min(g.need,g.p)+' of '+g.need+' · golden wheel'],g.got?'locked':'');if(g.done&&!g.got)wbtn(a,'Spin',()=>spin(g,true),'on');
+for(const x of m.list){const [n,need]=NXM[x.k],c=card(win,x.got?'✅':'🗺️',n,[Math.min(need,x.p)+' of '+need+' · one spin of the wheel'],x.got?'locked':'');if(x.done&&!x.got)wbtn(c,'Spin',()=>spin(x,false),'on')}
+wbtn(win,'✥ Move or remove the board',()=>{const h=s.huts.find(h=>h.k==='board');closeWin();nxPlain=true;select(h.x,h.z);nxPlain=false})};
+let nxPlain=false;const nxSel=select;select=function(x,z){nxSel(x,z);if(!nxPlain&&!silent&&sel&&sel.k==='board'&&!sel.build&&!moving){sel=null;say('');openWin('missions')}};
+
+// ---- Merchant ship: once a day for two hours, three offers ----
+const NX_STAY=72e5,harbour=()=>s.huts.find(h=>h.k==='harbour'&&!h.build&&!h.dmg);
+function shipPlan(){const day=today();if(s.ship?.day!==day){const d=new Date();d.setHours(8,0,0,0);s.ship={day,at:Math.round(+d+Math.random()*12*36e5),offers:null,seen:false,bell:false}}return s.ship}
+shipHere=()=>{const p=shipPlan(),n=Date.now();return n>=p.at&&n<p.at+NX_STAY};
+function shipOffers(h){const p=shipPlan();if(p.offers)return p.offers;const l=h.l||1,get=Math.min(28,13+3*l+3*lvl('routes')),pairs=[['wood','stone'],['stone','wood'],['food','sand'],['sand','food'],['wood','food'],['food','wood']].sort(()=>Math.random()-.5);
+const list=pairs.slice(0,2).map(([a,b])=>({pay:{[a]:30},res:b,n:get}));const rare=Math.random()<.35+.1*(l-1),deco=Object.keys(DECO)[Math.floor(Math.random()*Object.keys(DECO).length)];
+list.push(!rare?{pay:{gold:20},res:['wood','food','stone'][Math.floor(Math.random()*3)],n:2*get}:Math.random()<.75?{pay:{gold:250},shard:1}:{pay:{gold:600,stone:300},deco});p.offers=list;save();return list}
+const left=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'},offerText=o=>o.shard?'1 hero shard':o.deco?DECO[o.deco].n:o.n+' '+RN[o.res];
+function takeOffer(o){if(o.sold)return;if(o.res&&s.res[o.res]>=store(o.res))return say('Storage for '+o.res+' is full.');if(!can(o.pay))return say('You need '+price(o.pay)+'.');for(const r in o.pay)s.res[r]-=o.pay[r];o.sold=true;
+if(o.shard)s.shards=(s.shards||0)+1;else if(o.deco)(s.deco=s.deco||{})[o.deco]=decoHave(o.deco)+1;else gain(o.res,o.n);say('Traded for '+offerText(o)+'.');save();ui();if(wk==='ship')drawWin(true)}
+DRAW.ship=function(){const h=harbour();if(!h||!shipHere()){winHead('⛵ Merchant ship');we(win,'p','The ship has sailed. It comes once a day.');return}const p=shipPlan();winHead('⛵ Merchant ship');we(win,'div',null,'wnote').textContent='Sails in '+left(p.at+NX_STAY-Date.now());
+for(const o of shipOffers(h)){const a=card(win,o.shard?'🧩':o.deco?DECO[o.deco].i:'📦',offerText(o),['Pay '+price(o.pay)],o.sold?'locked':can(o.pay)?'':'poor');if(!o.sold)wbtn(a,'Trade',()=>takeOffer(o));else we(a,'small','Sold')}
+we(win,'small','A bigger harbour brings better prices and rarer goods.')};
+tradeButtons=function(h){const p=shipPlan();if(shipHere()){const b=document.createElement('button');b.textContent='⛵ See the merchant’s 3 offers';b.onclick=()=>openWin('ship');$('msg').append(' A merchant ship is in port. ',b)}else $('msg').append(Date.now()<p.at?' A merchant ship comes later today.':' The merchant ship has been. The next one comes tomorrow.')};
+const shipBtn=document.createElement('button');shipBtn.id='shipbtn';shipBtn.textContent='⛵ Merchant in port';shipBtn.style.display='none';$('frame').append(shipBtn);
+shipBtn.onclick=()=>{const h=harbour();if(!h)return;shipPlan().seen=true;save();nxGlideTo(h.x,h.z+4);openWin('ship')};
+function bell(){try{jAudio();for(let i=0;i<3;i++){jTone(830,1.1,'sine',.25,null,i*.55);jTone(2075,.7,'sine',.07,null,i*.55)}}catch(e){}}
+let nxShipFrom=0;function shipTick(){const h=harbour(),here=!war&&!!h&&shipHere(),p=shipPlan();if(here&&!p.bell){p.bell=true;nxShipFrom=performance.now();bell();say('🔔 A merchant ship has arrived. It stays for two hours.');save()}
+shipBtn.style.display=here&&!wk&&!p.seen?'':'none'}
+// the ship sails in from the sea, and grows with the harbour
+function shipSail(){const h=harbour();if(!h||!ship.visible)return;const k=Math.max(0,1-(performance.now()-nxShipFrom)/9000);ship.position.z+=k*k*26;ship.position.x+=k*k*8;ship.scale.setScalar(1+.18*((h.l||1)-1))}
+
+// ---- Levels you can see: sandy, wood, stone, metal, gold ----
+const LV_C=['#dcc48a','#a9713c','#b9bec6','#7d93ab','#f2c14a'],lvDeco=new Map();
+function lvBuild(h){const l=Math.min(5,h.l||1),c=LV_C[l-1],g=new T.Group();sc.add(g);const hall=h.k==='hub',big=h.k==='house'||h.k==='smith'||h.k==='archery'||h.k==='stable';
+// nothing lies on the ground: a flag in the level's colour, and small wings as the building grows
+const flag=(x,z)=>{add(g,'cyl','#6b4222',x,1.2+.12*l,z,.09,2.4+.24*l);add(g,'box',c,x+.34,2.15+.24*l,z,.62,.4,.06);add(g,'ball',l===5?'#ffd23f':'#6b4222',x,2.45+.24*l,z,.18,.18)};
+flag(-1.7,1.5);if(hall&&l>=3)flag(1.7,1.5);
+if(big&&l>=3)mdl(g,'homeA',2,0,-.9,1.15,-.5);if(big&&l>=4)mdl(g,'homeB',-2,0,-.9,1.25,.5);
+g.position.set(h.x,H(h.x,h.z),h.z);return g}
+const lvShown=h=>!h.build&&!h.small&&!h.gift&&!isW(h)&&!isDeco(h)&&h.k!=='road'&&h.k!=='board';
+function lvMarks(){const want=new Set();if(!war&&s.hub)for(const h of s.huts){if(!lvShown(h))continue;const key=h.k+','+h.x+','+h.z+','+(h.l||1);want.add(key);if(!lvDeco.has(key))lvDeco.set(key,lvBuild(h))}
+if(!war&&s.hub&&!s.hallGift){const key='hall,'+(s.hl||0);want.add(key);if(!lvDeco.has(key)){const g=lvBuild({k:'hub',x:s.hub[0],z:s.hub[1],l:1+(s.hl||0)});g.scale.set(1.6,1.6,1.6);lvDeco.set(key,g)}}
+for(const [k,g] of lvDeco)if(!want.has(k)){sc.remove(g);lvDeco.delete(k)}}
+// walls turn from wood to stone to reinforced (the wall blocks are drawn with their own vertex colours, so they are tinted)
+const wallTint=[[1.2,.82,.46],[1,1,1],[.66,.72,.86]].map((c,i)=>{if(i===1)return wallMat;const m=wallMat.clone();m.color.setRGB(...c);return m});
+function wallColour(h,m){if(h.k==='sandwall')return;const want=wallTint[Math.min(3,h.l||1)-1];m.traverse(o=>{if(o.isMesh&&o.material&&o.material.vertexColors&&wallTint.includes(o.material))o.material=want})}
+// scaffolding with two builders hammering
+const lvCrew=new Map();
+function builderMen(h){const g=new T.Group();sc.add(g);g.userData.men=[-1,1].map(n=>{const m=new T.Group();g.add(m);add(m,'box','#c96f2c',0,.55,0,.4,.7,.3);add(m,'ball','#e8b98f',0,1.08,0,.34,.34);add(m,'ball','#ffd23f',0,1.24,0,.38,.2);const arm=new T.Group();arm.position.set(n*.25,.8,0);m.add(arm);add(arm,'cyl','#6b4222',0,.25,.15,.07,.6);add(arm,'box','#8d939b',0,.55,.15,.3,.16,.16);m.position.set(n*2.3,0,1.7);m.rotation.y=-n*2.2;m.userData.arm=arm;return m});g.position.set(h.x,H(h.x,h.z),h.z);return g}
+function lvWorkers(){const t=performance.now()/1000,want=new Set();if(!war)for(const h of s.huts)if((h.build||h.job)&&!isW(h)&&h.k!=='road'){const k=h.x+','+h.z;want.add(k);if(!lvCrew.has(k))lvCrew.set(k,builderMen(h));lvCrew.get(k).userData.men.forEach((m,i)=>m.userData.arm.rotation.x=Math.abs(Math.sin(t*7+i*2))*1.4)}
+for(const [k,g] of lvCrew)if(!want.has(k)){sc.remove(g);lvCrew.delete(k)}}
+// finished work arrives as a gift to open
+const giftable=h=>!isW(h)&&!isDeco(h)&&h.k!=='road'&&!h.small,gifts=new Map();
+const lvDone=finishJobs;finishJobs=function(){const busyOnes=s.huts.filter(h=>(h.build||h.job)&&giftable(h)),hall=!!s.hallJob;lvDone();let n=0;for(const h of busyOnes)if(!h.build&&!h.job){h.gift=true;n++}if(hall&&!s.hallJob){s.hallGift=true;n++}if(n){save();say('🎁 Work is finished. Tap the gift to open it.')}};
+function giftBox(x,z){const g=new T.Group();sc.add(g);add(g,'box','#d8432f',0,1,0,2.2,1.8);add(g,'box','#ffd23f',0,1,0,.45,1.86,2.26);add(g,'box','#ffd23f',0,1,0,2.26,1.86,.45);add(g,'box','#d8432f',0,2.05,0,2.5,.4);add(g,'box','#ffd23f',0,2.08,0,.45,.45,2.56);for(const n of [-1,1])add(g,'ball','#ffd23f',n*.35,2.45,0,.65,.4,.4);g.position.set(x,H(x,z),z);return g}
+function giftList(){const l=s.huts.filter(h=>h.gift).map(h=>({key:h.x+','+h.z,h,x:h.x,z:h.z}));if(s.hallGift&&s.hub)l.push({key:'hall',x:s.hub[0],z:s.hub[1]});return l}
+function lvGifts(){const want=new Set(),t=performance.now()/1000;if(!war)for(const q of giftList()){want.add(q.key);if(!gifts.has(q.key))gifts.set(q.key,giftBox(q.x,q.z));const g=gifts.get(q.key);g.rotation.y=Math.sin(t*2)*.25;g.position.y=H(q.x,q.z)+Math.abs(Math.sin(t*3))*.35}
+for(const [k,g] of gifts)if(!want.has(k)){sc.remove(g);gifts.delete(k)}
+s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m)return;if(h.gift)m.visible=false;else if(m.userData.gifted)m.visible=true;m.userData.gifted=!!h.gift});if(meshes[0])meshes[0].visible=!s.hallGift}
+function openGift(q){const h=q.h;if(h)delete h.gift;else delete s.hallGift;save();lvGifts();celebrate(h?B[h.k].n+' is ready!':'Your city hall grew!',h?'Level '+(h.l||1):'City hall level '+(1+(s.hl||0))+'. Room for 5 more people.',[h?B[h.k].i+' '+B[h.k].n+' · level '+(h.l||1):'🏰 More room in your city'])}
+const lvSel=select;select=function(x,z){if(!silent&&!war&&!tool&&!moving){const q=giftList().find(q=>Math.hypot(q.x-x,q.z-z)<(q.h?2.8:4.5));if(q)return openGift(q)}lvSel(x,z)};
+
+// ---- Upgrade list: filters, groups, and jumping to the building ----
+let nxFilter='all',nxBack=false,nxTarget=null,nxMarkUntil=0,nxMarker=null;
+function nxGlideTo(x,z){const x0=cx,z0=cz,z1=zoom,t0=performance.now(),step=()=>{const k=Math.min(1,(performance.now()-t0)/450),e=k*k*(3-2*k);cx=x0+(x-x0)*e;cz=z0+(z-z0)*e;zoom=z1+(30-z1)*e;look();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function goTo(h,fromList){closeWin();nxGlideTo(h.x,h.z+4);select(h.x,h.z);nxBack=!!fromList;nxTarget=h;nxMarkUntil=performance.now()+8000}
+const MIL=['archery','smith','stable','armory','hospital'],GROUPS=[['Military',h=>MIL.includes(h.k)||h.k.endsWith('tower')],['Economy',h=>!(MIL.includes(h.k)||h.k.endsWith('tower'))]];
+const nxCan=h=>!h.job&&!h.dmg&&(h.l||1)<(s.hl||0)+1&&can(upCost(h));
+function nxCard(h){const top=(s.hl||0)+1,capped=h.l>=top,c=upCost(h),a=card(win,B[h.k].i||'🏠',B[h.k].n+' · level '+h.l+(capped?'':' → '+(h.l+1)),[h.job?()=>h.job?'In progress: '+dur(h.job.end-Date.now())+' left':'Done':h.dmg?'Damaged: repair it first':capped?'Upgrade the city hall first':info({...h,l:h.l+1}),!h.job&&!capped&&!h.dmg?price(c)+' · '+dur(upMs(h.l+1))+missing(c):''],h.job?'':capped||h.dmg?'locked':can(c)?'':'poor');
+const eye=wbtn(a,'👁 Show',()=>goTo(h,true));if(eye)eye.className='eye';if(h.job)wbtn(a,'⏩ Speed up',()=>openWin('bag'));else if(!capped&&!h.dmg)wbtn(a,'Upgrade',()=>upgradeHut(h))}
+DRAW.up=function(){winHead('⬆️ Upgrade · builders '+busy()+'/'+teams()+' busy');const row=we(win,'div',null,'chips');for(const [k,l] of [['all','All'],['can','Affordable'],['Military','Military'],['Economy','Economy']])wbtn(row,l,()=>{nxFilter=k;drawWin(true)},nxFilter===k?'on':'');
+if(wnote)we(win,'div',wnote,'wnote');const hl=s.hl||0;
+if(nxFilter==='all'||nxFilter==='can'){if(s.hallJob)card(win,'🏰','City hall',[()=>s.hallJob?'Upgrading: '+dur(s.hallJob.end-Date.now())+' left':'Done']);else if(hl<5){const up=HALL_UP(),need=hallNeed();if(nxFilter==='all'||(!need&&can(up))){const a=card(win,'🏰','City hall · level '+(hl+1)+' → '+(hl+2),[need||price(up)+' · '+dur(hallMs(hl))+missing(up)],need?'locked':(can(up)?'':'poor'));if(!need)wbtn(a,'Upgrade',()=>{const b=[...$('menu').children].find(e=>e.textContent.startsWith('🏰 Upgrade city hall'));if(b){b.onclick();wnote=$('msg').textContent;say('')}drawWin(true)})}}}
+const list=s.huts.filter(h=>!h.build&&!isW(h)&&!isDeco(h)&&h.k!=='road'&&h.k!=='board'&&(h.l||1)<5&&(nxFilter!=='can'||nxCan(h)));let any=false;
+for(const [name,is] of GROUPS){if((nxFilter==='Military'||nxFilter==='Economy')&&nxFilter!==name)continue;const part=list.filter(is).sort((a,b)=>a.k.localeCompare(b.k)||a.l-b.l);if(!part.length)continue;any=true;we(win,'h4',name);part.forEach(nxCard)}
+if(!any)we(win,'p',nxFilter==='can'?'No building is affordable right now.':'Nothing to upgrade here yet.')};
+const backBtn=document.createElement('button');backBtn.id='backbtn';backBtn.textContent='↩ Back to list';backBtn.style.display='none';$('frame').append(backBtn);backBtn.onclick=()=>{nxBack=false;closeWin();openWin('up')};
+function jumpTick(){const show=nxBack&&!war&&wk==='sel';backBtn.style.display=show?'':'none';if(!wk)nxBack=false}
+function markTick(){const on=nxTarget&&!war&&performance.now()<nxMarkUntil&&s.huts.includes(nxTarget);if(!nxMarker){nxMarker=new T.Group();sc.add(nxMarker);for(let i=0;i<18;i++){const a=i/18*6.283;add(nxMarker,'ball','#ffe23f',Math.cos(a)*3,.35,Math.sin(a)*3,.45,.3)}const ar=new T.Group();nxMarker.add(ar);add(ar,'cone','#ff5a1f',0,0,0,1.3,1.5).rotation.x=Math.PI;add(ar,'cyl','#ff5a1f',0,1.2,0,.45,1);nxMarker.userData.arrow=ar}
+nxMarker.visible=!!on;if(on){nxMarker.position.set(nxTarget.x,H(nxTarget.x,nxTarget.z),nxTarget.z);nxMarker.userData.arrow.position.y=7+Math.sin(performance.now()/180)*.5}}
+// the same jump from tasks and from the guide
+const nxTasks=DRAW.tasks;DRAW.tasks=function(){nxTasks();const go={collect:()=>{const h=readyHuts()[0];h?goTo(h):closeWin()},train:()=>openWin('army'),work:()=>openWin('up'),battle:()=>openWin('scout'),joust:()=>{closeWin();joustOpen()}};
+const cards=[...win.querySelectorAll('.card')];TASKS.forEach((t,i)=>{if(cards[i]&&!taskDone(t))wbtn(cards[i].children[1]||cards[i],'👁 Go',go[t[0]])});
+if(!nxHasBoard())we(win,'small','Build a Mission board (Build → Economy) for extra missions and the wheel of fortune.')};
+const STEP_GO=['build','wood','fish','build','ready','build','build','army','scout','scout'];
+const nxHow=showHow;showHow=function(i){nxHow(i);const g=STEP_GO[i],hut=g==='ready'?readyHuts()[0]:s.huts.find(h=>h.k===g);wbtn(win,'👁 Show me',()=>{if(hut)goTo(hut);else openWin(g==='army'||g==='scout'?g:'build')},'go')};
+
+// ---- The old captain's advice ----
+const tipsOn=()=>!s.noTips;
+function counsel(){const d=scoutData(),out=[],avg=(worth('archery')+worth('smith'))/2,n=Math.max(0,Math.ceil((1.1*d.them-d.us)/avg)),f=d.foe,m=d.mine;
+out.push(n?'Numbers: train about '+n+' more soldiers.':'Numbers: your army is large enough.');
+if((f.stable||0)>=3&&(m.spear||0)<(f.stable||0))out.push('Mix: bring spearmen, they have '+f.stable+' Crab Riders.');else if((m.smith||0)+(m.spear||0)+(m.heavy||0)<(m.archery||0))out.push('Mix: more swordsmen in front of your archers.');else if((m.archery||0)<((m.smith||0))/2)out.push('Mix: add archers behind your swordsmen.');else out.push('Mix: your army is well balanced.');
+out.push((f.archery||0)>=6?'Formation: a shield wall against their archers.':(f.stable||0)>=3?'Formation: a pike line against their charge.':'Formation: swordsmen in a line, archers behind.');return{d,n,out}}
+function captain(box,lines){const c=we(box,'div',null,'captain');const face=we(c,'div',null,'face');face.innerHTML='<svg viewBox="0 0 40 40" width="54" height="54"><circle cx="20" cy="22" r="13" fill="#e8b98f"/><path d="M6 17Q8 3 20 3T34 17Z" fill="#8d939b"/><rect x="5" y="15" width="30" height="4" rx="2" fill="#6d737c"/><circle cx="15" cy="22" r="1.6" fill="#222"/><circle cx="25" cy="22" r="1.6" fill="#222"/><path d="M9 26Q20 44 31 26Q26 30 20 27Q14 30 9 26Z" fill="#f4f4f4"/></svg>';
+const t=we(c,'div');we(t,'b','Old captain');for(const l of lines)we(t,'div','• '+l)}
+const nxScoutTips=DRAW.scout;DRAW.scout=function(){nxScoutTips();if(!tipsOn())return;const q=counsel();if(q.d.r<.85&&q.d.us){const before=[...win.children].find(e=>e.tagName==='H4');const hold=document.createElement('div');captain(hold,q.out);win.insertBefore(hold,before||null)}};
+function battleReport(won,box){if(war.test||!tipsOn())return;const q=counsel(),L=(s.clevel||1),lost=Object.values(war.stats.lost||{}).reduce((a,n)=>a+n,0),total=lost+living(false).filter(u=>!u.god&&!u.magic).length;
+if(!war.defend){if(won){s.lossRun=0;const f=total?lost/total:0,n=f<=.25?3:f<=.55?2:1;we(box,'div','★'.repeat(n)+'☆'.repeat(3-n),'stars');(s.stageStars=s.stageStars||{})[L-1]=Math.max(n,(s.stageStars||{})[L-1]||0)}else{s.lossStage===L?s.lossRun++:(s.lossStage=L,s.lossRun=1)}save()}
+if(won)return;const k=war.killers||{},by=Object.entries(k).sort((a,b)=>b[1]-a[1]).map(([u,n])=>n+' to their '+plural(F2.units[u]?F2.units[u].one:'soldier'));
+if(by.length)we(box,'p','Your losses: '+by.join(', ')+'.');captain(box,q.out);
+const leave=then=>()=>{const b=[...box.querySelectorAll('button')].find(e=>e.textContent.includes('Back to my city'));if(b)b.onclick();then()};
+wbtn(box,'🛡️ Train these soldiers',leave(()=>openWin('army')));
+if(!war.defend&&s.lossRun>=3){we(box,'p','Three losses on this stage. Upgrade your barracks and archery, or try a practice battle without losing anyone.');wbtn(box,'⬆️ Upgrades',leave(()=>openWin('up')));wbtn(box,'🧪 Practice battle',leave(()=>{testing=true;enter()}))}}
+const nxSettings=DRAW.ui;DRAW.ui=function(){nxSettings();const t=win.querySelector('.whead b');if(t)t.textContent='⚙️ Settings';const a=card(win,'👴','Captain’s advice',[tipsOn()?'On':'Off']);wbtn(a,tipsOn()?'Turn off':'Turn on',()=>{s.noTips=tipsOn();save();drawWin(true)})};
+for(const [b,k] of btns)if(k==='look'){b.textContent='⚙️';const l=document.createElement('small');l.textContent='Settings';b.append(l)}
+$('lookbtn')&&($('lookbtn').textContent='⚙️ Settings');
+// ---- one place that keeps the new things up to date ----
+const nxCss=document.createElement('style');nxCss.textContent=`#shipbtn,#backbtn{position:absolute;left:50%;transform:translateX(-50%);z-index:11;background:var(--hi);color:var(--on);min-height:44px;white-space:nowrap}#shipbtn{top:118px}#backbtn{top:168px}
+body.field #shipbtn,body.field #backbtn,body.jousting #shipbtn,body.jousting #backbtn{display:none!important}
+#win .chips,.nxhero .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.chips button.on{background:var(--hi);color:var(--on)}.nxhero{margin-top:12px}
+#wheel{position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center}#wheel .box{background:var(--bg);border:3px solid var(--edge);border-radius:18px;padding:16px;text-align:center;width:min(320px,92vw)}#wheel .disc{width:250px;height:250px;border-radius:50%;margin:0 auto 10px;position:relative;border:5px solid #7a5a33;transition:transform 2.6s cubic-bezier(.15,.7,.1,1)}#wheel .disc span{position:absolute;left:50%;top:50%;width:90px;margin:-9px 0 0 -45px;font:800 12px Nunito,sans-serif;color:#2b2118}#wheel .pin{font-size:24px;line-height:1;margin-bottom:-6px;position:relative;z-index:2}
+.captain{display:flex;gap:8px;text-align:left;background:#0001;border-radius:12px;padding:8px;margin:8px 0;font-size:13px}.stars{font-size:34px;color:#e8a800}`;document.head?.append(nxCss);
+let nxSlow=0,nxWarAt=0;const nxDress=dressUp;dressUp=function(){nxDress();nxWalk();lvWorkers();lvGifts();markTick();shipSail();
+if(Date.now()-nxSlow<700)return;nxSlow=Date.now();lvMarks();shipTick();jumpTick();nxGoldWatch();
+if(!war&&s.hub){s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m)return;if(isW(h))wallColour(h,m);else if(m.userData.main){const g=spec0(m.userData.kk)*(1+.09*((h.l||1)-1));m.userData.main.scale.set(g,g,g)}});
+for(const [b,k] of btns)if(k==='tasks'&&nxReady()&&!b.className.includes('dot'))b.className+=' dot'}};
 scout.position.set(s.pos[0],0,s.pos[1]);
 if(s.hub){scout.visible=false;place('hub',...s.hub);s.huts.forEach(h=>{place(h.k,h.x,h.z);if(h.a!==undefined)meshes[meshes.length-1].rotation.y=h.a})}
 if(broken)setTimeout(()=>say('Your saved city could not be read. It has been left untouched and nothing will be saved over it.'));find();ui();say(s.hub?'Welcome back.':'You are one lone villager. Tap the sand to walk, and find a home near water and driftwood. Zoom out to scout.');
