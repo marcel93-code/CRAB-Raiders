@@ -27,7 +27,7 @@ p(C,'box',royal?(c===1?'#7b1f2b':c===2?'#1d5a34':'#2b3a4d'):col,0,.62,-.56-(c===
 return P}
 const I2='#8fc3dc',folkGeo={},folkMats={},WHITE={Knight:[248.5/256,192.5/256],Rogue_Hooded:[248.5/256,128.5/256],Barbarian:[248.5/256,192.5/256]};
 function folkGeometry(key,c,k,who,friend){const id=[key,c,k,who||'',friend?1:0].join();if(folkGeo[id])return folkGeo[id];const g0=kkGeo(key),A=g0.attributes,n0=A.position.count,hj=KK.rig.findIndex(r=>r.n==='head'),isHead=i=>{for(let j=0;j<4;j++)if(A.skinIndex.array[i*4+j]===hj&&A.skinWeight.array[i*4+j]>.5)return true;return false};
-const pos=[...A.position.array],nor=[...A.normal.array],uv=[...A.uv.array],si=[...A.skinIndex.array],sw=[...A.skinWeight.array],col=[],ix=[],T0=new T.Color(friend?'#cfe4ff':FOLK[c].tint);for(let i=0;i<n0;i++)col.push(T0.r,T0.g,T0.b);
+const pos=[...A.position.array],nor=[...A.normal.array],uv=[...A.uv.array],si=[...A.skinIndex.array],sw=[...A.skinWeight.array],col=[],ix=[],T0=new T.Color(friend?'#cfe4ff':FOLK[c].tint);for(let i=0;i<n0;i++)A.color?col.push(T0.r*A.color.getX(i),T0.g*A.color.getY(i),T0.b*A.color.getZ(i)):col.push(T0.r,T0.g,T0.b);
 const X=g0.index.array;for(let i=0;i<X.length;i+=3)if(!(isHead(X[i])&&isHead(X[i+1])&&isHead(X[i+2])))ix.push(X[i],X[i+1],X[i+2]);
 const w=WHITE[KK.model[key].tex],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),nm=new T.Matrix3();
 for(const [b,t,cl,x,y,z,W2,H2,D2,rx,rz] of folkKit(c,k,who,friend)){const G=geo[t],j=KK.rig.findIndex(r=>r.n===b),o=pos.length/3,C2=new T.Color(cl);m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,0,rz)),new T.Vector3(W2,H2,D2));nm.getNormalMatrix(m);const P=G.attributes.position,N=G.attributes.normal;
