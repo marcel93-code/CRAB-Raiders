@@ -63,8 +63,9 @@ else if(st==='archer')want=v.myBows<.12||t>95||v.ratio>1.9||ai.fire>14?'press':'
 else if(st==='cavalry')want=t>9||v.contact?'press':'hold',why='ride';
 else want=t>11||v.contact?'press':'hold',why='tactic';
 // answers to your army, for commanders who can read it
-if(ai.can('read')&&!ai.amb){if(v.bows>.42&&st!=='defensive'&&v.myBows<v.bows){want='press';why='yourBows'}else if(v.bows>.42&&ai.fire>4){want='press';why='yourBows'}else if(v.ride>.3&&t<45&&st!=='aggressive'){want='hold';why='yourRiders'}else if(v.foot>.72&&v.myBows>=.25&&t<60&&st!=='aggressive'&&st!=='cavalry'){want='shoot';why='yourFoot'}}
-if(ai.plan&&(want===ai.plan||war.time<ai.planAt))return;ai.plan=want;ai.planAt=war.time+F2.ai.plan;ai.plans=(ai.plans||0)+1;
+if(ai.can('read')&&!ai.amb){if(v.bows>.42&&st!=='defensive'&&v.myBows<v.bows){want='press';why='yourBows'}else if(v.bows>.42&&ai.fire>4){want='press';why='yourBows'}else if(v.ride>.3&&t<45&&st!=='aggressive'){want='hold';why='yourRiders'}else if(v.foot>.72&&v.myBows>=.25&&t<60&&!['aggressive','cavalry','defensive'].includes(st)){want='shoot';why='yourFoot'}}
+// an attack is never called off half way
+if(ai.plan&&(want===ai.plan||ai.plan==='press'||war.time<ai.planAt))return;ai.plan=want;ai.planAt=war.time+F2.ai.plan;ai.plans=(ai.plans||0)+1;
 foeSay(ai,'plan',why==='yourBows'?'⚔️ You have many archers: the enemy runs at them!':why==='yourRiders'?'🔱 The enemy fears your riders and forms up behind pikes.':why==='yourFoot'?'🏹 The enemy keeps away from your foot soldiers and shoots.':why==='tired'?'⚔️ Tired of your arrows, the enemy leaves his position!':want==='press'?'⚔️ The enemy attacks!':want==='shoot'?'🏹 The enemy lets the archers work first.':ai.ground.kind==='hill'?'⛰️ The enemy holds the hill and waits for you.':ai.ground.kind==='river'?'🌊 The enemy guards the crossing.':'🛡️ The enemy waits for your move.')}
 function giveJobs(ai,S,P,v){const foot=S.filter(q=>q.k==='smith'||q.k==='heavy'),pikes=S.filter(q=>q.k==='spear'),bows=S.some(q=>q.k==='archery');ai.job={};for(const q of S)ai.job[q.id]=q.k==='archery'?'bow':q.k==='stable'?'ride':'front';
 if(bows&&ai.can('guard')){const many=v.ride>.2||ai.style==='archer';if(pikes.length>1||pikes.length&&foot.length>1&&many)ai.job[pikes[pikes.length-1].id]='guard';else if(foot.length>2)ai.job[foot[foot.length-1].id]='guard'}

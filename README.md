@@ -7,3 +7,7 @@ A 3D city builder with field battles, a campaign of 75 battles, castle sieges, c
 - Battles: `1-data` (numbers), `2-world` (terrain, walking), `3-army` (squads, formations), `4-combat` (soldiers), `5-ai` (enemy), `6-hero`, `7-battle` (start, one step, result), `8-ui` (buttons, camera), `e3-campaign` (castles, siege crabs).
 - Saved cities live in each player's own browser, not in this folder.
 - 3D models: KayKit packs by Kay Lousberg (kaylousberg.com) and Kenney Nature Kit, all CC0.
+- How battles look: `h1-clips` (extra KayKit moves, made by `source/tools/clips.js`), `h2-moves` (weapons, bow and pike moves, walking crabs, the animator of every soldier), `h3-effects` (pooled dust, sparks, arrows, spells), `h4-field` (ground, light, shadows, army colours), `h5-camera` (hero, army, squad and close view). These files only show the fight; damage and timing stay in `1-data` to `7-battle`.
+- Everything random that you only see uses `mvRnd()`, never `Math.random()`: so the same luck always gives the same battle.
+- No Mixamo files: their terms do not allow sharing the raw animations, and this repository is public.
+- Enemy commander (`5-ai`): `makePlan` chooses the plan, `giveJobs` the jobs, `squadThink` gives the orders. Styles and skill levels are in `F2.styles` and `F2.ai` (`1-data`); which battle gets which commander is in `styleOf` and `skillOf` (`e3-campaign`).

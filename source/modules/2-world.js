@@ -8,7 +8,8 @@ const spellPow=k=>(1+.1*(heroLevel()-1))*(1+.2*Math.max(0,spellLvl(k)-1))*(1+.1*
 const spellArea=k=>F2.spell[k].area*(k==='meteor'||k==='frost'||k==='quake'?1+.04*(heroLevel()-1):1);
 // ---- Terrain ----
 const terr=(x,z)=>{for(const [t,a,b,r] of war.terrain)if(hyp(a-x,b-z)<r)return t;return''},T2=u=>F2.terrain[terr(u.m.position.x,u.m.position.z)]||{};
-const f2Height=(x,z)=>war.rel?war.rel(x,z):terr(x,z)==='hill'?.7:0;
+// hills have a slope at the edge: only for the eye, the bonus of a hill still starts at its edge
+const f2Height=(x,z)=>{if(war.rel)return war.rel(x,z);for(const [t,a,b,r] of war.terrain){const d=hyp(a-x,b-z);if(d<r)return t==='hill'?.7*Math.min(1,(r-d)/(r*.2)):0}return 0};
 function f2Ground(){const map=war.map,put=(t,c,x,y,z,w,h,d)=>add(extraSc,t,c,x,y,z,w,h,d);
 if(!war.defend){const g=new T.Mesh(new T.PlaneGeometry(F2.x*2+6,F2.z*2+6),mat(map.ground));g.rotation.x=-Math.PI/2;g.position.y=.01;extraSc.add(g)}
 for(const [t,x,z,r] of war.terrain){const C=F2.terrain[t].c;if(t==='hill'){const h=new T.Mesh(new T.CylinderGeometry(r*.8,r,.7,28),mat(C));h.position.set(x,.35,z);extraSc.add(h)}
