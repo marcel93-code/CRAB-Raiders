@@ -18,6 +18,8 @@ if(t==='forest')for(let i=0;i<r*3;i++){const a=i*2.4,q=Math.sqrt((i+.5)/(r*3))*r
 else for(let i=0;i<8;i++){const a=i*2.1;put('ball',t==='snow'?'#dfe8ee':'#5f432a',x+Math.cos(a)*r*.6,0,z+Math.sin(a)*r*.6,.9,.12,.9)}}}
 if(map.river&&!war.defend){const fords=map.river.map(([x,w])=>[x,w]);let from=-F2.x-3;for(const [fx0,w] of fords.concat([[F2.x+3+1,2]])){const to=fx0-w/2+(w===2?0:0);if(to>from)put('box',F2.terrain.water.c,(from+to)/2,.05,0,to-from,.1,3.2);from=fx0+w/2}for(const [x,w] of fords)put('box','#d8c48a',x,.06,0,w,.08,3.6)}}
 function f2Grids(){const base=new Uint8Array(W*W);for(let x=-24;x<=24;x++)for(let z=-24;z<=24;z++){let b=war.terrain.some(([t,a,c,r])=>F2.terrain[t].block&&hyp(a-x,c-z)<r);if(!war.defend&&war.map.river&&Math.abs(z)<=1.6&&!war.map.river.some(([fx0,w])=>Math.abs(x-fx0)<=w/2))b=true;if(b)base[cell(x,z)]=1}
+// solid things for hits and arrows: middle, radius, tall enough to stop an arrow
+war.solids=war.terrain.filter(([t])=>F2.terrain[t].block&&t!=='water'&&t!=='pond').map(([t,x,z,r])=>[x,z,r*.8,t!=='well'&&t!=='forge']);for(const o of war.st)if(o.hp>0&&/wall|gate/.test(o.k))war.solids.push([o.m.position.x,o.m.position.z,.8,false]);
 const own=base.slice(),foe=base.slice();for(const o of war.st){if(o.hp<=0)continue;const p=o.m.position,r=o.k==='hall'?2:o.k==='gatewall'?1:1.15;for(let x=Math.ceil(p.x-r);x<=p.x+r;x++)for(let z=Math.ceil(p.z-r);z<=p.z+r;z++)if(hyp(x-p.x,z-p.z)<=r&&Math.abs(x)<=24&&Math.abs(z)<=24){foe[cell(x,z)]=1;if(o.k!=='gatewall')own[cell(x,z)]=1}}war.grid={own,foe}}
 const gridOf=u=>u.foe?war.grid.foe:war.grid.own;
 // ---- Movement with pathfinding and sliding ----

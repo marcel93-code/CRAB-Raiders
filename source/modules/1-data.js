@@ -9,8 +9,14 @@ heavy:{n:'Heavy guard',one:'heavy guard',i:'🔨',type:'heavy',hp:820,atk:11,def
 // attacker type -> defender type
 counter:{sword:{archer:1.6,pike:.9,rider:.85},archer:{pike:1.5,rider:.8,heavy:.7,sword:.85},pike:{rider:1.7,sword:1.25,archer:.9},rider:{sword:1.45,archer:1.6,pike:.65},heavy:{sword:1.15,pike:1.15}},
 flank:1.2,rear:1.4,block:.25,
-charge:{run:3.5,speed:1.55,mult:{rider:2.8,heavy:1.8,sword:1.5,pike:1.3,archer:1},cool:9},
+charge:{run:3.5,speed:1.55,mult:{rider:2.8,heavy:1.8,sword:1.5,pike:1.3,archer:1},cool:9,rest:6},
 brace:{dmg:7,stun:1.8},
+// squads: soldiers per squad · mob: how many can fight one enemy at once · shove: a hard hit makes a foot soldier stagger back
+squad:{size:10,stable:6},mob:{foot:3,big:5,hero:6,boss:9},shove:{chance:.2,stun:.3,push:.35},
+// what a soldier looks for: nearer is better, these are bonuses in metres
+want:{counter:3,keep:1.2,hitsMe:1.5,hitsArchers:2.5,chargingRider:4,weak:1.5,pikeWall:-5,crowded:-2.5},
+// enemy commander: guard = seconds a squad stays with its archers, flankMax = seconds for the way around, pull = metres riders fall back after a charge
+ai:{guard:40,flankMax:16,pull:9,threat:9},
 forms:{line:{n:'Line',i:'➖',take:.95},shield:{n:'Shield wall',i:'🛡️',arrows:.55,take:.9,speed:.7,block:.15},triplex:{n:'Triplex acies',i:'☰',take:.9,deal:1.05},checker:{n:'Checkerboard',i:'▚',arrows:.75,speed:1.1},wedge:{n:'Wedge',i:'▲',deal:1.15,take:1.05,charge:1.25,speed:1.05},pike:{n:'Pike wall',i:'🔱',take:.85,speed:.55},circle:{n:'Circle',i:'⭕',noflank:1,take:.93,speed:.6},flank:{n:'Flanking',i:'↔️',flank:1.3},custom:{n:'Custom',i:'✋'}},
 terrain:{hill:{n:'Hill',c:'#c2a552',range:3,shot:1.2,melee:1.1},forest:{n:'Forest',c:'#6f9148',arrow:.5,speed:.85,nocharge:1,sight:-3},mud:{n:'Mud',c:'#7a5a38',speed:.55,nocharge:1},rock:{n:'Rocks',c:'#8d939b',block:1},water:{n:'River',c:'#3a9fc4',block:1}},
 unlock:{fireball:1,meteor:1,heal:2,frost:3,cry:4,ward:5,chain:6,blink:7,summon:8,quake:9},maxLevel:10,
