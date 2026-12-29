@@ -56,11 +56,11 @@ r=g.js("const bad=[];for(const k in DRAW){try{openWin(k);if(!win.textContent.tri
 # 8 campaign: fight to the end
 def camp(level,army,label):
     g.js(f"s.army={army};s.crabs=80;s.clevel={level};s.wounded={{}};s.heard=s.heard||{{}};defending=testing=false;save();enter()"); g.step(3,render=False)
-    a=g.js("if(war.cineStop)war.cineStop();const n=[war.camp,war.mine.length,war.foes.length];startBattle();command('advance');return n")
+    a=g.js("if(war.cineStop)war.cineStop();const n=[war.camp,war.mine.length,war.foes.length];startBattle();war.sel='all';command('advance');return n")
     b=g.js("return [s.clevel,JSON.stringify(s.army),s.shards||0,s.heroXp]")
     for i in range(60):
         g.step(150,render=False)
-        if i%6==5: g.js("if(war&&!war.over)command('advance')")
+        if i%6==5: g.js("if(war&&!war.over){war.sel='all';command('advance')}")
         if g.js("return !war||war.over"): break
     o=g.js("return [war&&war.over,war&&war.won,s.clevel,JSON.stringify(s.army),s.shards||0,s.heroXp,JSON.stringify(s.wounded||{}),result.style.display,result.textContent.slice(0,230)]")
     g.step(10,render=False); g.js("const b=[...result.querySelectorAll('button')].find(b=>b.textContent.includes('Back to my city'));if(b)b.click()"); g.step(30,render=False); closeP(g); return a,b,o
@@ -71,7 +71,7 @@ w=g.js("return JSON.stringify(s.wounded||{})"); T_('hospital takes the wounded',
 r=g.js("const n=sumOf(s.wounded),a=sumOf(s.army);s.res.food=3000;startHeal();return [n,a,!!s.healing]"); shift(g,36e5*20); closeP(g); T_('healing brings them back',r[2] and g.js("return sumOf(s.army)")==r[0]+r[1],(r,g.js("return s.army")))
 # 9 skirmish sizes and formations
 for n in (10,25,40,50):
-    x=battle(g,n,1); g.js("command('advance')"); g.step(60,render=False); T_(f'practice {n} against {n}',x==[n,n] or x[0]>=n,x); g.js("result.style.display='none';leave()")
+    x=battle(g,n,1); g.js("war.sel='all';command('advance')"); g.step(60,render=False); T_(f'practice {n} against {n}',x==[n,n] or x[0]>=n,x); g.js("result.style.display='none';leave()")
 x=battle(g,25,1,start=False); r=g.js("const o=[];for(const f of Object.keys(F2.forms)){try{command('form',f);o.push(f)}catch(e){o.push(f+' ERR '+e.message)}}return o"); T_('formations before the battle',not any('ERR' in y for y in r),r); g.js("leave()")
 T_('practice changes nothing in the city',g.js("return s.clevel===12"))
 # 10 city defence
