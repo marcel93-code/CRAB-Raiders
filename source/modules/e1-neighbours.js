@@ -13,7 +13,7 @@ else{const part=Math.min(.1,Math.max(.03,(1-r)*.2)),lost=[];for(const q of ['woo
 parties.push({quiet:true,title:'Raiders got through',text:head+'You had '+who+'.',won:[lost.length?'They took '+lost.join(', '):'They found nothing to take','🛡️ No soldiers were lost',adAdvice()]})}
 s.raidLog=[{at,won},...(s.raidLog||[])].slice(0,5);save();defUI();ui()}
 // bad news comes without fireworks
-const adParty=showParty;showParty=function(){const p=parties[0];if(!p||!p.quiet)return adParty();parties.shift();party=document.createElement('div');party.id='party';const box=we(party,'div',null,'box');we(box,'h3','🛡️ '+p.title);we(box,'p',p.text);const ul=we(box,'ul');for(const l of p.won)we(ul,'li',l);wbtn(box,'Continue',()=>{party.remove?.();party=null});document.body?.append(party)};
+const adParty=showParty;showParty=function(){const p=parties[0];if(!p||!p.quiet)return adParty();parties.shift();party=document.createElement('div');party.id='party';const box=we(party,'div',null,'box');we(box,'h3','🛡️ '+p.title);we(box,'p',p.text);const ul=we(box,'ul');for(const l of p.won)we(ul,'li',l);const me=party;wbtn(box,'Continue',()=>{if(party!==me)return;party.remove?.();party=null});document.body?.append(party)};
 // raids still come at most twice a day; you may lead the fight for 5 minutes, after that your army fights alone, also while the game is closed
 raid=function(){const now=Date.now();if(s.huts.length<3||(!s.raidAt&&(s.clevel||1)<=1))return;
 if(!s.raidAt){const p=raidDay();if(!p.t.length)return;const wait=p.t[0]-now;if(wait>0){if(wait<45e3&&!warned){warned=true;say('⚠️ Scouts spotted raiders! They arrive in 45 seconds.')}return}

@@ -8,6 +8,8 @@ A 3D city builder with field battles, a campaign of 75 battles, castle sieges, c
 - Saved cities live in each player's own browser, not in this folder.
 - 3D models: KayKit packs by Kay Lousberg (kaylousberg.com) and Kenney Nature Kit, all CC0.
 - How battles look: `h1-clips` (extra KayKit moves, made by `source/tools/clips.js`), `h2-moves` (weapons, bow and pike moves, walking crabs, the animator of every soldier), `h3-effects` (pooled dust, sparks, arrows, spells), `h4-field` (ground, light, shadows, army colours), `h5-camera` (hero, army, squad and close view). These files only show the fight; damage and timing stay in `1-data` to `7-battle`.
+- How it stays fast: `h6-speed` (skeletons worked out only when a pose changes, still scenery in one mesh, picture quality and frame counter in Settings, wide-phone layout). `a7-perf` fuses buildings and villagers in the city.
+- Tests: `source/tests` plays the real game in Chrome with Playwright. `npm i three@0.128.0` in that folder first, then `python3 regress.py` (whole game), `python3 input.py` (touch, mouse, screens), `python3 bench.py old.html` (speed of an older build against this one).
 - Everything random that you only see uses `mvRnd()`, never `Math.random()`: so the same luck always gives the same battle.
 - No Mixamo files: their terms do not allow sharing the raw animations, and this repository is public.
 - Enemy commander (`5-ai`): `makePlan` chooses the plan, `giveJobs` the jobs, `squadThink` gives the orders. Styles and skill levels are in `F2.styles` and `F2.ai` (`1-data`); which battle gets which commander is in `styleOf` and `skillOf` (`e3-campaign`).
