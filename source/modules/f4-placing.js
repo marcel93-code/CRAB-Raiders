@@ -3,9 +3,10 @@ let bpv=null,spotKey='',bpGrab=null;const spotG=new T.Group(),spotRing=new T.Mes
 redMat=new T.MeshLambertMaterial({color:'#ff3322',emissive:'#4a0500',transparent:true,opacity:.85,side:T.DoubleSide}),spotModel={};spotRing.rotation.x=-1.571;spotRing.renderOrder=5;spotG.visible=false;sc.add(spotG);spotG.add(spotRing);
 const placeBar=document.createElement('div');placeBar.id='placebar';placeBar.style.display='none';$('frame').append(placeBar);
 {const c=document.createElement('style');c.textContent='#placebar{position:absolute;left:8px;right:8px;max-width:480px;margin:auto;z-index:18;background:var(--bg);border:3px solid var(--edge);border-radius:16px;padding:10px;box-shadow:0 10px 30px #0008;font-size:14px;text-align:center}#placebar b{display:block;font-size:16px}#placebar .no{color:#c0261b;font-weight:800}#placebar div{display:flex;gap:8px;margin-top:8px}#placebar button{flex:1;min-height:52px;font-size:16px;margin:0}#placebar button.go{background:var(--hi);color:var(--on)}#placebar button:disabled{opacity:.45}body.field #placebar{display:none!important}body.placing #msg,body.placing #guide{display:none!important}';document.head.append(c)}
-const spotSnap=(k,x,z)=>k.endsWith('tower')?[Math.round(x/2)*2,Math.round(z/2)*2]:[x,z];
+const spotSnap=(k,x,z)=>mineK(k)?mineNear(k,x,z):k.endsWith('tower')?[Math.round(x/2)*2,Math.round(z/2)*2]:[x,z];
 // why this spot is not possible ('' = fine); the real build step checks everything once more
 function spotWhy(k,x,z,me){
+if(mineK(k))return mineWhy(k,x,z,me);if(!COASTAL(k)&&k!=='harbour'&&!k.endsWith('wall')&&mineFront(x,z))return'Keep the way to the mine free.';
 if(COASTAL(k))return coastError({k,x,z,r:pendRot,move:me},me);
 if(!B[k].get&&k!=='harbour'&&Math.hypot(x-s.hub[0],z-s.hub[1])>radius())return'Outside your land.';
 if(z>coast(x)-1.5)return'That is the sea. Build on dry sand.';if(k==='harbour'&&z<coast(x)-8)return'The harbour must be close to the water.';
@@ -18,7 +19,7 @@ if(!unlocked(k))return'Needs castle level '+UNLOCK[k]+'.';if(k==='light'&&s.huts
 if(k==='breeder'){const w=breederLock()?'Needs '+breederLock()+'.':capReason();if(w)return w}
 if(k==='siegeshop'){if(!lvl('siegecraft'))return'Research Siege craft at the university first.';if(s.huts.some(h=>h.k==='siegeshop'))return'One Siege workshop is enough. Ask the neighbours.'}
 if(!DECO[k]&&busy()>=teams())return busyMsg();return can(B[k].c)?'':lack(B[k].c)}
-function spotStart(k,me){let ox=me?me.x:cx,oz=me?me.z:cz;/* homes, barracks and the like are suggested up on the hill, inside the wall */if(!me&&s.hub&&!COASTAL(k)&&k!=='harbour'&&!k.endsWith('tower')&&(!B[k].get||k==='sand')&&!hillOf(cx,cz))[ox,oz]=s.hub;if(me){bpv={k,me,x:me.x,z:me.z}}else{let best=null;
+function spotStart(k,me){let ox=me?me.x:cx,oz=me?me.z:cz;/* homes, barracks and the like are suggested up on the hill, inside the wall */if(!me&&s.hub&&!COASTAL(k)&&k!=='harbour'&&!k.endsWith('tower')&&!B[k].get&&!hillOf(cx,cz))[ox,oz]=s.hub;if(me){bpv={k,me,x:me.x,z:me.z}}else{let best=null;
 for(let i=0;i<700&&!best;i++){const r=.5*Math.sqrt(i)*1.1,a=i*2.4;let x=ox+Math.cos(a)*r,z=oz+Math.sin(a)*r;if(COASTAL(k)||k==='harbour'){x=ox+(i%2?-1:1)*Math.ceil(i/16)*.8;z=coast(x)-1-(i%8)*.7}[x,z]=spotSnap(k,x,z);if(Math.abs(x)>44)continue;if(!spotWhy(k,x,z))best=[x,z]}
 const [x,z]=best||spotSnap(k,ox,oz);bpv={k,x,z}}
 if(me)pendRot=me.r||0;else if(COASTAL(k))pendRot=0;if(Math.hypot(bpv.x-cx,bpv.z-cz)>4){cx=bpv.x;cz=bpv.z;look()}say('');if(typeof wk!=='undefined'&&wk)closeWin();spotDraw()}
@@ -35,7 +36,7 @@ placeBar.style.bottom=($('bar')?.offsetHeight||0)+14+'px';placeBar.style.display
 function spotEnd(){bpv=null;bpGrab=null;spotG.visible=false;placeBar.style.display='none';document.body.classList.remove('placing')}
 function spotCancel(){spotEnd();pend=null;tool=null;moving=null;ui();preview();say('All right, nothing was built.')}
 function spotBuild(){const {k,x,z,me}=bpv,n=s.huts.length,was=me&&[me.x,me.z,me.r].join();if(spotWhy(k,x,z,me)||spotStop(k,me))return spotDraw();
-if(COASTAL(k)){pend={k,x,z,r:pendRot,move:me};confirmPend()}else if(me)spotMove(me,x,z);else spotTap(x,z);
+if(COASTAL(k)||mineK(k)){pend={k,x,z,r:mineK(k)?0:pendRot,move:me};if(mineK(k))mineBuild();else confirmPend()}else if(me)spotMove(me,x,z);else spotTap(x,z);
 if(me?[me.x,me.z,me.r].join()!==was||!moving:s.huts.length>n){spotEnd();pend=null;moving=null}else{const why=$('msg').textContent;spotDraw(why||'This spot does not work.')}}
 const spotTap=tap,spotMove=moveBuilding;
 tap=function(x,z){if(bpv){[bpv.x,bpv.z]=spotSnap(bpv.k,x,z);return spotDraw()}return spotTap(x,z)};

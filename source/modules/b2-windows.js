@@ -10,7 +10,7 @@ const isDeco=h=>!!DECO[h.k],decoHave=k=>(s.deco||{})[k]||0;
 const decoTap=tap;tap=function(x,z){const k=tool;if(!DECO[k])return decoTap(x,z);const n=s.huts.length,real=busy;busy=()=>0;try{decoTap(x,z)}finally{busy=real}if(s.huts.length>n){delete s.huts[s.huts.length-1].build;s.deco[k]=Math.max(0,decoHave(k)-1);if(tool===k)tool=null;save();ui()}};
 const decoRemove=removeBuilding;removeBuilding=function(h){const k=h.k,n=s.huts.length;decoRemove(h);if(DECO[k]&&s.huts.length<n){(s.deco=s.deco||{})[k]=decoHave(k)+1;save();say(B[k].n+' is back in your bag.')}};
 // a raid costs a tenth of your supplies on top of the slower production
-function raidLoss(){const lost=[];for(const r of ['wood','food','stone','gold','sand']){const n=Math.floor((s.res[r]||0)*.1);if(n){s.res[r]-=n;lost.push(n+' '+r)}}return lost.length?' You lost '+lost.join(', ')+'.':''}
+function raidLoss(){const lost=[];for(const r of ['wood','food','stone','gold']){const n=Math.floor((s.res[r]||0)*.1);if(n){s.res[r]-=n;lost.push(n+' '+r)}}return lost.length?' You lost '+lost.join(', ')+'.':''}
 // ---- Window frame: sits at the bottom and grows only as far as its content needs ----
 const win=document.createElement('div');win.id='win';win.style.display='none';$('frame').append(win);
 const wcss=document.createElement('style');wcss.textContent=`#win{position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 16px);max-width:560px;margin:auto;z-index:19;overflow:auto;background:var(--bg);border:3px solid var(--edge);border-radius:16px;padding:0 10px 10px;box-shadow:0 10px 30px #0008}
@@ -44,8 +44,8 @@ function placeWin(){const h=($('bar')?.offsetHeight||0)+14;win.style.bottom=h+'p
 function winHead(title){placeWin();const h=we(win,'div',null,'whead');we(h,'b',title);wbtn(h,'✖ Close',closeWin)}
 const HALL_UP=()=>paceHall();
 const upCost=h=>paceUp(h);
-const ECO=['wood','fish','stone','gold','sand','house','store','well','harbour','altar','school'],WARB=['archery','smith','stable','armory','hospital','sandwall','sandtower','wall','tower'];
-const WHY={wood:'Makes wood',fish:'Makes food. Smells like it too',stone:'Makes stone',gold:'Makes gold',sand:'Digs up sand. There is plenty',house:'Beds for 5 people',store:'Lets you keep more of everything',road:'Nice streets, nothing more',well:'+8% fish per level, up to +40%',statue:'Your hero, in gold. He asked for it',harbour:'Trade by ship',altar:'Calls a god into battle',school:'Learn new things',light:'A tall landmark by the sea. Only one',archery:'Trains archers',smith:'Trains swordsmen and spearmen',stable:'Trains crab riders',armory:'+10% army strength per level. Also trains swordsmen',hospital:'The wounded come back from here',sandwall:'Cheap wall',sandtower:'Cheap tower',wall:'Stops raiders',tower:'Shoots raiders'};
+const ECO=['wood','fish','stone','gold','house','store','well','harbour','altar','school'],WARB=['archery','smith','stable','armory','hospital','sandwall','sandtower','wall','tower'];
+const WHY={wood:'Makes wood. Wood lets your city grow',fish:'Makes food. Smells like it too',stone:'Makes stone for the castle and its walls',gold:'Makes gold for soldiers and research',house:'Beds for 5 people',store:'Lets you keep more of everything',road:'Nice streets, nothing more',well:'+8% fish per level, up to +40%',statue:'Your hero, in gold. He asked for it',harbour:'Trade by ship',altar:'Calls a god into battle',school:'Learn new things',light:'A tall landmark by the sea. Only one',archery:'Trains archers',smith:'Trains swordsmen and spearmen',stable:'Trains crab riders',armory:'+10% army strength per level. Also trains swordsmen',hospital:'The wounded come back from here',sandwall:'Cheap wall',sandtower:'Cheap tower',wall:'Stops raiders',tower:'Shoots raiders'};
 // things that only make the city prettier, kept apart from buildings with a use
 function drawLook(){we(win,'div','🎨 All of this is useless, and very pretty.','wnote');const n=(s.roads||[]).length,a=card(win,B.road.i,B.road.n+(n?' · you have '+n+' tiles':''),[WHY.road,price(B.road.c)+' per tile'],can(B.road.c)?'':'poor');
 wbtn(a,'Draw',()=>{closeWin();tool='road';menu=null;say('Drag on the ground to draw the road.');ui()});
@@ -96,12 +96,12 @@ const winHub=hubTools;hubTools=function(){winHub();showSel()};
 const hasBuilt=k=>s.huts.some(h=>h.k===k&&!h.build),hasCrew=k=>s.huts.some(h=>h.k===k&&!h.build&&h.n+(h.sp||0)>0),armySize=()=>Object.values(s.army||{}).reduce((a,n)=>a+n,0);
 // t = what to do · j = a word from the captain · how = the longer help · win = reward (the hand that points is in j5-start)
 const STEPS=[
-{t:'Build a wood hut',j:'We need wood. It does not walk in by itself.',how:'Tap 🏰, then 🔨 Build. Choose the Wood hut and put it near the driftwood.',ok:()=>hasBuilt('wood'),win:{boost:2,food:30}},
+{t:'Build a wood hut',j:'We need wood. It does not walk in by itself.',how:'Tap 🏰, then 🔨 Build. Choose the Wood hut. The green dots show the way to the trees. A short way means more wood.',ok:()=>hasBuilt('wood'),win:{boost:2,food:30}},
 {t:'Send somebody to work there',j:'Look around. It’s you. Congratulations.',how:'Tap the wood hut, then ➕ Villager.',ok:()=>hasCrew('wood'),win:{boost:2,wood:20,food:20}},
 {t:'Build a fishing hut and send somebody',j:'A man swam ashore. He is wet and hungry.',how:'Build it at the water. Tap it when it is ready, then ➕ Villager. Nobody free? Tap the castle and train a villager.',ok:()=>hasCrew('fish'),win:{boost:2,wood:30,food:10}},
 {t:'Build a living hut',j:'We need more beds. He snores.',how:'🏰 → Build → Living hut. Five more people can live here then.',ok:()=>hasBuilt('house'),win:{boost:3,food:30}},
 {t:'Collect what they made',j:'See the bubble over the hut? Tap it.',how:'When a hut has something for you, a bubble floats over it. Tap the bubble.',ok:()=>!!s.gCollect,win:{boost:2,wood:30,food:20}},
-{t:'Build a stone quarry and send somebody',j:'Two more people swam ashore. One brought a hammer.',how:'🏰 → Build → Stone quarry. Tap it when it is ready, then ➕ Villager.',ok:()=>hasCrew('stone'),win:{boost:3,wood:50,food:20}},
+{t:'Build a stone quarry and send somebody',j:'Two more people swam ashore. One brought a hammer.',how:'🏰 → Build → Stone quarry. It is built right into the grey rocks. Tap it when it is ready, then ➕ Villager.',ok:()=>hasCrew('stone'),win:{boost:3,wood:50,food:20}},
 {t:'Build an archery',j:'There are claw marks around the castle. Fresh ones.',how:'🏰 → Build → War → Archery.',ok:()=>hasBuilt('archery'),win:{boost1h:1,wood:30,food:30,gold:20}},
 {t:'Train your first soldier',j:'He used to be a baker. He throws well.',how:'🏰 → 🛡️ Army → Train 1, next to the archer. One villager becomes a soldier.',ok:()=>armySize()>0||(s.train||[]).length>0,win:{boost1h:2,wood:350,food:450,gold:300}},
 {t:'Learn to fight',j:'Two minutes. Nobody gets hurt, I promise.',how:'A practice battle. I show you what to tap, and nothing is lost.',ok:()=>!!s.gBattle,win:{boost1h:1,boost:3,food:100,wood:60}},

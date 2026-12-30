@@ -24,7 +24,7 @@ const wallTools=tools;tools=function(h){wallTools(h);if(!isW(h)||h.build||h.dmg)
 if(h.k!=='gatewall'){btn('🗼 Make a tower ('+price(B.tower.c)+')',()=>{if(!unlocked('tower'))return say('Towers need castle level '+UNLOCK.tower+'.');if(!buy(B.tower.c))return;h.k='tower';delete h.deco;delete h.iron;replaceMesh(h)});
 const sg={wood:15,stone:10};btn('🚪 Small gate ('+price(sg)+')',()=>{if(!buy(sg))return;h.k='gatewall';h.gp=0;h.small=1;replaceMesh(h)})}
 else if(h.small)btn('🧱 Close the gate (wall again)',()=>{h.k='wall';delete h.gp;delete h.small;replaceMesh(h)});
-if(!h.iron){const c={stone:15,sand:5,gold:10};btn('⛓️ Iron bands: +50% strength ('+price(c)+')',()=>{if(buy(c))h.iron=1})}
+if(!h.iron){const c={stone:20,gold:10};btn('⛓️ Iron bands: +50% strength ('+price(c)+')',()=>{if(buy(c))h.iron=1})}
 const order=['','banner','torch','flowers'],next=order[(order.indexOf(h.deco||'')+1)%order.length],c=next?{wood:5}:null;btn(next?'Decorate: '+WDECO[next]+' (5 wood)':'Remove decoration',()=>{if(c&&!buy(c))return;if(next)h.deco=next;else delete h.deco})};
 const wallBegin=begin;begin=function(from){wallBegin(from);for(const o of war?.st||[])if(o.src?.iron){o.hp*=1.5;o.max*=1.5}};
 // ---- Drawing a route: preview first, build when confirmed ----

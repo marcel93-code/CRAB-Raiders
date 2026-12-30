@@ -2,7 +2,7 @@
 const NX_STAY=72e5,harbour=()=>s.huts.find(h=>h.k==='harbour'&&!h.build&&!h.dmg);
 function shipPlan(){const day=today();if(s.ship?.day!==day){const d=new Date();d.setHours(8,0,0,0);s.ship={day,at:Math.round(+d+Math.random()*12*36e5),offers:null,seen:false,bell:false}}return s.ship}
 shipHere=()=>{const p=shipPlan(),n=Date.now();return n>=p.at&&n<p.at+NX_STAY};
-function shipOffers(h){const p=shipPlan();if(p.offers)return p.offers;const l=h.l||1,get=Math.min(28,13+3*l+3*lvl('routes')),pairs=[['wood','stone'],['stone','wood'],['food','sand'],['sand','food'],['wood','food'],['food','wood']].sort(()=>Math.random()-.5);
+function shipOffers(h){const p=shipPlan();if(p.offers)return p.offers;const l=h.l||1,get=Math.min(28,13+3*l+3*lvl('routes')),pairs=[['wood','stone'],['stone','wood'],['food','stone'],['stone','food'],['wood','food'],['food','wood']].sort(()=>Math.random()-.5);
 const list=pairs.slice(0,2).map(([a,b])=>({pay:{[a]:30},res:b,n:get}));const rare=Math.random()<.35+.1*(l-1),deco=Object.keys(DECO)[Math.floor(Math.random()*Object.keys(DECO).length)];
 list.push(!rare?{pay:{gold:20},res:['wood','food','stone'][Math.floor(Math.random()*3)],n:2*get}:Math.random()<.75?{pay:{gold:250},shard:1}:{pay:{gold:600,stone:300},deco});p.offers=list;save();return list}
 const left=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'},offerText=o=>o.shard?'1 hero shard':o.deco?DECO[o.deco].n:o.n+' '+RN[o.res];

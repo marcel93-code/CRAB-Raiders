@@ -41,11 +41,11 @@ const nuBtnOf=k=>{const b=btns.find(([b,key])=>key===k&&nuShown(b));return b?b[0
 const nuOn=h=>[h.x,H(h.x,h.z)+1.2,h.z],nuFind=(root,f)=>[...root.querySelectorAll('button')].find(b=>nuShown(b)&&f(b.textContent)),nuCardBtn=(name,f)=>{const c=[...win.querySelectorAll('.card')].find(c=>c.querySelector('b')?.textContent.startsWith(name));return c&&[...c.querySelectorAll('button')].find(b=>f(b.textContent))};
 const nuLeft=ms=>'Ready in '+dur(Math.max(0,ms-Date.now()))+'.';
 // something is missing: show the hut that makes it, or collect it, or say what we wait for
-const NU_NAME={wood:'wood',food:'food',stone:'stone',gold:'gold',sand:'sand'},nuMaker=r=>Object.keys(B).find(k=>B[k].get===r&&k!=='breeder');let nuDeep=0;
+const NU_NAME={wood:'wood',food:'food',stone:'stone',gold:'gold'},nuMaker=r=>Object.keys(B).find(k=>B[k].get===r&&k!=='breeder');let nuDeep=0;
 function lackTip(c){const r=Object.keys(c).find(r=>s.res[r]<c[r]&&nuMaker(r)&&!hasCrew(nuMaker(r)));return r?' Build a '+B[nuMaker(r)].n.toLowerCase()+' and send somebody, that makes '+NU_NAME[r]+'.':''}
 function nuGoods(c){const r=Object.keys(c).find(r=>s.res[r]<c[r]),k=nuMaker(r);if(!hasCrew(k)&&nuDeep<2){nuDeep++;const a=nuCrewAim(k);nuDeep--;return{title:'We need '+NU_NAME[r]+' from a '+B[k].n.toLowerCase(),...a}}
 const h=s.huts.find(h=>h.k===k&&h.stock>=1),need=NU_NAME[r]+': '+Math.floor(s.res[r])+' of '+c[r]+'. ';return h?wk?{at:nuClose()}:{at:nuOn(h),say:need+'Collect some.'}:{wait:need+'They are working on it.'}}
-// ---- the first wall: sand pit, four pieces of wall, a tower that touches it ----
+// ---- the first wall: four pieces of wall, a tower that touches it ----
 const nuTouch=(x,z)=>s.huts.some(w=>isW(w)&&Math.hypot(w.x-x,w.z-z)<2.9),nuStoneWall=()=>unlocked('wall')&&unlocked('tower')&&s.res.stone>=70&&s.res.wood>=10;
 let nuSpotKey='',nuSpot=null;function nuWallSpot(){const key=s.hub+'|'+s.huts.length;if(key===nuSpotKey)return nuSpot;nuSpotKey=key;nuSpot=null;let best=1e9;const gx=Math.round(s.hub[0]/2)*2,gz=Math.round(s.hub[1]/2)*2,ok=(x,z)=>{const c=cellState('sandwall',x,z);return!c.bad&&!c.old&&Math.hypot(x-s.hub[0],z-s.hub[1])<radius()};
 for(let a=-16;a<=16;a+=2)for(let b=-16;b<=16;b+=2)for(const [dx,dz] of [[2,0],[0,2]]){const x=gx+a,z=gz+b,C=[0,1,2,3].map(i=>[x+dx*i,z+dz*i]),mx=x+dx*1.5-s.hub[0],mz=z+dz*1.5-s.hub[1];if(dx?Math.abs(mz)<=Math.abs(mx):Math.abs(mx)<=Math.abs(mz))continue;const d=Math.hypot(mx,mz);if(d<6||d>=best||!C.every(c=>ok(...c)))continue;const t=[[x-dx,z-dz],[x+dx*4,z+dz*4]].find(q=>!spotWhy('sandtower',...q));if(!t)continue;best=d;nuSpot=C}return nuSpot}

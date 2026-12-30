@@ -21,7 +21,7 @@ h=h*(1-t)+v*t}
 {const [a,b,r,v,q,len]=UPPER,dx=x-a,dz=z-b,d=Math.hypot(dx,dz);if(d<r+len+2){let t=smooth((r+1+noise2(x,z)*.25-d)/1.3);const u=dx*Math.cos(q)+dz*Math.sin(q),w=Math.abs(dx*Math.sin(q)-dz*Math.cos(q));if(u>0&&w<3)t=Math.max(t,Math.max(0,Math.min(1,(r-.5+len-u)/len))*smooth((3-w)/.8));h=h*(1-t)+v*t}}return h}
 // buildings stand on level platforms cut into (or filled out of) the ground
 let pads=[],padKey='';
-const padR=h=>h===null?4.6:h.k==='tower'||h.k==='sandtower'?1.6:2.5;
+const padR=h=>h===null?4.6:h.k==='tower'||h.k==='sandtower'?1.6:h.k==='stone'||h.k==='gold'?4.7:2.5;
 function padList(){if(!s.hub)return[];const mk=(x,z,r)=>({x,z,r,y:Math.round(natural(x,z)*4)/4});return[mk(s.hub[0],s.hub[1],padR(null)),...s.huts.filter(h=>!isW(h)&&h.k!=='fish'&&h.k!=='breeder').map(h=>mk(h.x,h.z,padR(h)))]}
 function H(x,z){const n=natural(x,z);let best=0,y=0,sum=0,acc=0;for(const p of pads){const d=Math.hypot(x-p.x,z-p.z);if(d>=p.r+2.2)continue;const w=smooth((p.r+2.2-d)/2.2)*smooth((1.7-Math.abs(n-p.y))/.7);if(!w)continue;best=Math.max(best,w);acc+=p.y*w*w*w;sum+=w*w*w}return sum?n+(acc/sum-n)*best:n}
 // how much the natural ground differs under a footprint
@@ -37,23 +37,29 @@ const tRGB=Object.fromEntries(Object.entries(TC).map(([k,v])=>[k,new T.Color(v)]
 // the wall line, the slope and the place in front of the gate stay clear of trees and rocks
 const inWallWay=(x,z)=>PLATEAUS.some(P=>{const d=hillD(P,x,z);return d>P[2]-3&&d<P[2]+2})||onSlope(x,z,3.5,8,4.2);
 // each hill has its own ground: pale sand, deep green, red rock
+// the forests have dark ground with a ragged edge, so that you see where they begin
+const WOOD_C=['#4f8136','#44742f','#5b8f3c'].map(c=>new T.Color(c)),woodC=(x,z)=>WOODS.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.7+noise2(x*1.7,z*1.7)*.8)?WOOD_C[noise2(x*.9+3,z*.9)>.3?1:noise2(x*1.3,z*1.3+5)>.35?2:0]:null;
 const HILL_C=[{high:'#d3b876',grass:'#cdb573',grass2:'#a9bb62',cliff:'#a98d61',rock:'#b79a6b',pad:'#dfc48a'},{high:'#5f9a45',grass:'#6fa64e',grass2:'#568a3c',cliff:'#6c7365',rock:'#7a836d',pad:'#c9a972'},{high:'#cb8650',grass:'#c47c47',grass2:'#d6965d',cliff:'#a1512e',rock:'#b5613a',pad:'#dca874'}].map(o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new T.Color(v)])));
 const hillC=(x,z)=>HILL_C[PLATEAUS.findIndex(P=>hillD(P,x,z)<P[2]+3)];
 function buildTerrain(){const hs=new Float32Array((TNX+1)*(TNZ+1));for(let j=0;j<=TNZ;j++)for(let i=0;i<=TNX;i++){const x=TX0+i,z=TZ0+j;hs[j*(TNX+1)+i]=z>coast(x)+.4?-.8:H(x,z)}
 let o=0;const tri=(a,b,c)=>{const mx=(a[0]+b[0]+c[0])/3,mz=(a[2]+b[2]+c[2])/3,my=(a[1]+b[1]+c[1])/3,rise=Math.max(a[1],b[1],c[1])-Math.min(a[1],b[1],c[1]);
-const k=onRamp(mx,mz)&&rise<1.1?'pad':rise>1?'cliff':rise>.62?'rock':mz>coast(mx)-2.5?'wet':mz>coast(mx)-9?'sand':pads.some(p=>Math.hypot(p.x-mx,p.z-mz)<p.r)?'pad':my>2.6?'high':my>.35?(noise2(mx*.7,mz*.7)>0?'grass':'grass2'):noise2(mx*.45,mz*.45)>.25?'grass':'sand',tuft=k==='high'&&noise2(mx*.6,mz*.6)>.42?'grass2':k,HC=hillC(mx,mz),col=(HC&&HC[tuft])||tRGB[k],j=1+(((Math.sin(mx*12.9+mz*78.2)*43758)%1+1)%1-.5)*.09;
+const k=onRamp(mx,mz)&&rise<1.1?'pad':rise>1?'cliff':rise>.62?'rock':mz>coast(mx)-2.5?'wet':mz>coast(mx)-9?'sand':pads.some(p=>Math.hypot(p.x-mx,p.z-mz)<p.r)?'pad':my>2.6?'high':my>.35?(noise2(mx*.7,mz*.7)>0?'grass':'grass2'):noise2(mx*.45,mz*.45)>.25?'grass':'sand',tuft=k==='high'&&noise2(mx*.6,mz*.6)>.42?'grass2':k,HC=hillC(mx,mz),col=(HC&&HC[tuft])||(k!=='pad'&&k!=='cliff'&&woodC(mx,mz))||tRGB[k],j=1+(((Math.sin(mx*12.9+mz*78.2)*43758)%1+1)%1-.5)*.09;
 for(const v of [a,b,c]){tPos[o]=v[0];tPos[o+1]=v[1];tPos[o+2]=v[2];tCol[o]=col.r*j;tCol[o+1]=col.g*j;tCol[o+2]=col.b*j;o+=3}};
 for(let j=0;j<TNZ;j++)for(let i=0;i<TNX;i++){const x=TX0+i,z=TZ0+j,q=(u,v)=>[x+u,hs[(j+v)*(TNX+1)+i+u],z+v],a=q(0,0),b=q(1,0),c=q(1,1),d=q(0,1);if((i+j)%2){tri(a,d,b);tri(b,d,c)}else{tri(a,d,c);tri(a,c,b)}}
 terraGeo.attributes.position.needsUpdate=terraGeo.attributes.color.needsUpdate=true;terraGeo.computeVertexNormals()}
 // scenery that already lay on the flat beach is lifted onto the new ground
 const lifted=sc.children.filter(o=>(o.isMesh&&o.geometry===geo.ball)||(o.type==='Group'&&WOODS.some(([a,b,r])=>Math.hypot(o.position.x-a,o.position.z-b)<r+.5)));for(const o of lifted){o.position.y+=natural(o.position.x,o.position.z);if(o.isMesh&&PLATEAUS.some(P=>hillD(P,o.position.x,o.position.z)<P[2]+3.4+o.scale.x*.42))o.visible=false}
 // ---- Small things for the hills, each one shape made of simple parts: [form, colour, x, y, z, w, h, d, turn x, turn y, turn z] ----
-const propMat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0}),mergeForms={box:geo.box,cyl:geo.cyl,cone:geo.cone,ball:geo.ball};
+const propMat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0}),mergeForms={box:geo.box,cyl:geo.cyl,cone:geo.cone,ball:geo.ball,ico:new T.IcosahedronGeometry(.5,0),ico1:new T.IcosahedronGeometry(.5,1)};
 function mergeParts(list,to){const P=[],N=[],C=[],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),c=new T.Color(),nm=new T.Matrix3();
-for(const [f,col,x,y,z,w,h,d,rx,ry,rz] of list){const src=mergeForms[f],g=mergeForms['_'+f]=mergeForms['_'+f]||src.toNonIndexed(),p=g.attributes.position,n=g.attributes.normal;m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx||0,ry||0,rz||0)),new T.Vector3(w,h===undefined?w:h,d===undefined?w:d));if(to)m.premultiply(to);nm.getNormalMatrix(m);c.set(col);
+for(const [f,col,x,y,z,w,h,d,rx,ry,rz] of list){const src=mergeForms[f],g=mergeForms['_'+f]=mergeForms['_'+f]||(src.index?src.toNonIndexed():src),p=g.attributes.position,n=g.attributes.normal;m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx||0,ry||0,rz||0)),new T.Vector3(w,h===undefined?w:h,d===undefined?w:d));if(to)m.premultiply(to);nm.getNormalMatrix(m);c.set(col);
 for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b)}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g}
 const HILL_GEO=Object.fromEntries(Object.entries({
+// round trees for the forests, and what is left when one was cut
+oak:()=>[['cyl','#6e4a2a',0,.6,0,.3,1.3],['ico1','#3f8a3c',0,1.75,0,1.7,1.45,1.6,.2],['ico','#4f9c45',.55,1.5,.3,1.05,.95,1],['ico','#357a36',-.55,1.45,-.2,1.1,.95,1.05,.5],['ico','#5aa94c',.05,2.3,.05,1.05,.8,1,.9]],
+oak2:()=>[['cyl','#5f4126',0,.75,0,.26,1.6],['ico1','#2f7a3a',0,2,0,1.45,1.6,1.4,.4],['ico','#3c8a40',.35,1.55,-.35,.95,.85,.9,.3],['ico','#2a6e35',-.35,1.6,.35,.95,.9,.95,1],['ico','#479646',0,2.65,0,.85,.85,.85,.6]],
+stump:()=>[['cyl','#6e4a2a',0,.13,0,.36,.34],['cyl','#e0bd85',0,.31,0,.3,.03],['cyl','#c69a5e',0,.325,0,.15,.02],['box','#6e4a2a',.18,.05,.06,.24,.1,.1,0,.4],['box','#6e4a2a',-.16,.05,-.1,.24,.1,.1,0,.6]],
 pine:()=>[['cyl','#6b4a2c',0,.35,0,.26,.8],['cone','#2f6b38',0,1.15,0,1.5,1.3],['cone','#37793f',0,1.85,0,1.18,1.15],['cone','#418a48',0,2.5,0,.82,1]],
 pine2:()=>[['cyl','#5e4227',0,.4,0,.22,.9],['cone','#3d7d3a',0,1.5,0,1.05,1.7],['cone','#4c9147',0,2.35,0,.74,1.3]],
 mushroom:()=>[['cyl','#f4ead2',0,.12,0,.12,.26],['ball','#d6402f',0,.27,0,.38,.24],['ball','#fff',.1,.36,.05,.07],['ball','#fff',-.08,.36,.08,.06]],
@@ -85,7 +91,7 @@ let decoKey='';var clearDeco=()=>{if(decoKey===padKey)return;decoKey=padKey;cons
 // automatic dirt paths from the town hall, draped over the ground
 const pathMat=new T.MeshPhongMaterial({color:'#c2a06c',flatShading:true,shininess:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
 paveRoads=function(){const key=(s.hub||'')+'|'+padKey+'|'+s.huts.length;if(key===roadKey)return;roadKey=key;roads.children.slice().forEach(c=>{c.geometry.dispose?.();roads.remove(c)});if(!s.hub)return;const v=[];
-for(const h of s.huts){if(isW(h)||h.k.endsWith('tower'))continue;const dx=h.x-s.hub[0],dz=h.z-s.hub[1],d=Math.hypot(dx,dz),px=-dz/d*.38,pz=dx/d*.38;let prev=null;for(let q=2.6;q<d-1.4;q+=.6){const x=s.hub[0]+dx*q/d,z=s.hub[1]+dz*q/d,a=[x+px,H(x+px,z+pz)+.05,z+pz],b=[x-px,H(x-px,z-pz)+.05,z-pz];if(prev)v.push(...prev[0],...a,...prev[1],...prev[1],...a,...b);prev=[a,b]}}
+for(const h of s.huts){if(isW(h)||h.k.endsWith('tower'))continue;const dx=h.x-s.hub[0],dz=h.z-s.hub[1],d=Math.hypot(dx,dz),px=-dz/d*.38,pz=dx/d*.38;let prev=null;for(let q=2.6;q<d-(h.k==='stone'||h.k==='gold'?5.4:1.4);q+=.6){const x=s.hub[0]+dx*q/d,z=s.hub[1]+dz*q/d,a=[x+px,H(x+px,z+pz)+.05,z+pz],b=[x-px,H(x-px,z-pz)+.05,z-pz];if(prev)v.push(...prev[0],...a,...prev[1],...prev[1],...a,...b);prev=[a,b]}}
 if(!v.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();const m=new T.Mesh(g,pathMat);m.material.side=T.DoubleSide;m.receiveShadow=true;roads.add(m)};
 function refreshTerrain(){const key=(s.hub||'')+'|'+s.huts.filter(h=>!isW(h)).map(h=>h.k+h.x+','+h.z).join(';');if(key===padKey)return;padKey=key;pads=padList();buildTerrain();clearDeco();paveRoads()}
 // stand everything on the ground

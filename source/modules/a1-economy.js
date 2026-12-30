@@ -1,11 +1,11 @@
-// ---- Economy: every soldier costs gold, wood and food; stone and sand get real uses ----
+// ---- Economy: every soldier costs gold, wood and food; stone has real uses ----
 Object.assign(COST,{archery:{gold:10,wood:20,food:10},smith:{gold:25,wood:10,food:20},spear:{gold:20,wood:20,food:15},stable:{gold:40,wood:25,food:45},heavy:{gold:60,wood:20,food:30,stone:40}});
 recruit=recruitBase;smax=smaxBase;
 Object.assign(B,{road:{n:'Paved road',c:{stone:2},i:'🛣️',info:()=>'people walk faster on it'},
-well:{n:'Well',c:{stone:25,sand:10},i:'⛲',info:l=>'+'+8*l+'% fish from your Fishing Huts (all wells together up to +40%)'},
+well:{n:'Well',c:{stone:30},i:'⛲',info:l=>'+'+8*l+'% fish from your Fishing Huts (all wells together up to +40%)'},
 glass:{n:'Glassworks',c:{stone:40,wood:30},i:'🔮',get:'gold'},
 fountain:{n:'Fountain square',c:{stone:30,sand:15},i:'⛲',info:l=>'room for '+4*l+' more people'},
-statue:{n:'Hero statue',c:{stone:80,sand:25,gold:40},i:'🗿',info:()=>'only for looks'}});
+statue:{n:'Hero statue',c:{stone:100,gold:40},i:'🗿',info:()=>'only for looks'}});
 Object.assign(UNLOCK,{statue:3});
 // the Glassworks and the Fountain square are gone: old cities get everything back that was spent on them
 {const old={glass:{stone:40,wood:30},fountain:{stone:30,sand:15}},gone=s.huts.filter(h=>old[h.k]);if(gone.length){try{localStorage.setItem('crabcity_before_cleanup',JSON.stringify(s))}catch(e){}const back={};

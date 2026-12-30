@@ -3,7 +3,7 @@ const LV_C=['#dcc48a','#a9713c','#b9bec6','#7d93ab','#f2c14a'],lvDeco=new Map();
 function lvBuild(h){const l=Math.min(5,h.l||1),c=LV_C[l-1],g=new T.Group();sc.add(g);const hall=h.k==='hub',big=h.k==='house'||h.k==='smith'||h.k==='archery'||h.k==='stable';
 // nothing lies on the ground: a flag in the level's colour, and small wings as the building grows
 const flag=(x,z)=>{add(g,'cyl','#6b4222',x,1.2+.12*l,z,.09,2.4+.24*l);add(g,'box',c,x+.34,2.15+.24*l,z,.62,.4,.06);add(g,'ball',l===5?'#ffd23f':'#6b4222',x,2.45+.24*l,z,.18,.18)};
-flag(-1.7,1.5);if(hall&&l>=3)flag(1.7,1.5);
+if(mineK(h.k))flag(-mineR(h)*.8,mineR(h)*.95);else flag(-1.7,1.5);if(hall&&l>=3)flag(1.7,1.5);
 if(big&&l>=3)mdl(g,'homeA',2,0,-.9,1.15,-.5);if(big&&l>=4)mdl(g,'homeB',-2,0,-.9,1.25,.5);
 g.position.set(h.x,H(h.x,h.z),h.z);return g}
 const lvShown=h=>!h.build&&!h.small&&!h.gift&&!isW(h)&&!isLook(h)&&h.k!=='road'&&h.k!=='board';

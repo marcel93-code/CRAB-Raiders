@@ -45,11 +45,11 @@ c.kk=kkBuild(key,'own');c.kk.mesh.castShadow=true;c.kk.mesh.frustumCulled=false;
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),SPREAD=[0,.55,-.55,1.05,-1.05,1.6,-1.6,2.2,-2.2,2.8],mates=c=>crew.filter(o=>o.hut===c.hut).indexOf(c);
 function besideRock(h,k,n){const L=k==='gd'?GOLDS:ROCKS,t=near(L,h.x,h.z),ai=L.findIndex(l=>l[0]===t.a&&l[1]===t.b),a=Math.atan2(h.z-t.b,h.x-t.a)+SPREAD[n%10]*(4/t.r)*.8,B0=BOULDERS.filter(b=>b.k===k&&b.a===ai);
 for(let q=t.r+2.5;q>.5;q-=.12){const x=t.a+Math.cos(a)*q,z=t.b+Math.sin(a)*q,b=B0.find(b=>Math.hypot(b.x-x,b.z-z)<b.r+.62);if(b)return{x,z,hit:[b.x,b.z],y:b.r}}return{x:t.a+Math.cos(a)*t.r,z:t.b+Math.sin(a)*t.r,hit:[t.a,t.b],y:.6}}
-const door=h=>[h.x,h.z+1.7];
+const door=h=>mineK(h.k)?[h.x,h.z+mineR(h)+1.5]:[h.x,h.z+1.7];
 const treeWay=new Map();
 // only trees with a real way from the hut: nobody climbs a cliff for a log
 function treeSpot(h,q){const id=h.x+','+h.z+'|'+q.x+'|'+navKey;if(treeWay.has(id))return treeWay.get(id);let out=null;for(const a of [1.57,1,2.1,.4,2.7,-1.57]){const x=q.x+Math.cos(a)*.85,z=q.z+Math.sin(a)*.85;if(navMap()[navAt(x,z)]||Math.abs(natural(x,z)-natural(q.x,q.z))>.6)continue;const d=door(h),w=navPath(d[0],d[1],x,z),e=w.path[w.path.length-1];if(w.reached&&e&&Math.hypot(e[0]-x,e[1]-z)<.3){out=[x,z];break}}treeWay.set(id,out);return out}
-function besideTree(h,c){const t=near(WOODS,h.x,h.z),ai=WOODS.findIndex(l=>l[0]===t.a&&l[1]===t.b),busy2=new Set(crew.filter(o=>o!==c&&o.at&&o.at.tree).map(o=>o.at.tree)),L=[];for(const q of TREES.filter(q=>q.a===ai&&!busy2.has(q)).sort((p,q)=>Math.hypot(p.x-h.x,p.z-h.z)-(p.bare?3:0)-Math.hypot(q.x-h.x,q.z-h.z)+(q.bare?3:0))){const p=treeSpot(h,q);if(p)L.push([q,p]);if(L.length>5)break}
+function besideTree(h,c){const t=woodOf(h),ai=WOODS.findIndex(l=>l[0]===t.a&&l[1]===t.b),busy2=new Set(crew.filter(o=>o!==c&&o.at&&o.at.tree).map(o=>o.at.tree)),L=[];for(const q of TREES.filter(q=>q.a===ai&&q.g===undefined&&!q.hid&&!busy2.has(q)).sort((p,q)=>Math.hypot(p.x-h.x,p.z-h.z)-(p.bare?3:0)-Math.hypot(q.x-h.x,q.z-h.z)+(q.bare?3:0))){const p=treeSpot(h,q);if(p)L.push([q,p]);if(L.length>5)break}
 if(!L.length){const a=Math.atan2(h.z-t.b,h.x-t.a);return{x:t.a+Math.cos(a)*t.r,z:t.b+Math.sin(a)*t.r,hit:[t.a,t.b],y:.8}}const [q,p]=L[Math.floor(Math.random()*L.length)];return{x:p[0],z:p[1],hit:[q.x,q.z],y:.8,tree:q}}
 const lerpFace=(m,x,z,dt)=>{const w=Math.atan2(x-m.position.x,z-m.position.z);m.rotation.y+=wrapA(w-m.rotation.y)*Math.min(1,dt*9)};
 const jobGo=(c,p)=>{c.p=p;c.jt=0;c.hits=0};
@@ -57,10 +57,11 @@ const jobGo=(c,p)=>{c.p=p;c.jt=0;c.hits=0};
 function jobWalk(c,to,dt,v){const m=c.m,p=m.position;if(c.slip>0){c.slip-=dt;const [x,z]=c.slipTo,d=Math.hypot(x-p.x,z-p.z);if(d<.12)c.slip=0;else{const q=Math.min(d,v*dt);p.x+=(x-p.x)/d*q;p.z+=(z-p.z)/d*q;m.rotation.y=Math.atan2(x-p.x,z-p.z)}return false}
 walk(m,to,dt,v);if(Math.hypot(to[0]-p.x,to[1]-p.z)<.35){c.np=null;return true}c.nt=(c.nt||0)+dt;if(!c.np){c.np=[p.x,p.z];c.nt=0}else if(c.nt>1.5){if(Math.hypot(p.x-c.np[0],p.z-c.np[1])<.7){c.slipTo=navPath(p.x,p.z,to[0],to[1]).path.find(a=>Math.hypot(a[0]-p.x,a[1]-p.z)>.6)||to;c.slip=.9;m.userData.nv=null}c.np=[p.x,p.z];c.nt=0}return false}
 // ---- Stone, gold and wood: walk, swing, load, carry home ----
+const q0=m=>[m.position.x,m.position.z];
 const SWING={stone:{clip:'mine',at:[.52,2.4],n:3,chip:'#c3c8ce'},gold:{clip:'mine',at:[.52,2.4],n:3,chip:'#ffcf3a'},wood:{clip:'axe',at:[.72],n:7,chip:'#d9a868'}};
 function gatherStep(c,h,dt){const m=c.m,k=h.k,S=SWING[k],d=KK.clips[S.clip].d;c.jt+=dt;
-if(c.p==='go'){if(!c.at)c.at=k==='wood'?besideTree(h,c):besideRock(h,k==='gold'?'gd':'st',mates(c));c.bag.visible=false;c.tool.visible=true;c.act='';if(jobWalk(c,[c.at.x,c.at.z],dt,2.7)||c.jt>60)jobGo(c,'hit')}
-else if(c.p==='hit'){lerpFace(m,...c.at.hit,dt);c.act=S.clip;const cyc=c.jt/d,beat=S.at.length*Math.floor(cyc)+S.at.filter(t=>t<=c.jt%d).length;if(beat>c.hits){c.hits=beat;const q=m.position,f=m.rotation.y;spray(q.x+Math.sin(f)*.8,q.y+(k==='wood'?.75:.45),q.z+Math.cos(f)*.8,S.chip,k==='gold'?6:5,2.4,k==='wood'?.7:1);if(k==='gold')spray(q.x+Math.sin(f)*.8,q.y+.45,q.z+Math.cos(f)*.8,'#8a7356',3,2)}if(cyc>=S.n)jobGo(c,'load')}
+if(c.p==='go'){if(!c.at)c.at=k==='wood'?besideTree(h,c):mineSpot(h,mates(c))||besideRock(h,k==='gold'?'gd':'st',mates(c));c.bag.visible=false;c.tool.visible=true;c.act='';if(jobWalk(c,[c.at.x,c.at.z],dt,2.7)||c.jt>60)jobGo(c,'hit')}
+else if(c.p==='hit'){lerpFace(m,...c.at.hit,dt);c.act=S.clip;const cyc=c.jt/d,beat=S.at.length*Math.floor(cyc)+S.at.filter(t=>t<=c.jt%d).length;if(beat>c.hits){c.hits=beat;const q=m.position,f=m.rotation.y;spray(q.x+Math.sin(f)*.8,q.y+(k==='wood'?.75:.45),q.z+Math.cos(f)*.8,S.chip,k==='gold'?6:5,2.4,k==='wood'?.7:1);if(k==='gold')spray(q.x+Math.sin(f)*.8,q.y+.45,q.z+Math.cos(f)*.8,'#8a7356',3,2)}if(k==='wood'&&c.at.tree&&!c.at.done&&cyc>=S.n-.4){c.at.done=1;treeCut(c.at.tree,q0(m))}if(cyc>=S.n)jobGo(c,'load')}
 else if(c.p==='load'){c.act='dig';if(c.jt>.7){c.tool.visible=false;c.bag.visible=true;jobGo(c,'back')}}
 else if(c.p==='back'){c.act='';c.hold='carry';if(jobWalk(c,door(h),dt,2.1)||c.jt>60)jobGo(c,'drop')}
 else{c.act='dig';c.hold='';if(c.jt>.45)c.bag.visible=false;if(c.jt>.9){c.at=null;jobGo(c,'go')}}}

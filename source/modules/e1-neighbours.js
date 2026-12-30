@@ -9,7 +9,7 @@ return{total,towers,walls,str:(men+towers*72)*(1+Math.min(.3,.01*walls)+.02*hear
 function adAdvice(){const a=adRaiders(),d=adDefence(),n=Math.max(0,Math.ceil((a.str*1.1-d.str)/45));return n?'To be safe, train about '+n+' more soldiers, or add towers and walls.':'The next raiders will have a bad day.'}
 function autoDefend(at){const a=adRaiders(),d=adDefence(),r=d.str*(.9+Math.random()*.2)/a.str,won=r>=1,away=Date.now()-at>9e5;s.raidAt=0;warned=false;const who=d.total+' soldier'+(d.total===1?'':'s')+', '+d.towers+' tower level'+(d.towers===1?'':'s')+' and '+d.walls+' wall section'+(d.walls===1?'':'s'),head=(away?'While you were away, ':'')+a.n+' raiders attacked. ';
 if(won){s.raids=(s.raids||0)+1;const got=ecoLoot(1);celebrate('Your city defended itself',head+'They were beaten by '+who+'.',[got,'🛡️ No soldiers were lost'])}
-else{const part=Math.min(.1,Math.max(.03,(1-r)*.2)),lost=[];for(const q of ['wood','food','stone','gold','sand']){const n=Math.floor((s.res[q]||0)*part);if(n){s.res[q]-=n;lost.push(n+' '+q)}}
+else{const part=Math.min(.1,Math.max(.03,(1-r)*.2)),lost=[];for(const q of ['wood','food','stone','gold']){const n=Math.floor((s.res[q]||0)*part);if(n){s.res[q]-=n;lost.push(n+' '+q)}}
 parties.push({quiet:true,title:'Raiders got through',text:head+'You had '+who+'.',won:[lost.length?'They took '+lost.join(', '):'They looked everywhere and found nothing to steal','🛡️ No soldiers were lost',adAdvice()]})}
 s.raidLog=[{at,won},...(s.raidLog||[])].slice(0,5);save();defUI();ui()}
 // bad news comes without fireworks

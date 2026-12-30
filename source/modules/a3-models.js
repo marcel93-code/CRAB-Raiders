@@ -6,12 +6,10 @@ let o=nv*9;o+=o%2;const ind=new Uint16Array(ni);for(let i=0;i<ni;i++)ind[i]=dv.g
 const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(new T.BufferAttribute(ind,1));g.computeVertexNormals();return mdCache[n]=g}
 function mdl(p,n,x,y,z,sc0,ry){const m=new T.Mesh(mdGeo(n),mdMat);m.position.set(x,y,z);m.scale.set(sc0,sc0,sc0);if(ry)m.rotation.y=ry;m.castShadow=m.receiveShadow=true;p.add(m);return m}
 // main model, size, and the props standing around it
-const KKB={hub:['hall',1.5],wood:['mill',2.6],stone:['quarry',1.7],gold:['mine',1.7],house:['homeA',2.7],archery:['range',1.85],smith:['barracks',1.95],stable:['tavern',2.1],armory:['smithy',2.3],school:['church',2.5],store:['market',1.6],tower:['towerB',2.2],well:['well',2.5],glass:['homeR',2.6],sand:['tent',3.2],fountain:[null,1],statue:[null,1]};
+const KKB={hub:['hall',1.5],wood:['mill',2.6],stone:[null,1],gold:[null,1],house:['homeA',2.7],archery:['range',1.85],smith:['barracks',1.95],stable:['tavern',2.1],armory:['smithy',2.3],school:['church',2.5],store:['market',1.6],tower:['towerB',2.2],well:['well',2.5],glass:['homeR',2.6],sand:['tent',3.2],fountain:[null,1],statue:[null,1]};
 const crabProp=(g,x,z)=>{add(g,'ball','#d8492f',x,.45,z,.8,.4,.6);for(const n of [-1,1]){add(g,'ball','#d8492f',x+n*.45,.55,z+.3,.3,.25,.35);add(g,'ball','#222',x+n*.15,.75,z+.2,.1,.1)}};
 function mdProps(g,k){
 if(k==='wood'){mdl(g,'lumber',1.6,0,.6,2.2,1.57);mdl(g,'lumber',1.6,.46,.6,2,1.57);mdl(g,'tree',-1.5,0,-.3,1.6)}
-if(k==='stone'){mdl(g,'stones',1.5,0,1,2.6);mdl(g,'stones',-1.6,0,1.1,2,1.2);mdl(g,'rock2',-1.5,0,-.8,4)}
-if(k==='gold'){for(const [x,y,z] of [[1.3,.2,1],[1.65,.2,.8],[1.45,.45,.9],[1.1,.15,1.3],[-1.4,.2,1.1]])add(g,'ball','#ffc91f',x,y,z,.42,.36,.42);mdl(g,'barrow',-1.4,0,.6,2.4,.5)}
 if(k==='sand'){add(g,'cone','#f2cc68',1.4,.55,.7,1.7,1.1);add(g,'cone','#e8bd55',-1.3,.35,1,1.2,.7);mdl(g,'barrow',1.3,0,-.8,2.6,2.2)}
 if(k==='archery'){mdl(g,'target',1.7,0,.9,2.6);mdl(g,'target',-1.7,0,.9,2.6,.4)}
 if(k==='smith'){mdl(g,'weapons',1.6,0,.9,3);mdl(g,'flag',-1.3,1.4,1,3)}
@@ -46,7 +44,7 @@ const chipsBase=chips;chips=function(){let h=chipsBase();for(const r in RN)h=h.r
 // ---- Stores you can see: piles beside the town hall that grow with what you hold ----
 const piles=new T.Group();sc.add(piles);let pileKey='';
 function pileSpot(){const [hx,hz]=s.hub;for(const r of [5,7,9])for(let i=0;i<16;i++){const a=.6+i*.393,x=hx+Math.cos(a)*r,z=hz+Math.sin(a)*r;if(z<coast(x)-4&&!s.huts.some(h=>Math.hypot(h.x-x,h.z-z)<3.6))return[x,z]}return[hx+4,hz+4]}
-function drawPiles(){if(!s.hub){piles.visible=false;return}const amt=['wood','stone','food','gold','sand'].map(r=>Math.min(5,Math.ceil(s.res[r]/store(r)*5))),key=amt+'|'+s.hub+'|'+s.huts.map(h=>h.x+','+h.z).join(';');piles.visible=true;if(key===pileKey)return;pileKey=key;
+function drawPiles(){if(!s.hub){piles.visible=false;return}const amt=['wood','stone','food','gold'].map(r=>Math.min(5,Math.ceil(s.res[r]/store(r)*5))),key=amt+'|'+s.hub+'|'+s.huts.map(h=>h.x+','+h.z).join(';');piles.visible=true;if(key===pileKey)return;pileKey=key;
 piles.clear?piles.clear():piles.children.slice().forEach(c=>piles.remove(c));const [x,z]=pileSpot();piles.position.set(x,0,z);add(piles,'box','#a9906a',0,.04,0,3.6,.08,2.6);
 for(let i=0;i<amt[0];i++)mdl(piles,'lumber',-1.1,i%2?.42:0,-.7+Math.floor(i/2)*.55,1.5,0);
 for(let i=0;i<amt[1];i++)mdl(piles,'stones',.1+(i%2)*.55,Math.floor(i/4)*.35,-.8+Math.floor(i/2)*.4,1.4);
