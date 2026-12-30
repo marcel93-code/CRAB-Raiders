@@ -32,7 +32,7 @@ if(defend)cityStructures();f2Ground();f2Grids();
 const a=defend?((s.raids||0)*2.4)%6.283:0;war.front=a;const dx=Math.sin(a),dz=Math.cos(a);
 const n=armyCounts();for(const k of F2K)for(let i=0;i<n[k];i++)war.mine.push(f2Unit(k,false,0,defend?6:12,1));
 if(defend){applyPlan(false,armyPlan(false,dx*7,dz*7,a,'line'),true);war.heroAt=freeSpot({foe:false},dx*4.5,dz*4.5);
-const count=Math.min(30,8+Math.round(power()/350)),kinds=['smith','spear','archery','smith','stable','smith','archery'];for(let i=0;i<count;i++)war.foes.push(f2Unit(kinds[i%kinds.length],true,dx*19,dz*19,Math.min(1.1,.75+.03*(s.raids||0))));applyPlan(true,armyPlan(true,dx*19,dz*19,a+Math.PI,'line'),true);war.ai={tier:2,at:0,phase:'wait',wait:3}}
+if(!raidFoes(dx*19,dz*19)){const count=Math.min(30,8+Math.round(power()/350)),kinds=['smith','spear','archery','smith','stable','smith','archery'];for(let i=0;i<count;i++)war.foes.push(f2Unit(kinds[i%kinds.length],true,dx*19,dz*19,Math.min(1.1,.75+.03*(s.raids||0))))}applyPlan(true,armyPlan(true,dx*19,dz*19,a+Math.PI,'line'),true);war.ai={tier:2,at:0,phase:'wait',wait:3}}
 else{applyPlan(false,armyPlan(false,0,11,Math.PI,'line'),true);war.heroAt=[0,18];deployEnemy(test?practiceArmy():enemyArmy(L));
 const z=new T.Mesh(new T.PlaneGeometry(36,15),new T.MeshBasicMaterial({color:'#ffe14a',transparent:true,opacity:.13,depthWrite:false}));z.rotation.x=-Math.PI/2;z.position.set(0,.09,13.5);sc2.add(z);war.zone=z}
 showHero2();say((defend?'🚨 Raiders! ':'⚔️ Level '+L+': '+map.n+'. ')+map.tip+' Tap a soldier, then a spot, to place it.');warUI()};
@@ -59,7 +59,7 @@ if(!living(false).length)finish(false);else if(!living(true).length)finish(true)
 finish=function(won){const L=war.L,st=war.stats,sum=o=>Object.values(o).reduce((a,n)=>a+n,0);
 war.over=true;war.held=null;war.won=won&&!war.test;let text='',xp=0;const before=heroLevel();
 if(war.test)text='Only practice. Nothing is lost.';else{xp=st.heroKills*2+(won?20+10*Math.min(L,8):8);s.heroXp=heroXp()+xp;
-if(war.defend){endSiege(won);war.over=true;text=won?'The raid is beaten. '+lastLoot:'They got in and took 20% of everything. Some buildings need repair.'}
+if(war.defend){endSiege(won);war.over=true;text=war.raidText||(won?'The raid is beaten. '+lastLoot:'They got in and took 20% of everything. Some buildings need repair.')}
 else if(won){if(war.replay)text=replayLoot();else{const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}}else text=war.lostWhy||'That was the whole army. Train new soldiers and try again.';save()}
 result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);jrReport(won,result);if(typeof battleReport==='function')battleReport(won,result);
 if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'With a hospital, some of them could have come back.');

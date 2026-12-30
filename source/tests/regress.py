@@ -1,6 +1,6 @@
 # the whole game, played through its real functions and buttons in a real browser
 from lib import *
-PAGE=sys.argv[1] if len(sys.argv)>1 else HERE+'/../../index.html'
+PAGE=sys.argv[1] if len(sys.argv)>1 else '/home/claude/crab-raiders/index.html'
 EX="window.fdKeep=1;const __D=Date.now;Date.now=()=>__D()+Number(sessionStorage.shift||0);"
 ok=[];bad=[]
 def T_(n,c,info=''):
@@ -52,7 +52,7 @@ r=g.js("const k=Object.keys(RES)[0];const t=startResearch(k);return [k,t,!!s.stu
 # 6 hero
 r=g.js("const a=heroLevel();s.heroXp=heroXp()+400;s.shards=60;buyStar();return [a,heroLevel(),nxStars(),champ(),s.shards]"); closeP(g); T_('hero level and second hero',r[1]>r[0] and r[2]==1 and r[3]=='knight',r); g.js("s.champ='sea'")
 # 7 every window opens
-r=g.js("const bad=[];for(const k in DRAW){try{openWin(k);if(!win.textContent.trim())bad.push(k+' empty')}catch(e){bad.push(k+' '+e.message)}try{closeWin()}catch(e){}}return [Object.keys(DRAW).length,bad]"); g.step(5); T_('every window opens',not r[1],r)
+r=g.js("const bad=[];for(const k in DRAW){if(k==='raid')s.inv.plan=raidPlan();try{openWin(k);if(!win.textContent.trim())bad.push(k+' empty')}catch(e){bad.push(k+' '+e.message)}try{closeWin()}catch(e){}}s.inv.plan=null;return [Object.keys(DRAW).length,bad]"); g.step(5); T_('every window opens',not r[1],r)
 # 8 campaign: fight to the end
 def camp(level,army,label):
     g.js(f"s.army={army};s.crabs=80;s.clevel={level};s.wounded={{}};s.heard=s.heard||{{}};defending=testing=false;save();enter()"); g.step(3,render=False)
@@ -76,12 +76,12 @@ x=battle(g,25,1,start=False); r=g.js("const o=[];for(const f of Object.keys(F2.f
 T_('practice changes nothing in the city',g.js("return s.clevel===12"))
 # 10 city defence
 r=g.js("s.army={smith:14,spear:6,archery:10,stable:3};s.crabs=60;save();if(!s.inv)s.inv={n:0,at:0,posts:{}};return 1"); g.step(200,render=False)
-r=g.js("party=null;parties.length=0;invPrep();return invB?[invB.ph,invB.foes.length,invB.sides]:null"); T_('invasion arrives',bool(r) and not isinstance(r,dict),r)
-g.step(60,render=False); g.shot('r_inv.jpg'); g.js("invStart()"); n0=g.js("return s.inv.n")
+r=g.js("party=null;parties.length=0;invPrep();const p=s.inv.plan;raidGo();return p&&war&&war.raid?[p.list.length,war.foes.length]:null"); T_('invasion arrives',bool(r) and not isinstance(r,dict),r)
+g.step(60,render=False); g.shot('r_inv.jpg'); g.js("startBattle()"); n0=g.js("return s.inv.n")
 for i in range(80):
     g.step(100,render=False)
-    if g.js("return !invB||invB.ph==='over'"): break
-g.p.wait_for_timeout(1200); g.step(40,render=False); g.p.wait_for_timeout(300); T_('invasion ends and is counted',g.js("return !invB&&s.inv.n")==n0+1,g.js("return [s.inv,s.boost1h,parties.length]")); g.step(40,render=False); closeP(g)
+    if g.js("return !war||war.over"): break
+g.p.wait_for_timeout(1200); g.step(40,render=False); g.p.wait_for_timeout(300); g.js('leave()'); T_('invasion ends and is counted',g.js("return !war&&s.inv.n")==n0+1,g.js("return [s.inv,s.boost1h,parties.length]")); g.step(40,render=False); closeP(g)
 # 11 joust with its buttons
 g.js("closeWin();joustOpen()"); r=g.js("return !!jo"); 
 def jb(t): return g.js(f"const b=[...joBox.querySelectorAll('button')].find(b=>b.textContent.includes('{t}'));if(b)b.click();return !!b")

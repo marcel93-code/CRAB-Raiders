@@ -5,15 +5,15 @@ const jpEdge=(a,b)=>{const C=F2.counter,x=(C[a]||{})[b]||1,y=(C[b]||{})[a]||1;re
 const jpKinds=foe=>F2K.map(k=>({k,type:F2.units[k].type,n:living(foe,k).length})).filter(o=>o.n);
 function jpMark(foe,k){const p=war.pick,a=p&&p!=='hero'&&foe?jpEdge(p.type,rtTypeOf(k)):!foe&&war.insp?jpEdge(rtTypeOf(k),rtTypeOf(war.insp)):0;return a>0?'👍':a<0?'⚠️':''}
 // ---- Placing: your own area, a squad keeps its ranks while you drag it ----
-const jpZone=(x,z)=>war.defend?[Math.max(-16,Math.min(16,x)),Math.max(-16,Math.min(16,z))]:[Math.max(-17.5,Math.min(17.5,x)),Math.max(6.5,Math.min(20.5,z))];
+const jpZone=(x,z)=>war.raid?[Math.max(-21,Math.min(21,x)),Math.max(-21,Math.min(21,z))]:war.defend?[Math.max(-16,Math.min(16,x)),Math.max(-16,Math.min(16,z))]:[Math.max(-17.5,Math.min(17.5,x)),Math.max(6.5,Math.min(20.5,z))];
 function jpPlace(id,x,z){const g=war.groups['m'+id],l=living(false,id);if(!g||!l.length)return;if(g.form==='custom'||g.form==='circle')g.form='line';g.x=x;g.z=z;assign(g);for(const u of l)u.placed=false;for(const u of l){let [a,b]=world(g,u.off);a=Math.max(-F2.x+1,Math.min(F2.x-1,a));b=Math.max(-F2.x+1,Math.min(F2.x-1,b));[a,b]=freeSpot(u,a,b);u.m.position.set(a,f2Height(a,b),b);u.off=local(g,a,b)}}
 let jpHold=null;function jpGrab(px,py){jpHold=null;let id='';const tag=rtTagAt(px,py),h=war.heroM;if(tag[0]==='m')id=tag.slice(1);else{const g=ground(px,py);if(h&&g&&hyp(h.position.x-g.x,h.position.z-g.z)<1.5)id='hero';else{const o=rtAt(px,py,war.mine,Math.max(16,Math.min(34,(tagSz[1]||700)/(.93*camS.d)*1.6)));if(o)id=o.u.sq||o.u.k}}if(!id)return'';const g0=ground(px,py),G=war.groups['m'+id];if(!g0||id!=='hero'&&!G)return'';jpHold={id,g0,x:id==='hero'?war.heroAt[0]:G.x,z:id==='hero'?war.heroAt[1]:G.z};return id}
 function jpLive(id,x,z){if(id==='hero'){war.heroM.position.set(x,f2Height(x,z),z);return}const g=war.groups['m'+id];g.x=x;g.z=z;for(const u of living(false,id)){const [a,b]=world(g,u.off||[0,0]);u.m.position.set(a,f2Height(a,b),b)}}
 function jpDrag(q){const H=jpHold;if(!H)return;const g=ground(q.cx,q.cy);if(!g)return;if(!H.on){H.on=true;rtBuzz();if(war.zone)war.zone.material.opacity=.3;if(H.id!=='hero'){const G=war.groups['m'+H.id];if(G.form==='custom'||G.form==='circle'){G.form='line';assign(G)}war.insp=null;war.pick=living(false,H.id)[0];war.pickAll=true;jpTab='army';jpDraw()}}
-[H.tx,H.tz]=jpZone(H.x+g.x-H.g0.x,H.z+g.z-H.g0.z);H.bad=!!war.grid.own[cell(H.tx,H.tz)];if(war.zone)war.zone.material.color.set(H.bad?'#ff5a3a':'#ffe14a');jpLive(H.id,H.tx,H.tz)}
+[H.tx,H.tz]=jpZone(H.x+g.x-H.g0.x,H.z+g.z-H.g0.z);H.bad=!!war.grid.own[cell(H.tx,H.tz)]||raidClose(H.tx,H.tz);if(war.zone)war.zone.material.color.set(H.bad?'#ff5a3a':'#ffe14a');jpLive(H.id,H.tx,H.tz)}
 function jpEnd(){if(war&&war.zone){war.zone.material.opacity=.13;war.zone.material.color.set('#ffe14a')}jpHold=null}
 function jpCancel(){const H=jpHold;if(H&&H.on&&war&&!war.started){if(H.id==='hero')jpLive('hero',H.x,H.z);else jpPlace(H.id,H.x,H.z)}jpEnd()}
-function jpDrop(){const H=jpHold;if(!H||!H.on)return jpEnd();if(H.bad){say('There is no room here.');return jpCancel()}
+function jpDrop(){const H=jpHold;if(!H||!H.on)return jpEnd();if(H.bad){say(raidClose(H.tx,H.tz)?'Too close to the enemy.':'There is no room here.');return jpCancel()}
 if(H.id==='hero'){war.heroAt=[H.tx,H.tz];showHero2()}else{// dropped on another squad: they change places
 const o=squads().filter(k=>k!==H.id).map(k=>war.groups['m'+k]).find(g=>g&&hyp(g.x-H.tx,g.z-H.tz)<2.4);if(o){const x=o.x,z=o.z;jpPlace(o.sq,H.x,H.z);jpPlace(H.id,x,z)}else jpPlace(H.id,H.tx,H.tz);war.form='custom';war.pick=null}jpEnd();warUI()}
 // ---- The panel ----

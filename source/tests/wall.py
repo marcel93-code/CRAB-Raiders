@@ -6,8 +6,10 @@ g=Game(w=W,h=H,touch=T,extra="if(!localStorage.crabcity)localStorage.setItem('cr
 J("const rr=R.render.bind(R);R.render=(a,b)=>{if(!window.__norender)rr(a,b)};window.__d0=Date.now.bind(Date);window.__skip=0;Date.now=()=>window.__d0()+window.__skip")
 def st(k=1): J("window.__skip+=%d"%(k*33)); g.step(k,render=False)
 last=None; same=0
-for i in range(170):
+for i in range(260):
     st(15); g.p.wait_for_timeout(15)
+    if J("return !!war&&war.started&&!war.over"): st(200); continue
+    if J("return !!war&&war.over"): print('raid won',J("return war.won")); J("leave()"); st(20); continue
     r=J("""const q=e=>e.getBoundingClientRect(),v=e=>e&&e.getClientRects().length,sb=scene&&scene.querySelector('.go'),pb=party&&party.querySelector('button');if(sb)return ['scene',q(sb).left+20,q(sb).top+15,''];if(pb)return ['party',q(pb).left+20,q(pb).top+15,party.innerText];
     if(isLineTool()&&!(draft&&draft.stretches.length)&&nuWallSpot()){const S=nuWallSpot(),f=q(cv),P=c=>{const V=new T.Vector3(c[0],H(c[0],c[1]),c[1]).project(cam);return [f.left+(V.x+1)/2*f.width,f.top+(1-V.y)/2*f.height]};return ['drag',...P(S[0]),guideBar.innerText.replace(/\\n/g,' | '),...P(S[3])]}
     const h=nuHandEl;return [v(h)?'hand':'none',q(h).left+12,q(h).top+4,guideBar.innerText.replace(/\\n/g,' | ')]""")
@@ -19,7 +21,7 @@ for i in range(170):
         if n<20 and '⏳' not in r[3]: g.step(1); g.page(f'{a}{n}.png'); n+=1
     else: same+=1
     last=key
-    if J("return s.guide.done.includes(11)"): break
+    if J("return s.guide.done.includes(12)"): break
     if r[0]=='none': J("window.__skip+=4000")
     elif r[0]=='drag':
         if T:

@@ -338,7 +338,7 @@ function attack(u,t){if(u.wait>0)return;u.wait=u.cd;u.swing=0;u.target=t;u.done=
 function animate(u,dt){u.wait-=dt;u.block-=dt;u.flinch=(u.flinch||0)-dt;const a=u.arm,m=u.m;let q=0;
 if(u.swing>=0){const len=u.k==='heavy'||u.k==='king'?.9:u.k==='archery'?.7:.45;u.swing+=dt/len;q=Math.min(1,u.swing);const t=u.target;
 if(!u.done&&q>=(u.k==='archery'?.85:.55)){u.done=true;if(u===war.hero&&!war.v2){const list=war.foes.filter(o=>o.hp>0&&dist(u,o)<=reach(u,o)+.3&&Math.cos(Math.atan2(o.m.position.x-m.position.x,o.m.position.z-m.position.z)-war.yaw)>.75).sort((x,y)=>dist(u,x)-dist(u,y));if(list[0]){u.k==='archery'?arrow(u,list[0],u.d*1.5):strike(u,list[0])}else $('hitfx').textContent='Miss',war.msgT=.5}
-else if(t&&t.hp>0&&dist(u,t)<=reach(u,t)+.4)u.k==='archery'?arrow(u,t,u.d):strike(u,t)}if(u.swing>=1)u.swing=-1}
+else if(t&&t.hp>0&&dist(u,t)<=reach(u,t)+(t.ring?3:.4))u.k==='archery'?arrow(u,t,u.d):strike(u,t)}if(u.swing>=1)u.swing=-1}
 const w=Math.sin(q*3.14);
 if(a){a.rotation.set(0,0,0);a.position.set(.65,.6,.2);
 if(u.k==='smith'||u.k==='hero'){a.rotation.y=q?1.3-q*2.8:0;a.rotation.x=q?1.2:.2}if(u.k==='spear'||u.k==='stable')a.position.z=.2+(q<.4?-q:w*1.2);
