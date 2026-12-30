@@ -2,7 +2,7 @@
 const HILL3=[{n:'Harbour Hill',i:'🌊',tip:'Round, sandy and close to the sea.'},{n:'Forest Hill',i:'🌲',tip:'Long and green, with a lot of room. Close to stone.'},{n:'Gold Hill',i:'🪙',tip:'Red rock on two levels. The castle stands at the top.'}].map((h,i)=>({...h,i2:i,P:PLATEAUS[i],x:[3,-17,42.9][i],z:[-6,-40,-16.9][i],r:PLATEAUS[i][2]}));
 const hillOf=(x,z)=>HILL3.find(h=>hillD(h.P,x,z)<h.r);
 // the edge of the hill belongs to the wall
-const rimAt=(x,z)=>PLATEAUS.some(P=>{const d=hillD(P,x,z);return d>P[2]-3.3&&d<P[2]+1.6});
+const rimAt=(x,z)=>PLATEAUS.some(P=>{const d=hillD(P,x,z);return d>P[2]-4.3&&d<P[2]+1.8});
 // ---- Walking map of the whole beach: cliffs and walls block, gates and ramps are open ----
 const NX=-62,NZ=-62,NW=125,NH=96,navCliff=new Uint8Array(NW*NH),navAt=(x,z)=>Math.max(0,Math.min(NH-1,Math.round(z)-NZ))*NW+Math.max(0,Math.min(NW-1,Math.round(x)-NX));
 const steepHere=(x,z)=>{let lo=99,hi=-99;for(const [a,b] of [[0,0],[.7,0],[-.7,0],[0,.7],[0,-.7],[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]]){const v=natural(x+a,z+b);if(v<lo)lo=v;if(v>hi)hi=v}return hi-lo>.95};
@@ -66,7 +66,7 @@ for(const u of war.foes){const p=u.m.position;if(!seen[cell(p.x,p.z)]||war.rel(p
 showHero2();say('🚨 Raiders! '+(low.length?'They must come up the slope: hold it with your Pikemen.':'Put your soldiers near the walls and gates.'));warUI()};
 const hillDef=adDefence;adDefence=function(){const d=hillDef();if(s.hub&&hillOf(...s.hub))d.str*=1.15;return d};
 // ramps stay free: no building may block the way up (walls and gates are allowed)
-const rampWay=(x,z)=>onSlope(x,z,3,2.5,4.4),rampWhy='🚧 Not on the ramp, it is the only way up. A wall or a gate is fine.';
+const rampWay=(x,z)=>onSlope(x,z,5.8,2.5,4.4),rampWhy='🚧 Not on the ramp, it is the only way up. A wall or a gate is fine.';
 const rampTap=tap;tap=function(x,z){if(s.hub&&tool&&!isLineTool()&&!tool.endsWith('tower')&&!COASTAL(tool)&&rampWay(x,z))return say(rampWhy);return rampTap(x,z)};
 const rampMove=moveBuilding;moveBuilding=function(h,x,z){if(!isW(h)&&!COASTAL(h.k)&&rampWay(x,z))return say(rampWhy);return rampMove(h,x,z)};
 // ---- Choosing a hill at the start ----
