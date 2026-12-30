@@ -8,7 +8,7 @@ function takeWounded(k){if(inBeds()>=beds())return false;(s.wounded=s.wounded||{
 const healFood=()=>Object.entries(s.wounded||{}).reduce((a,[k,n])=>a+HEAL[k].food*n,0);
 const healSec=()=>Math.ceil(Object.entries(s.wounded||{}).reduce((a,[k,n])=>a+MIN[k]*60*.2*n,0)/(1+.25*Math.max(0,hospitals().reduce((a,h)=>a+(h.l||1),0)-1)));
 const namesOf=o=>Object.entries(o||{}).filter(([,n])=>n).map(([k,n])=>n+' '+(n>1?plural(UNIT[k][0]):UNIT[k][0])).join(', ');
-function startHeal(){if(s.healing)return say('The healers are already busy.');if(!sumOf(s.wounded))return say('Nobody is wounded.');const food=healFood();if(s.res.food<food)return say(lack({food}));s.res.food-=food;s.healing={list:s.wounded,end:Date.now()+healSec()*1000};s.wounded={};save();ui();say('Healing started.')}
+function startHeal(){if(s.healing)return say('The healers only have two hands.');if(!sumOf(s.wounded))return say('Nobody is hurt. Nice.');const food=healFood();if(s.res.food<food)return say(lack({food}));s.res.food-=food;s.healing={list:s.wounded,end:Date.now()+healSec()*1000};s.wounded={};save();ui();say('Healing started.')}
 function finishHeal(){const h=s.healing;if(!h||h.end>Date.now())return;s.army=s.army||{};for(const [k,n] of Object.entries(h.list)){s.army[k]=(s.army[k]||0)+n;s.crabs+=n}delete s.healing;save();ui();say('🏥 '+namesOf(h.list)+' healed and back in your army.')}
 const healDress=dressUp;dressUp=function(){healDress();if(!war)finishHeal()};
 const healTools=tools;tools=function(h){healTools(h);if(h.k!=='hospital'||h.build||h.dmg)return;const m=$('msg'),line=t=>{const e=document.createElement('div');e.textContent=t;m.append(e)},btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{fn();select(h.x,h.z)};m.append(e)};

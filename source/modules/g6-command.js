@@ -1,5 +1,5 @@
 // ===== COMMAND: share archers between walls, quick orders, enemies wait for you, health bars, city and hero view =====
-const CMO={attack:['⚔️','Attack'],hold:['🛡️','Hold here'],home:['🏰','To city hall'],follow:['🦸','Follow hero']};let cmHide=false,cmView='hero',cmRep=0;
+const CMO={attack:['⚔️','Attack'],hold:['🛡️','Hold here'],home:['🏰','To castle'],follow:['🦸','Follow hero']};let cmHide=false,cmView='hero',cmRep=0;
 const cmSideFoes=k=>ivLive().filter(u=>invSide(u.m.position.x,u.m.position.z)===k).length;
 // + takes archers from the ground first, then from walls nobody attacks, then from the fullest wall
 function cmMove(k,d){const P=s.inv.posts,cap2=invCap(k),on=invOn(k);for(const q of INVS)P[q]=invOn(q);if(d<0){if(on)P[k]=on-1}else{if(on>=cap2)return;if(!invFree()){const hot=invB?invB.hot||invB.sides:[],from=INVS.filter(q=>q!==k&&P[q]>0).sort((a,b)=>(hot.includes(a)?1:0)-(hot.includes(b)?1:0)||P[b]-P[a])[0];if(!from)return;P[from]--}P[k]=on+1}invAt=0;save()}
@@ -13,7 +13,7 @@ function cmOrder(o){const b=invB,ks=invPick?[invPick]:['smith','spear','stable',
 const cmPlace=invPlace;invPlace=function(c){const b=invB,k=c.kind,o=(b.ord||{})[k];if(!o||o==='hold')return cmPlace(c);if(o==='attack'&&b.ph==='fight'){const p=c.m.position,now=b.clk||0;if(!c.aimT||c.aimT.dead!==undefined||now>(c.aimAt||0)||now<(c.aimAt||0)-2){c.aimT=invNear(ivLive(),p.x,p.z,200);c.aimAt=now+.6}return c.aimT?navFree(c.aimT.m.position.x,c.aimT.m.position.z):cmPlace(c)}
 const keep=b.spot[k],D=INVD[b.sides[0]];b.spot[k]=o==='follow'&&ivH?[ivH.m.position.x-Math.sin(ivH.face)*1.6,ivH.m.position.z-Math.cos(ivH.face)*1.6]:[s.hub[0]+D[0]*4.4,s.hub[1]+D[1]*4.4];try{return cmPlace(c)}finally{b.spot[k]=keep}};
 // ---- The enemies wait outside until you give the sign; you may go on building first ----
-function cmWait(on){const b=invB;if(!b||b.ph!=='prep')return;b.wait=on;invPick=null;s.inv.wait=on?1:0;save();document.body.classList.toggle('invading',!on);invSig='';if(!on){if(wk)closeWin();tool=null;moving=null;ui();cmGo('city')}else say('The enemies wait outside. Tap the red sign when you are ready.')}
+function cmWait(on){const b=invB;if(!b||b.ph!=='prep')return;b.wait=on;invPick=null;s.inv.wait=on?1:0;save();document.body.classList.toggle('invading',!on);invSig='';if(!on){if(wk)closeWin();tool=null;moving=null;ui();cmGo('city')}else say('They wait outside. Tap the red sign when you are ready.')}
 const cmPrep=invPrep;invPrep=function(){const w=s.inv.wait,glide=nxGlideTo;nxGlideTo=()=>{};try{cmPrep()}finally{nxGlideTo=glide}if(invB){invSig='';invB.ord={};cmHide=false;cmView='city';if(w)cmWait(true);else cmGo('city')}};
 const cmTick=invTick;invTick=function(dt){const b=invB;if(b&&b.ph==='prep')b.t=1e9;cmTick(dt);cmBars()};
 const cmStart=invStart;invStart=function(){const b=invB;if(b&&b.wait)cmWait(false);s.inv.wait=0;cmStart();if(b){b.note='';cmGo('hero')}};

@@ -21,7 +21,7 @@ shape.add(boxMesh(B3))};
 const wallDress=dressUp;dressUp=function(){let redo=false;s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m||!isW(h)||!m.userData.shape)return;const look0=[h.l||1,h.iron||0,h.deco||'',h.small||0].join();m.userData.h=h;if(m.userData.look!==look0){m.userData.look=look0;m.userData.sig='';redo=true}});wallDress();if(redo)link(s.huts.map((h,i)=>({k:h.k,x:h.x,z:h.z,m:meshes[i+1]})).filter(o=>o.m))};
 function replaceMesh(h){const i=s.huts.indexOf(h);sc.remove(meshes[i+1]);place(h.k,h.x,h.z);meshes[i+1]=meshes.pop()}
 const wallTools=tools;tools=function(h){wallTools(h);if(!isW(h)||h.build||h.dmg)return;const m=$('msg'),btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{fn();save();ui();select(h.x,h.z)};m.append(e)},buy=c=>{if(!can(c)){say(lack(c));return false}for(const r in c)s.res[r]-=c[r];return true};
-if(h.k!=='gatewall'){btn('🗼 Make a tower ('+price(B.tower.c)+')',()=>{if(!unlocked('tower'))return say('Towers need city hall level '+UNLOCK.tower+'.');if(!buy(B.tower.c))return;h.k='tower';delete h.deco;delete h.iron;replaceMesh(h)});
+if(h.k!=='gatewall'){btn('🗼 Make a tower ('+price(B.tower.c)+')',()=>{if(!unlocked('tower'))return say('Towers need castle level '+UNLOCK.tower+'.');if(!buy(B.tower.c))return;h.k='tower';delete h.deco;delete h.iron;replaceMesh(h)});
 const sg={wood:15,stone:10};btn('🚪 Small gate ('+price(sg)+')',()=>{if(!buy(sg))return;h.k='gatewall';h.gp=0;h.small=1;replaceMesh(h)})}
 else if(h.small)btn('🧱 Close the gate (wall again)',()=>{h.k='wall';delete h.gp;delete h.small;replaceMesh(h)});
 if(!h.iron){const c={stone:15,sand:5,gold:10};btn('⛓️ Iron bands: +50% strength ('+price(c)+')',()=>{if(buy(c))h.iron=1})}

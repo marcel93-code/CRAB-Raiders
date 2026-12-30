@@ -21,7 +21,7 @@ function H(x,z){const n=natural(x,z);let best=0,y=0,sum=0,acc=0;for(const p of p
 // how much the natural ground differs under a footprint
 function slopeAt(x,z,r){let lo=99,hi=-99;for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]]){const v=natural(x+a,z+b);lo=Math.min(lo,v);hi=Math.max(hi,v)}return hi-lo}
 const tooSteep=(x,z,k)=>slopeAt(x,z,k==='hub'?3:k&&(k.endsWith('wall')||k.endsWith('tower'))?1:1.8)>(k&&k.endsWith('wall')?1.9:1.5);
-const steepWhy='⛰️ Too steep to build here. Pick flatter ground, the top of a plateau or the foot of the hill.';
+const steepWhy='⛰️ Too steep. The house would leave without you. Find flat ground.';
 // ground mesh: one colour per triangle for the faceted low-poly look
 const TX0=-62,TZ0=-62,TNX=124,TNZ=92,terraGeo=new T.BufferGeometry(),tPos=new Float32Array(TNX*TNZ*18),tCol=new Float32Array(TNX*TNZ*18);
 terraGeo.setAttribute('position',new T.BufferAttribute(tPos,3));terraGeo.setAttribute('color',new T.BufferAttribute(tCol,3));

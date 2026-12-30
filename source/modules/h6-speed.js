@@ -42,7 +42,7 @@ let spWas=null;const spDressUp=dressUp;dressUp=function(){if(war&&war===spWas&&s
 let spBad='';const spLoop=loop;loop=function(now){spFrame++;try{spLoop(now)}catch(e){if(spBad!==e.message){spBad=e.message;console.error('A frame was skipped: '+(e.stack||e.message))}try{if(war)R.render(sc2,cam2);else R.render(sc,cam)}catch(x){}requestAnimationFrame(loop)}};
 // ---- 7. Picture quality: automatic, or chosen in Settings. It belongs to this device, so it is not part of the saved city ----
 // 2 high · 1 medium: smaller shadows, drawn in every second frame · 0 low: no shadows, fewer sparks, limbs move less often · -1 saver: also a coarser picture and fewer fallen
-const SPQ={2:['High','Everything on.'],1:['Medium','Simpler shadows.'],0:['Low','No shadows, fewer sparks, simpler movement far away.'],[-1]:['Saver','For slow phones: a coarser picture as well.']};
+const SPQ={2:['High','Everything on.'],1:['Medium','Simpler shadows.'],0:['Low','No shadows and fewer sparks.'],[-1]:['Saver','For slow phones. The picture gets a bit rougher.']};
 const spGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},spPut=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let spMode='auto',spRatio=1;const spLie=MV.lie,spCorpses=MV.corpses;
 {const m=spGet('crabgfx');if(['2','1','0','-1'].includes(m))spMode=+m;
@@ -63,7 +63,7 @@ const spBox=document.createElement('div');spBox.id='fps';spBox.style.cssText='po
 let spShow=spGet('crabfps')==='1',spT=0,spN=0,spLong=0,spPrev=0;
 function spCount(now){if(!spShow){if(spBox.style.display!=='none')spBox.style.display='none';return}const d=now-spPrev;spPrev=now;if(d>1000){spT=spN=spLong=0;return}spT+=d;spN++;spLong=Math.max(spLong,d);if(spT<1000)return;spBox.style.display='';spBox.textContent=Math.round(spN*1000/spT)+' fps · longest '+Math.round(spLong)+' ms · '+SPQ[fdLevel][0].toLowerCase()+(war?' · '+war.mine.length+' v '+war.foes.length:'');spT=spN=spLong=0}
 const spLoop2=loop;loop=function(now){spCount(now);spLoop2(now)};
-const spSettings=DRAW.ui;DRAW.ui=function(){spSettings();const a=card(win,'🖼️','Picture quality',[spMode==='auto'?'Automatic: gets simpler by itself when battles are slow. Now: '+SPQ[fdLevel][0].toLowerCase()+'.':SPQ[spMode][0]+'. '+SPQ[spMode][1]]);a.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:5px';
+const spSettings=DRAW.ui;DRAW.ui=function(){spSettings();const a=card(win,'🖼️','Picture quality',[spMode==='auto'?'Automatic. Now: '+SPQ[fdLevel][0].toLowerCase()+'.':SPQ[spMode][0]+'. '+SPQ[spMode][1]]);a.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:5px';
 for(const m of ['auto',2,1,0,-1])wbtn(a,(spMode===m?'✓ ':'')+(m==='auto'?'Automatic':SPQ[m][0]),()=>{spPick(m);drawWin(true)}).style.cssText='width:auto;min-width:0;margin:0;padding:7px 2px';
 const b=card(win,'⏱️','Frames per second',[spShow?'Shown at the top of the screen':'Hidden']);wbtn(b,spShow?'Hide':'Show',()=>{spShow=!spShow;spPut('crabfps',spShow?'1':'0');spT=spN=spLong=0;drawWin(true)})};
 // ---- 9. All shaders are ready before the first blow, not at the first arrow ----

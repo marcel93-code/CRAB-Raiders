@@ -26,6 +26,6 @@ function giftList(){const l=s.huts.filter(h=>h.gift).map(h=>({key:h.x+','+h.z,h,
 function lvGifts(){const want=new Set(),t=performance.now()/1000;if(!war)for(const q of giftList()){want.add(q.key);if(!gifts.has(q.key))gifts.set(q.key,giftBox(q.x,q.z));const g=gifts.get(q.key);g.rotation.y=Math.sin(t*2)*.25;g.position.y=H(q.x,q.z)+Math.abs(Math.sin(t*3))*.35}
 for(const [k,g] of gifts)if(!want.has(k)){sc.remove(g);gifts.delete(k)}
 s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m)return;if(h.gift)m.visible=false;else if(m.userData.gifted)m.visible=true;m.userData.gifted=!!h.gift});if(meshes[0])meshes[0].visible=!s.hallGift}
-function openGift(q){const h=q.h;if(h)delete h.gift;else delete s.hallGift;save();lvGifts();celebrate(h?B[h.k].n+' is ready!':'Your city hall grew!',h?'Level '+(h.l||1):'City hall level '+(1+(s.hl||0))+'. Room for 5 more people.',[h?B[h.k].i+' '+B[h.k].n+' · level '+(h.l||1):'🏰 More room in your city'])}
+function openGift(q){const h=q.h;if(h)delete h.gift;else delete s.hallGift;save();lvGifts();celebrate(h?B[h.k].n+' is ready!':'Your castle grew!',h?'Level '+(h.l||1):'Castle level '+(1+(s.hl||0))+'. Room for 5 more people.',[h?B[h.k].i+' '+B[h.k].n+' · level '+(h.l||1):'🏰 More room in your city'])}
 const lvSel=select;select=function(x,z){if(!silent&&!war&&!tool&&!moving){const q=giftList().find(q=>Math.hypot(q.x-x,q.z-z)<(q.h?2.8:4.5));if(q)return openGift(q)}lvSel(x,z)};
 

@@ -8,15 +8,15 @@ const spotSnap=(k,x,z)=>k.endsWith('tower')?[Math.round(x/2)*2,Math.round(z/2)*2
 function spotWhy(k,x,z,me){
 if(COASTAL(k))return coastError({k,x,z,r:pendRot,move:me},me);
 if(!B[k].get&&k!=='harbour'&&Math.hypot(x-s.hub[0],z-s.hub[1])>radius())return'Outside your land.';
-if(z>coast(x)-1.5)return'Build on dry sand.';if(k==='harbour'&&z<coast(x)-8)return'The harbour must be close to the water.';
+if(z>coast(x)-1.5)return'That is the sea. Build on dry sand.';if(k==='harbour'&&z<coast(x)-8)return'The harbour must be close to the water.';
 if(tooSteep(x,z,k))return'Too steep here.';if(!k.endsWith('tower')&&rampWay(x,z))return'Keep the ramp free.';
 if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<4||s.huts.some(o=>o!==me&&Math.hypot(o.x-x,o.z-z)<(k.endsWith('tower')&&/(wall|tower)$/.test(o.k)?1.7:3))||coastCheck(x,z,k,me))return'Too close to another building.';
-if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'Build beside it, not inside it.';return''}
+if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'Something is already there. Build next to it.';return''}
 // things that no other spot would solve
 function spotStop(k,me){if(me)return can(halfOf(me))?'':'Moving costs '+price(halfOf(me))+'. '+lack(halfOf(me));
-if(!unlocked(k))return'Needs city hall level '+UNLOCK[k]+'.';if(k==='light'&&s.huts.some(h=>h.k==='light'))return'You can only have one Great Lighthouse.';
+if(!unlocked(k))return'Needs castle level '+UNLOCK[k]+'.';if(k==='light'&&s.huts.some(h=>h.k==='light'))return'You can only have one Great Lighthouse.';
 if(k==='breeder'){const w=breederLock()?'Needs '+breederLock()+'.':capReason();if(w)return w}
-if(k==='siegeshop'){if(!lvl('siegecraft'))return'Research Siege craft at the university first.';if(s.huts.some(h=>h.k==='siegeshop'))return'One Siege workshop is enough. Upgrade it instead.'}
+if(k==='siegeshop'){if(!lvl('siegecraft'))return'Research Siege craft at the university first.';if(s.huts.some(h=>h.k==='siegeshop'))return'One Siege workshop is enough. Ask the neighbours.'}
 if(!DECO[k]&&busy()>=teams())return busyMsg();return can(B[k].c)?'':lack(B[k].c)}
 function spotStart(k,me){let ox=me?me.x:cx,oz=me?me.z:cz;if(me){bpv={k,me,x:me.x,z:me.z}}else{let best=null;
 for(let i=0;i<700&&!best;i++){const r=.5*Math.sqrt(i)*1.1,a=i*2.4;let x=ox+Math.cos(a)*r,z=oz+Math.sin(a)*r;if(COASTAL(k)||k==='harbour'){x=ox+(i%2?-1:1)*Math.ceil(i/16)*.8;z=coast(x)-1-(i%8)*.7}[x,z]=spotSnap(k,x,z);if(Math.abs(x)>44)continue;if(!spotWhy(k,x,z))best=[x,z]}
@@ -27,13 +27,13 @@ function spotDraw(note){const {k,me}=bpv;for(const c of spotG.children.slice())i
 spotG.position.set(bpv.x,y,bpv.z);spotRing.position.y=.12;spotG.visible=true;const same=me&&Math.hypot(me.x-bpv.x,me.z-bpv.z)<.3&&(!COASTAL(k)||(me.r||0)===pendRot),stop=spotStop(k,me),bad=spotWhy(k,bpv.x,bpv.z,me)||note||'';spotRing.material.color.set(bad?'#e0392b':'#35c957');
 if(k==='fish')for(let t=1.6,L=pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4;t<=L;t+=1){const m=add(spotG,'box','#ff3322',Math.sin(pendRot)*t,.35-Math.max(0,y)*.5,Math.cos(pendRot)*t,1,.18,.9);m.rotation.y=pendRot;m.material=redMat;m.castShadow=false}
 if(COASTAL(k)){const L=k==='fish'?pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4:3;add(spotG,'cone','#fff',Math.sin(pendRot)*L,1.2,Math.cos(pendRot)*L,.8,1.2)}
-placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the red building to its new place.':'✅ Fits here. Drag the red building, or tap another spot.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
+placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the red building to its new place.':'✅ Good spot. Or drag the red building somewhere else.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
 const btn=(n,f,c)=>{const e=document.createElement('button');e.textContent=n;e.onclick=f;if(c)e.className=c;row.append(e);return e};
 btn('✖ Cancel',spotCancel);if(COASTAL(k))btn('⟳ Turn',()=>{pendRot=(pendRot+Math.PI/4)%(Math.PI*2);spotDraw()});
 const cost=price(me?halfOf(me):B[k].c),ok=btn((me?'✔ Move here':'✔ Build here')+(cost?' ('+cost+')':''),spotBuild,'go');ok.disabled=!!(bad||stop||same);
 placeBar.style.bottom=($('bar')?.offsetHeight||0)+14+'px';placeBar.style.display='';document.body.classList.add('placing')}
 function spotEnd(){bpv=null;bpGrab=null;spotG.visible=false;placeBar.style.display='none';document.body.classList.remove('placing')}
-function spotCancel(){spotEnd();pend=null;tool=null;moving=null;ui();preview();say('Cancelled. Nothing was built.')}
+function spotCancel(){spotEnd();pend=null;tool=null;moving=null;ui();preview();say('All right, nothing was built.')}
 function spotBuild(){const {k,x,z,me}=bpv,n=s.huts.length,was=me&&[me.x,me.z,me.r].join();if(spotWhy(k,x,z,me)||spotStop(k,me))return spotDraw();
 if(COASTAL(k)){pend={k,x,z,r:pendRot,move:me};confirmPend()}else if(me)spotMove(me,x,z);else spotTap(x,z);
 if(me?[me.x,me.z,me.r].join()!==was||!moving:s.huts.length>n){spotEnd();pend=null;moving=null}else{const why=$('msg').textContent;spotDraw(why||'This spot does not work.')}}

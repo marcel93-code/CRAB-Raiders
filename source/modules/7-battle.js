@@ -38,7 +38,7 @@ const z=new T.Mesh(new T.PlaneGeometry(36,15),new T.MeshBasicMaterial({color:'#f
 showHero2();say((defend?'🚨 Raiders! ':'⚔️ Level '+L+': '+map.n+'. ')+map.tip+' Tap a soldier, then a spot, to place it.');warUI()};
 function showHero2(){if(war.heroM)sc2.remove(war.heroM);const m=war.heroM=heroModel();sc2.add(m);const ring=new T.Mesh(new T.RingGeometry(.55,.72,24),new T.MeshBasicMaterial({color:'#ff3b1d'}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;m.add(ring);const [x,z]=war.heroAt;m.position.set(x,f2Height(x,z),z);m.rotation.y=war.defend?war.front:Math.PI}
 function f2Deploy(form){war.form=form;war.pick=null;for(const u of war.mine)u.placed=false;let c=[0,war.siege?15:11],face=Math.PI;if(war.defend){face=war.front;c=[Math.sin(face)*7,Math.cos(face)*7]}applyPlan(false,armyPlan(false,c[0],c[1],face,form),true);say(F2.forms[form].n+' formation. Tap a soldier, then a spot, to adjust it.')}
-startBattle=function(){if(!living(false).length)return say('You need at least one soldier. Recruit them in your city.');war.started=true;war.pick=null;if(war.heroM){sc2.remove(war.heroM);war.heroM=null}if(war.zone){sc2.remove(war.zone);war.zone=null}
+startBattle=function(){if(!living(false).length)return say('You need at least one soldier. You have none.');war.started=true;war.pick=null;if(war.heroM){sc2.remove(war.heroM);war.heroM=null}if(war.zone){sc2.remove(war.zone);war.zone=null}
 if(war.mine.length+war.foes.length>40)war.bars=false;f2Hero();war.over2=false;war.cyaw=war.defend?war.front:0;war.zm=1;warUI()};
 // ---- One battle tick ----
 fight=function(dt){if(!f2On())return;if(!war.started||war.over)return;war.time+=dt;for(const l of [war.mine,war.foes])for(const u of l)u.mob=0;for(const l of [war.mine,war.foes])for(const u of l)if(u.mt){if(u.hp>0&&u.mt.hp>0)u.mt.mob++;else u.mt=null}
@@ -52,17 +52,17 @@ const all=war.mine.concat(war.foes).filter(u=>u.hp>0&&!u.perch);for(const u of a
 for(let i=0;i<all.length;i++){const A=all[i],a=A.m.position,ga=gridOf(A);for(let j=i+1;j<all.length;j++){const B=all[j],b=B.m.position,dx=b.x-a.x;if(dx>1.8)break;const dz=b.z-a.z,R=A.room+B.room+(A.foe!==B.foe?.15:0),d=hyp(dx,dz);if(d>=R||!d)continue;const n=(R-d)/d/2,gb=gridOf(B);if(!ga[cell(a.x-dx*n,a.z-dz*n)]){a.x-=dx*n;a.z-=dz*n}if(!gb[cell(b.x+dx*n,b.z+dz*n)]){b.x+=dx*n;b.z+=dz*n}}a.x=Math.max(-24,Math.min(24,a.x));a.z=Math.max(-24,Math.min(24,a.z))}
 let fell=false;for(let i=war.st.length-1;i>=0;i--){const o=war.st[i];if(o.hp>0){if(o.k==='gatewall')gateDoor(o.m,war.mine.some(u=>dist(u,o)<3),dt);continue}for(let k=0;k<6;k++)puff(o.m.position.x+Math.random()-.5,1,o.m.position.z+Math.random()-.5,'#c2a366',2,.6);sc2.remove(o.m);war.st.splice(i,1);fell=true}if(fell){war.gv++;f2Grids()}
 for(const list of [war.mine,war.foes])for(let i=list.length-1;i>=0;i--){const u=list[i];if(u.hp>0)continue;list.splice(i,1);u.bar.visible=false;u.die=0;if(u.ring){u.m.remove(u.ring);u.ring=null}war.dead.push(u);{const g=groupOf(u);if(g)g.gap=true}
-if(u===war.god){war.god=null;war.held=null;say('Your hero has fallen. Your soldiers still follow your orders.');warUI();continue}if(u.magic)continue;if(u.siege){crabDown(u);continue}const side=u.foe?war.stats.felled:war.stats.lost;side[u.k]=(side[u.k]||0)+1;
+if(u===war.god){war.god=null;war.held=null;say('Your hero is down! Your soldiers still listen to you.');warUI();continue}if(u.magic)continue;if(u.siege){crabDown(u);continue}const side=u.foe?war.stats.felled:war.stats.lost;side[u.k]=(side[u.k]||0)+1;
 if(!u.foe&&!war.test){s.army[u.k]=Math.max(0,s.army[u.k]-1);s.crabs=Math.max(1,s.crabs-1);if(takeWounded(u.k))war.stats.wounded=(war.stats.wounded||0)+1;const c=crew.findIndex(c=>c.kind===u.k);if(c>=0)sc.remove(crew.splice(c,1)[0].m);save()}}
 if(!living(false).length)finish(false);else if(!living(true).length)finish(true)};
 // ---- Result ----
 finish=function(won){const L=war.L,st=war.stats,sum=o=>Object.values(o).reduce((a,n)=>a+n,0);
 war.over=true;war.held=null;war.won=won&&!war.test;let text='',xp=0;const before=heroLevel();
-if(war.test)text='Test battle: your city is unchanged.';else{xp=st.heroKills*2+(won?20+10*Math.min(L,8):8);s.heroXp=heroXp()+xp;
-if(war.defend){endSiege(won);war.over=true;text=won?'The raid is beaten. '+lastLoot:'The raiders got through. You lost 20% of your supplies and some buildings need repair.'}
-else if(won){if(war.replay)text=replayLoot();else{const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}}else text=war.lostWhy||'Your army is gone. Recruit new soldiers, then try again.';save()}
+if(war.test)text='Only practice. Nothing is lost.';else{xp=st.heroKills*2+(won?20+10*Math.min(L,8):8);s.heroXp=heroXp()+xp;
+if(war.defend){endSiege(won);war.over=true;text=won?'The raid is beaten. '+lastLoot:'They got in and took 20% of everything. Some buildings need repair.'}
+else if(won){if(war.replay)text=replayLoot();else{const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}}else text=war.lostWhy||'That was the whole army. Train new soldiers and try again.';save()}
 result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);jrReport(won,result);if(typeof battleReport==='function')battleReport(won,result);
-if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'Build a hospital and fallen soldiers will be wounded instead of lost.');
+if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'With a hospital, some of them could have come back.');
 if(xp)el('p','Hero +'+xp+' experience · level '+heroLevel()+(heroLevel()>before?' 🎉 Level up!':''));
 if(!war.defend)el('button',war.test?'Practise again':war.won?'Continue the campaign':'Prepare again').onclick=()=>{result.style.display='none';if(war.test){begin();return warUI()}leave();openWin('scout')};
 el('button','🏠 Back to my city').onclick=()=>{result.style.display='none';leave()};result.style.display='';warUI()};
