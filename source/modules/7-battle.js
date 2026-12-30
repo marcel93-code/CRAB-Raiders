@@ -56,14 +56,13 @@ if(u===war.god){war.god=null;war.held=null;say('Your hero has fallen. Your soldi
 if(!u.foe&&!war.test){s.army[u.k]=Math.max(0,s.army[u.k]-1);s.crabs=Math.max(1,s.crabs-1);if(takeWounded(u.k))war.stats.wounded=(war.stats.wounded||0)+1;const c=crew.findIndex(c=>c.kind===u.k);if(c>=0)sc.remove(crew.splice(c,1)[0].m);save()}}
 if(!living(false).length)finish(false);else if(!living(true).length)finish(true)};
 // ---- Result ----
-finish=function(won){const L=war.L,st=war.stats,listed=o=>Object.entries(o).map(([k,n])=>n+' '+(n>1?F2.units[k].n.toLowerCase():F2.units[k].one)).join(', ')||'none',left={};for(const u of living(false))left[u.k]=(left[u.k]||0)+1;const sum=o=>Object.values(o).reduce((a,n)=>a+n,0);
+finish=function(won){const L=war.L,st=war.stats,sum=o=>Object.values(o).reduce((a,n)=>a+n,0);
 war.over=true;war.held=null;war.won=won&&!war.test;let text='',xp=0;const before=heroLevel();
 if(war.test)text='Test battle: your city is unchanged.';else{xp=st.heroKills*2+(won?20+10*Math.min(L,8):8);s.heroXp=heroXp()+xp;
 if(war.defend){endSiege(won);war.over=true;text=won?'The raid is beaten. '+lastLoot:'The raiders got through. You lost 20% of your supplies and some buildings need repair.'}
 else if(won){if(war.replay)text=replayLoot();else{const got=ecoLoot(4);s.clevel=L+1;text=got+reward()}}else text=war.lostWhy||'Your army is gone. Recruit new soldiers, then try again.';save()}
-result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);if(typeof battleReport==='function')battleReport(won,result);
-el('p','Your soldiers left ('+sum(left)+'): '+listed(left));el('p','Your losses ('+sum(st.lost)+'): '+listed(st.lost)+(war.test?' (not real)':''));if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'Build a hospital and fallen soldiers will be wounded instead of lost.');el('p','Enemy losses ('+sum(st.felled)+'): '+listed(st.felled));
-el('p','Time '+clock(war.time*1000)+' · hero damage '+Math.round(st.heroDmg)+' · charges stopped by your pikes '+st.stopped);
+result.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;result.append(e);return e};el('h3',won?'🏆 Victory':'💀 Defeat');el('p',text);jrReport(won,result);if(typeof battleReport==='function')battleReport(won,result);
+if(!war.test&&sum(st.lost))el('p',st.wounded?'🏥 '+st.wounded+' of them are wounded and waiting in your hospital'+(sum(st.lost)>st.wounded?'; '+(sum(st.lost)-st.wounded)+' died (no free bed).':'.'):hospitals().length?'Your hospital was full, so none could be saved.':'Build a hospital and fallen soldiers will be wounded instead of lost.');
 if(xp)el('p','Hero +'+xp+' experience · level '+heroLevel()+(heroLevel()>before?' 🎉 Level up!':''));
 if(!war.defend)el('button',war.test?'Practise again':war.won?'Continue the campaign':'Prepare again').onclick=()=>{result.style.display='none';if(war.test){begin();return warUI()}leave();openWin('scout')};
 el('button','🏠 Back to my city').onclick=()=>{result.style.display='none';leave()};result.style.display='';warUI()};
