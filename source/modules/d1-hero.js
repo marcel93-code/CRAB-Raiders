@@ -1,7 +1,6 @@
-// ---- Second hero: the Seahorse Knight, as strong as the Fire Fish but made to stop charges ----
-const nxStars=()=>(s.stars||{}).knight||0,champ=()=>s.champ==='knight'&&nxStars()?'knight':'sea',NX_COST=[20,25,30],NX_CD=12;
-function buyStar(){const n=nxStars();if(n>=3)return;const cost=NX_COST[n];if((s.shards||0)<cost)return say('You need '+cost+' hero shards. You have '+(s.shards||0)+'.');
-s.shards-=cost;(s.stars=s.stars||{}).knight=n+1;if(!n)s.champ='knight';save();nxCityHeroKey='';celebrate(n?'The Seahorse Knight grows stronger':'New hero: the Seahorse Knight',n?'He now has '+(n+1)+' stars and a new look.':'He is chosen. Change hero in the scout report or at the altar.',['★'.repeat(n+1)])}
+// ---- Which hero is chosen, and the Seahorse Knight. All heroes, their prices and the altar window are in m1-heroes, bodies in m2, skills in m3 ----
+// who is awake: s.stars = {fish:1, knight:2, ...}. The Fire Fish is called 'sea' in s.champ, as in old cities. '' = nobody is awake yet
+const awake=k=>(s.stars||{})[k==='sea'?'fish':k]||0,champ=()=>{const c=s.champ||'sea';if(awake(c))return c==='fish'?'sea':c;for(const k in s.stars||{})if(awake(k))return k==='fish'?'sea':k;return''},nxStars=()=>awake(champ()),NX_CD=12;
 function nxKnightModel(stars){const g=new T.Group();g.legs=[];sc.add(g);const body=new T.Group();g.add(body);g.userData.body=body;
 const sea=['#2bb3a3','#2bb3a3','#2b86c9','#7a55c7'][stars],trim=stars>2?'#f2c14a':stars>1?'#dfe6ee':'#e8893a';
 for(const [y,z,r] of [[.95,.55,.55],[.75,.2,.75],[.7,-.25,.7],[.5,-.6,.5],[.25,-.75,.36],[.12,-.55,.26],[.2,-.38,.18]])add(body,'ball',sea,0,y,z,r,r*1.05,r);
@@ -22,14 +21,15 @@ add(body,'box',trim,-.82,1.62,.2,.08,.82,.66);add(body,'box',cloth,-.87,1.64,.2,
 add(body,'box',cloth,0,1.72,-.52,.86,.82,.06).rotation.x=.38;add(body,'box',cloth,0,1.12,-.86,1.06,.66,.06).rotation.x=.8;if(stars>1)add(body,'box',trim,0,.89,-1.1,1.1,.1,.08).rotation.x=.8;
 add(body,'cyl','#8a5a30',.6,1.7,.75,.11,2.8).rotation.x=1.5;add(body,'cone',trim,.6,1.8,2.3,.26,.55).rotation.x=1.5;add(body,'cyl',trim,.6,1.66,.15,.36,.12).rotation.x=1.5;
 if(stars>2)for(let i=0;i<3;i++)add(body,'cone','#f2c14a',(i-1)*.18,2.65,-.02,.1,.25);g.scale.setScalar(1.15+.08*stars);return g}
-const nxSeaModel=heroModel;heroModel=function(){return champ()==='knight'?nxKnightModel(nxStars()):nxSeaModel()};
+const nxSeaModel=heroModel;heroModel=function(){const c=champ();return c==='knight'?nxKnightModel(nxStars()):HBODY[c]?HBODY[c](nxStars()):seaCrown(nxSeaModel())};
 // glide above the ground and turn smoothly
-function nxGlide(m,dt,moving){const b=m.userData.body;if(!b)return m.parent===sc?fishStroll(m,dt,moving):undefined;const t=performance.now()/1000,want=m.rotation.y;let have=m.userData.yaw===undefined?want:m.userData.yaw;const d=Math.atan2(Math.sin(want-have),Math.cos(want-have));have+=d*Math.min(1,dt*7);m.userData.yaw=have;b.rotation.y=have-want;b.rotation.z=-Math.max(-.25,Math.min(.25,d*.5));b.rotation.x=moving?.12:0;b.position.y=.65+Math.sin(t*3)*.16}
-const nxHero=f2Hero;f2Hero=function(){nxHero();const u=war.god;if(!u||champ()!=='knight')return;const p=1+.08*(nxStars()-1);u.champ='knight';u.n='Seahorse Knight';u.v*=1.15;u.d*=p;u.hp*=p;u.max=u.hp;u.cool=0;u.dash=0;if(!war.defend){u.face=Math.PI;u.m.rotation.y=Math.PI}};
-const nxStep=heroStep2;heroStep2=function(u,dt){nxStep(u,dt);if(u.champ!=='knight')return;u.cool=Math.max(0,u.cool-dt);
+function nxGlide(m,dt,moving){if(m.userData.sea)return seaStroll(m,dt,moving);const b=m.userData.body;if(!b)return m.parent===sc?fishStroll(m,dt,moving):undefined;const t=performance.now()/1000,want=m.rotation.y;let have=m.userData.yaw===undefined?want:m.userData.yaw;const d=Math.atan2(Math.sin(want-have),Math.cos(want-have));have+=d*Math.min(1,dt*7);m.userData.yaw=have;b.rotation.y=have-want;b.rotation.z=-Math.max(-.25,Math.min(.25,d*.5));b.rotation.x=moving?.12:0;b.position.y=.65+Math.sin(t*3)*.16}
+const nxHero=f2Hero;f2Hero=function(){const c=champ();if(!c)return;nxHero();const u=war.god;if(!u)return;const p=1+.08*(nxStars()-1);if(c==='sea'){if(heroKind()==='fish'){u.d*=p;u.hp=u.max=Math.round(u.hp*p)}return}
+const h=HEROES[c];u.champ=c;u.n=h.n;u.pw=u.d/13*p;u.v*=h.v;u.d*=h.d*p;u.hp=u.max=Math.round(u.hp*h.hp*p);if(h.r)u.r=h.r;if(h.tall)u.bar.position.y=h.tall;u.cool=0;u.dash=0;if(!war.defend){u.face=Math.PI;u.m.rotation.y=Math.PI}};
+const nxStep=heroStep2;heroStep2=function(u,dt){nxStep(u,dt);if(!u.champ)return;u.cool=Math.max(0,u.cool-dt);const sk=HEROES[u.champ].skill;if(nxBtn){nxBtn.n.textContent=u.cool>0?Math.ceil(u.cool)+'s':sk.s;nxBtn.e.style.opacity=u.cool>0?'.45':'1'}if(u.champ!=='knight')return seaStep(u,dt);
 if(u.dash>0){u.dash-=dt;u.face=u.dashDir;const p=u.m.position,x=Math.max(-F2.x,Math.min(F2.x,p.x+Math.sin(u.face)*17*dt)),z=Math.max(-F2.x,Math.min(F2.x,p.z+Math.cos(u.face)*17*dt));p.x=x;p.z=z;u.moved=true;u.m.rotation.y=u.face;
 for(const f of war.foes)if(f.hp>0&&!u.hit.has(f)&&dist(u,f)<2.6){u.hit.add(f);hurt(f,u.d,u);f.stun=Math.max(f.stun||0,f.k==='stable'?2.5:1)}}
-nxGlide(u.m,dt,u.moved);if(nxBtn){nxBtn.n.textContent=u.cool>0?Math.ceil(u.cool)+'s':'Charge';nxBtn.e.style.opacity=u.cool>0?'.45':'1'}};
+nxGlide(u.m,dt,u.moved)};
 let nxBtn=null;
 function nxCharge(){const u=war&&war.god;if(!u||u.champ!=='knight'||u.hp<=0||war.over||!war.started||u.cool>0)return false;const t=war.foes.filter(f=>f.hp>0&&dist(u,f)<14).sort((a,b)=>dist(u,a)-dist(u,b))[0];
 if(!u.moved&&t)u.face=Math.atan2(t.m.position.x-u.m.position.x,t.m.position.z-u.m.position.z);u.dashDir=u.face;u.dash=.55;u.hit=new Set();u.cool=NX_CD-nxStars();return true}
@@ -37,21 +37,13 @@ if(!u.moved&&t)u.face=Math.atan2(t.m.position.x-u.m.position.x,t.m.position.z-u.
 const nxHurt=hurt;hurt=function(t,v,by,kind){if(by&&t.champ==='knight'&&by.k==='stable')v*=.5;if(by&&by.champ==='knight'&&t.k==='stable')v*=1.4;const real=nxHurt(t,v,by,kind);if(t.hp<=0&&!t.foe&&by&&by.foe&&!t.nxDown&&war){t.nxDown=1;const k=war.killers||(war.killers={});k[by.k]=(k[by.k]||0)+1}return real};
 // one spell of his choice, plus the charge
 const nxSpells=()=>[...new Set(['fireball','meteor',...loadout()])],nxSpell=()=>nxSpells().includes(s.knightSpell)?s.knightSpell:'fireball';
-const nxControls=controls;controls=function(){nxControls();const u=war&&war.god;if(!u||u.champ!=='knight'||war.over||war.over2||!war.started)return;const k=nxSpell();war.slot=[k,k];
+const nxControls=controls;controls=function(){nxControls();const u=war&&war.god;if(!u||!u.champ||war.over||war.over2||!war.started)return;const k=nxSpell();war.slot=[k,k];
 abil.innerHTML='';abilEls={};const mk=(id,icon,label,fn)=>{const e=document.createElement('button'),t=document.createElement('span'),n=document.createElement('small');t.textContent=icon;n.textContent=label;e.append(t,n);e.onpointerdown=ev=>{ev.preventDefault?.();fn(true)};e.onpointerup=e.onpointerleave=e.onpointercancel=()=>fn(false);e.title=label;abil.append(e);if(id==='charge')nxBtn={e,n};else abilEls[id]={e,n}};
-mk('atk','⚔️','',on=>{war.keys.a=on});mk('charge','🐎','Charge',on=>{if(on)nxCharge()});mk(k,SPELLS[k].i,'',on=>{if(on){cast2(k);f2Hud()}});boom.style.display='none'};
-function nxHeroCards(box){const n=nxStars(),a=card(box,'🔥','Fire Fish',['Casts all your spells.']);wbtn(a,champ()==='sea'?'✅ Chosen':'Choose',()=>nxPick('sea'));
-const b=card(box,'🐎','Seahorse Knight'+(n?' '+'★'.repeat(n):''),['Stops charges: crab riders hurt him half as much. Charge button and one spell. As strong as the Fire Fish.'],n?'':'locked');
-if(n)wbtn(b,champ()==='knight'?'✅ Chosen':'Choose',()=>nxPick('knight'));if(n<3)wbtn(b,(n?'★ Improve':'Unlock')+' · '+NX_COST[n]+' shards',()=>{buyStar();nxRedraw()});
-if(n){const row=we(box,'div',null,'chips');we(row,'span','His spell: ');for(const k of nxSpells())wbtn(row,SPELLS[k].i+' '+SPELLS[k].n,()=>{s.knightSpell=k;save();nxRedraw()},nxSpell()===k?'on':'')}
-we(box,'small','You have '+(s.shards||0)+' hero shards.')}
-function nxPick(k){s.champ=k;save();nxCityHeroKey='';nxRedraw()}
+mk('atk','⚔️','',on=>{war.keys.a=on});{const q=HEROES[u.champ].skill;mk('charge',q.i,q.s,on=>{if(on)heroSkill()})}mk(k,SPELLS[k].i,'',on=>{if(on){cast2(k);f2Hud()}});boom.style.display='none'};
 function nxRedraw(){if(altarBox.style.display!=='none')drawAltar();else if(wk)drawWin(true)}
-const nxScout=DRAW.scout;DRAW.scout=function(){nxScout();we(win,'h4','🦸 Hero for this battle');nxHeroCards(win)};
-const nxAltar=drawAltar;drawAltar=function(){nxAltar();if(altarBox.style.display==='none')return;const box=document.createElement('div');box.className='nxhero';we(box,'b','🦸 Hero of the village and of battle');nxHeroCards(box);altarBox.append(box)};
 // ---- The chosen hero walks the city with up to six soldiers in formation ----
 let nxCityHero=null,nxCityHeroKey='',nxAt=0,nxLast=performance.now(),nxPos={x:0,z:0,dx:0,dz:1},nxGuards=[];
-function nxWalk(){const now=performance.now(),dt=Math.min(.1,(now-nxLast)/1000);nxLast=now;if(!s.hub||war){if(nxCityHero)nxCityHero.visible=false;return}
+function nxWalk(){const now=performance.now(),dt=Math.min(.1,(now-nxLast)/1000);nxLast=now;if(!s.hub||war||!champ()){nxGuards=[];if(nxCityHero)nxCityHero.visible=false;return}
 const key=champ()+nxStars()+(s.god||'')+(s.hero||'');if(key!==nxCityHeroKey){nxCityHeroKey=key;if(nxCityHero)sc.remove(nxCityHero);nxCityHero=heroModel();nxCityHero.scale.multiplyScalar(.8)}
 const loop=ptCity().foot;nxAt+=dt*1.4;nxPos=ptAt(loop,nxAt);const m=nxCityHero;m.visible=true;m.position.set(nxPos.x,H(nxPos.x,nxPos.z),nxPos.z);m.rotation.y=Math.atan2(nxPos.dx,nxPos.dz);nxGlide(m,dt,true);
 nxGuards=crew.filter(c=>!c.hut&&!c.post&&c.kind!=='stable').slice(0,6)}

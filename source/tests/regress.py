@@ -50,7 +50,7 @@ q=g.js("return s.train.length"); shift(g,36e5*4); closeP(g); T_('recruit and fin
 # 5 research
 r=g.js("const k=Object.keys(RES)[0];const t=startResearch(k);return [k,t,!!s.study[k]]"); shift(g,36e5*200); closeP(g); T_('research starts and finishes',r[2] and g.js(f"return lvl('{r[0]}')")>=1,r)
 # 6 hero
-r=g.js("const a=heroLevel();s.heroXp=heroXp()+400;s.shards=60;buyStar();return [a,heroLevel(),nxStars(),champ(),s.shards]"); closeP(g); T_('hero level and second hero',r[1]>r[0] and r[2]==1 and r[3]=='knight',r); g.js("s.champ='sea'")
+r=g.js("const a=heroLevel();s.heroXp=heroXp()+400;s.shards=60;buyStar('knight');return [a,heroLevel(),nxStars(),champ(),s.shards]"); closeP(g); T_('hero level and second hero',r[1]>r[0] and r[2]==1 and r[3]=='knight',r); g.js("s.champ='sea'")
 # 7 every window opens
 r=g.js("const bad=[];for(const k in DRAW){if(k==='raid')s.inv.plan=raidPlan();try{openWin(k);if(!win.textContent.trim())bad.push(k+' empty')}catch(e){bad.push(k+' '+e.message)}try{closeWin()}catch(e){}}s.inv.plan=null;return [Object.keys(DRAW).length,bad]"); g.step(5); T_('every window opens',not r[1],r)
 # 8 campaign: fight to the end

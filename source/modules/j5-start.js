@@ -35,7 +35,7 @@ const nuSettle=settleTick;settleTick=function(){nuSettle();if(s.hub||!s.nu)retur
 settleBtn.textContent='🏠 Live here';
 const nuSettled=settleBtn.onclick;settleBtn.onclick=()=>{nuSettled();if(!s.hub||!s.nu||s.nu.st===4)return;s.nu.st=4;nuClear();
 // what the daily chest gives on the first day comes out of the sea, without a window on top of the first step
-s.chest=new Date().toDateString();s.boost=(s.boost||0)+3;s.boost1h=(s.boost1h||0)+1;ecoLoot(1);save();ui();playScene([['cap','A castle? From one small boat? I won’t ask.'],['cap','That burning fish followed us out of the sea. He seems nice. Don’t hug him.']])};
+s.chest=new Date().toDateString();s.boost=(s.boost||0)+3;s.boost1h=(s.boost1h||0)+1;ecoLoot(1);save();ui();playScene([['cap','A castle? From one small boat? I won’t ask.'],['cap','There is an old round stone up here, with fish carved into it. It hums. I am not touching it.']])};
 // ---- where to tap next. A step gives back a button, a place on the map, or a reason to wait ----
 const nuBtnOf=k=>{const b=btns.find(([b,key])=>key===k&&nuShown(b));return b?b[0]:nuShown(fab)?fab:null},nuClose=()=>win.querySelector('.whead button');
 const nuOn=h=>[h.x,H(h.x,h.z)+1.2,h.z],nuFind=(root,f)=>[...root.querySelectorAll('button')].find(b=>nuShown(b)&&f(b.textContent)),nuCardBtn=(name,f)=>{const c=[...win.querySelectorAll('.card')].find(c=>c.querySelector('b')?.textContent.startsWith(name));return c&&[...c.querySelectorAll('button')].find(b=>f(b.textContent))};
@@ -84,7 +84,7 @@ function nuAimOf(i){switch(i){case 0:return nuBuildAim('wood');case 1:return nuC
 case 4:{const L=readyHuts(),up=h=>{const e=marks.get(h);if(!nuShown(e))return false;const q=e.getBoundingClientRect(),f=$('frame').getBoundingClientRect();return q.top>f.top+110&&q.bottom<f.bottom-50&&q.left>f.left&&q.right<f.right-50},h=L.find(up)||L[0];return wk?{at:nuClose()}:h?{at:up(h)?marks.get(h):nuOn(h),say:'Tap the bubble.'}:{wait:'They are working on it. Give them a moment.'}}
 case 5:return nuCrewAim('stone');case 6:return nuBuildAim('archery');case 7:return nuTrainAim('archery');case 8:return wk?{at:nuClose()}:{at:nuGo,say:'Tap Practise.'};case 9:return nuArmyAim();
 case 10:return nuWallAim();case 11:if(!INVS.some(k=>invCap(k)))return{title:STEPS[10].t,...nuWallAim()};if(invArch()<1)return{title:'Train an archer first',...nuTrainAim('archery')};return wk==='walls'?{at:nuFind(win,t=>/All here/.test(t)),say:'Tap All here.'}:wk==='army'?{at:nuCardBtn('Archers on the wall',t=>t==='Place'),say:'Tap Place.'}:wk?{at:nuClose()}:{at:nuBtnOf('army'),say:'Open the Army.'};
-case 12:return raidAim();case 13:return s.crabs+wq().length>=cap()&&!wready()?{title:'Build another living hut',...nuBuildAim('house')}:nuFolkAim();case 14:return nuCrabAim();default:return{}}}
+case 12:return raidAim();case 13:return s.crabs+wq().length>=cap()&&!wready()?{title:'Build another living hut',...nuBuildAim('house')}:nuFolkAim();case 14:return nuCrabAim();case 15:return nuBuildAim('altar');case 16:return nuWakeAim();default:return{}}}
 // ---- the line at the top: what to do, and a word from the captain ----
 let nuGo=null,nuStep=-1,nuHint='';const nuHandOn=()=>s.nuHand!==undefined?s.nuHand:nuNew();
 function nuBar(i){if(nuStep===i&&guideBar.firstChild)return;nuStep=i;nuHint='';guideBar.innerHTML='';const g=STEPS[i],t=we(guideBar,'div',null,'nut');we(t,'b',g.t);we(t,'span',g.j).id='nuj';t.onclick=()=>showHow(i);
@@ -93,7 +93,7 @@ showHow=(old=>function(i){old(i);const b=[...win.querySelectorAll('button')];for
 // people from other wrecks swim ashore, so that nobody has to wait long before the first battle
 function nuSwim(n){n=Math.min(n,cap()-s.crabs-wq().length);if(n<1)return;s.crabs+=n;nuSay(n===1?'🏊 Somebody swam ashore: +1 villager':'🏊 '+n+' people swam ashore: +'+n+' villagers');save()}
 // after a step: a small message, and sometimes somebody swims ashore
-function nuDone(g,i){const won=Object.keys(g.win).map(k=>WIN_NAME[k](g.win[k]));if(i===9)return celebrate('You won!','The crabs did not expect that. Neither did I. Now upgrade the castle: 🏰, then Upgrade. This pays for it.',won);if(i===STEPS.length-1)return celebrate('That was everything I know','From here on you are on your own. I will still talk, of course.',won);
+function nuDone(g,i){const won=Object.keys(g.win).map(k=>WIN_NAME[k](g.win[k]));if(i===9)return celebrate('You won!','The crabs did not expect that. Neither did I. Now upgrade the castle: 🏰, then Upgrade. This pays for it.',won);if(i===14)return celebrate('That was everything I know','From here on you are on your own. I will still talk, of course.',won);
 sfx('win');nuSay('✓ '+won.map(w=>w.replace(/^(\S+) (\d+).*$/,'+$2 $1')).join('  '));if(s.nu&&(i===1||i===3))nuSwim(i===1?1:2);if(s.nu&&i===8){nuSwim(6);s.nu.more=s.huts.filter(h=>h.k==='house').length+1}}
 // ---- the hand ----
 let nuAt=null,nuGlide='';function nuPoint(at){nuAt=at||null;nuHandEl.style.display=at?'':'none';if(!at)return;const f=$('frame').getBoundingClientRect();let x,y;

@@ -15,7 +15,7 @@ function pickSquad(u){war.pick=u;war.pickAll=true;say(sqName(u.sq||u.k)+' select
 function f2Tap(q){if(!q||war.over)return;const {x,z}=q,own=nearest(war.mine.filter(u=>u!==war.god&&!u.magic),x,z,1.5),foe=nearest(war.foes,x,z,1.8);
 if(!war.started){const p=war.pick,[hx,hz]=war.heroAt,zoneOK=(a,b)=>!war.grid.own[cell(a,b)]&&(war.defend?Math.abs(a)<=17&&Math.abs(b)<=17:Math.abs(a)<=18&&b>=6&&b<=21);
 // before the battle: the first tap takes a whole squad, a second tap on it takes only that soldier
-if(!p){if(hyp(hx-x,hz-z)<1.4){war.pick='hero';say('Hero selected. Tap a spot.')}else if(own)pickSquad(own);else say('Tap one of your squads first.');return warUI()}
+if(!p){if(war.heroM&&hyp(hx-x,hz-z)<1.4){war.pick='hero';say('Hero selected. Tap a spot.')}else if(own)pickSquad(own);else say('Tap one of your squads first.');return warUI()}
 if(p==='hero'){if(!zoneOK(x,z))return say('That is too close to them. Stay on your side.');war.heroAt=[x,z];war.pick=null;showHero2();say('Hero placed.');return warUI()}
 if(war.pickAll){if(own&&own.sq===p.sq){war.pick=own;war.pickAll=false;say('Only this '+F2.units[own.k].one+'. Tap a spot, or another soldier to swap.');return warUI()}if(own){pickSquad(own);return warUI()}
 if(!zoneOK(x,z))return say('That is too close to them. Stay on your side.');jpPlace(p.sq,x,z);war.pick=null;war.form='custom';say(sqName(p.sq)+' placed.');return warUI()}
