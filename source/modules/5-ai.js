@@ -18,7 +18,8 @@ if(ai.phase==='wait'){const hit=foes.some(u=>u.hp<u.max);if(war.time<ai.wait&&cl
 const go=(k,type,a)=>{const g=G(k);if(!has(k))return;if(g.order===type&&(type==='advance'||type==='hold'||g.target===a))return;order(true,k,type,a)};
 // never let the battle stall
 if(war.time-war.lastHit>18){const t=centre(mine);for(const k of F2K)if(has(k)){const c=centre(by(true,k)),near=mine.slice().sort((a,b)=>hyp(a.m.position.x-c[0],a.m.position.z-c[1])-hyp(b.m.position.x-c[0],b.m.position.z-c[1]))[0];G(k).form='line';go(k,'attack',near.k)}return}
-if(war.defend){for(const k of F2K)if(has(k)&&G(k).order==='hold')order(true,k,'move',[0,0]);if(closest<8)for(const k of F2K)go(k,'advance');return}
+if(war.defend){// raiders want the castle: they only fight a squad that stands in their way
+for(const k of F2K){if(!has(k))continue;const l=living(true,k);if(!l.length)continue;const c=centre(l),n=nearest(living(false),c[0],c[1],99),d=n?hyp(n.m.position.x-c[0],n.m.position.z-c[1]):99,o=G(k).order;if(k!=='archery'&&d<3.6||hyp(c[0],c[1])<6&&d<7){if(o!=='advance')go(k,'advance')}else if(o!=='move'||hyp((G(k).x||0),(G(k).z||0))>1)order(true,k,'move',[0,0])}return}
 const pc={};for(const k of F2K){const l=by(false,k);if(l.length)pc[k]={l,c:centre(l)}}
 for(const k of ['smith','heavy'])if(has(k)){const here=centre(by(true,k));
 // swordsmen step in front of their archers when someone gets close

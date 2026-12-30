@@ -79,7 +79,7 @@ const coast=x=>20+3*Math.sin(x*.11)+1.5*Math.sin(x*.29);
 const WOODS=[[-32,-22,7],[-14,9,6],[24,-6,8],[36,-34,7]],ROCKS=[[-38,6,4],[4,-30,5],[34,9,4]];
 const B={wood:{n:'Wood hut',c:{stone:10},get:'wood',i:'🪵'},fish:{n:'Fishing Hut',c:{wood:10},get:'food',i:'🎣'},breeder:{n:'Crab Breeder',c:{},i:'🦀'},stone:{n:'Stone quarry',c:{wood:20},get:'stone',i:'🪨'},house:{n:'Living hut',c:{wood:20},i:'🏠'},archery:{n:'Archery',c:{wood:30},i:'🏹'},smith:{n:'Warrior barracks',c:{wood:30,food:20},i:'⚒️'},stable:{n:'Crab stable',c:{wood:40,stone:20,food:20},i:'🦀'},sand:{n:'Sand pit',c:{wood:15},get:'sand',i:'⏳'},wall:{n:'Stone wall',c:{stone:10},i:'🧱'},sandwall:{n:'Sand wall (weak)',c:{sand:10},i:'🏖️'},sandtower:{n:'Sand tower (weak)',c:{sand:30,wood:5},i:'🏰'},tower:{n:'Stone tower',c:{stone:30,wood:10},i:'🗼'},gatewall:{n:'Gatehouse',c:{wood:20,stone:15},i:'🚪'},altar:{n:'Altar of the gods',c:{stone:40,wood:20,gold:30},i:'⚡'},armory:{n:'Armory',c:{wood:20,stone:20},i:'🛡️'},store:{n:'Storehouse',c:{wood:40,stone:20},i:'📦'},gold:{n:'Gold mine',c:{wood:30,stone:20},get:'gold',i:'⛏️'},school:{n:'University',c:{wood:40,stone:30,gold:20},i:'🎓'},rwall:{n:'Reinforced wall',c:{sand:10,wood:5,stone:5},i:'🧱'},harbour:{n:'Harbour',c:{wood:60,stone:40},i:'⚓'},light:{n:'Great Lighthouse',c:{wood:150,stone:150,gold:150},i:'🗼'}};
 const GOLDS=[[-22,4,3],[14,-24,3],[42,4,3]];
-const fresh=()=>({story:1,hub:null,huts:[],crabs:1,res:{wood:10,food:10,stone:10,gold:0,sand:0,sunglass:0},pos:[2,15],camp:1,map:3});
+const fresh=()=>({story:1,hub:null,huts:[],crabs:1,res:{wood:10,food:10,stone:10,gold:0,sand:0,sunglass:0},pos:[2,16],camp:1,map:4});
 let broken=false,s,tool=null,menu=null,crew=[],confirmNew=false;
 try{const raw=localStorage.getItem('crabcity');if(raw&&!localStorage.getItem('crabcity_backup'))localStorage.setItem('crabcity_backup',raw);try{s=JSON.parse(raw);if(raw&&s&&s.v!==3&&!localStorage.getItem('crabcity_v'+(s.v||1)))localStorage.setItem('crabcity_v'+(s.v||1),raw)}catch(e){broken=true;localStorage.setItem('crabcity_unreadable',raw)}}catch(e){}if(s&&!s.camp){try{localStorage.setItem('crabcity_before_campaign',JSON.stringify(s))}catch(e){}s=null}s=s||fresh();s.res.gold=s.res.gold||0;s.res.sand=s.res.sand||0;s.res.sunglass=s.res.sunglass||0;
 const save=()=>{if(broken)return;s.v=3;try{localStorage.setItem('crabcity',JSON.stringify(s))}catch(e){}};
@@ -221,7 +221,7 @@ if(!tool)return select(x,z);const k=tool,c=B[k].c;
 if(k.endsWith('wall')||k.endsWith('tower')){x=Math.round(x/2)*2;z=Math.round(z/2)*2}
 if(z>coast(x)-1.5)return say('That is the sea. Build on dry sand.');
 if(k==='fish'&&z<coast(x)-8)return say('Build the seaweed farm close to the water.');
-if([s.hub,...s.huts.map(h=>[h.x,h.z,h.k])].some(([a,b,o],i)=>Math.hypot(a-x,b-z)<(!i?4:/(wall|tower)$/.test(k)&&/(wall|tower)$/.test(o)?1.7:3)))return say('Too close to another building.');
+if([s.hub,...s.huts.map(h=>[h.x,h.z,h.ring===undefined?h.k:'ring'])].some(([a,b,o],i)=>Math.hypot(a-x,b-z)<(!i?4:o==='ring'?2.3:/(wall|tower)$/.test(k)&&/(wall|tower)$/.test(o)?1.7:3)))return say('Too close to another building.');
 if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return say('Something is already there. Build next to it.');
 if(Object.entries(c).some(([r,v])=>s.res[r]<v))return say(lack(c));
 for(const r in c)s.res[r]-=c[r];s.huts.push({k,x,z,n:0,l:1});place(k,x,z);tool=null;if(k==='altar'&&!s.god)setTimeout(godPicker);say(k==='house'?'Room for 5 more people. Train them at the castle.':B[k].get?'Built. Assign a villager with ＋ below.':B[k].n+' built.');save();ui()}
@@ -433,7 +433,7 @@ cv.addEventListener?.('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.cli
 cv.addEventListener?.('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size!==2||!pinch||(war&&war.hero))return;const n=two();if(n.d>10)zoomBy(pinch.d/n.d);let t=n.a-pinch.a;t=Math.atan2(Math.sin(t),Math.cos(t));spin(t);if(!war)panBy(n.x-pinch.x,n.y-pinch.y);pinch=n});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener?.(ev,e=>{touches.delete(e.pointerId);pinch=null;if(touches.size===1&&!war){const [q]=touches.values();down={x:q[0],y:q[1],px:q[0],py:q[1],drag:true}}});
 const ring=new T.Mesh(new T.RingGeometry(1.8,2.15,40),new T.MeshBasicMaterial({color:'#ffe14a',side:T.DoubleSide,transparent:true,opacity:.85}));ring.rotation.x=-1.571;sc.add(ring);
-for(let i=0;i<34;i++){const side=i%2?1:-1,m=add(sc,'ball',i%3?'#dcc083':'#cfae6c',i<22?side*(52+Math.random()*8):Math.random()*100-50,0,i<22?Math.random()*65-48:-50-Math.random()*8,8+Math.random()*9,2+Math.random()*4);m.receiveShadow=true}
+for(let i=0;i<34;i++){const side=i%2?1:-1,x=i<22?side*(52+Math.random()*8):Math.random()*100-50,z=i<22?Math.random()*65-48:-50-Math.random()*8,w=8+Math.random()*9;/* no dune on the three hills */if([[3,-7,14.5,14.5],[-17,-40,18.5,12.5],[42.5,-17,15,15]].some(([a,b,p,q])=>((x-a)/(p+w/2+1))**2+((z-b)/(q+w/2+1))**2<1))continue;const m=add(sc,'ball',i%3?'#dcc083':'#cfae6c',x,0,z,w,2+Math.random()*4);m.receiveShadow=true}
 let slow=0;
 function upkeepView(dt,raw){ring.visible=!!(sel&&s.huts.includes(sel));if(ring.visible){ring.position.set(sel.x,.15,sel.z);ring.scale.setScalar(1+Math.sin(performance.now()/200)*.05)}
 // Weak devices: after a few seconds of slow frames, drop shadows and resolution.

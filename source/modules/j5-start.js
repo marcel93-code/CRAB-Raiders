@@ -6,9 +6,9 @@ const nuV=new T.Vector3(),nuNew=()=>!!s.nu,nuBusy=()=>!!(war||scene||party||film
 const nuBusyTalk=()=>!!(scene||party||film);const nuShown=e=>!!e&&e.getClientRects().length>0;
 // ---- small messages that never stop the game ----
 const nuQ=[];let nuTill=0;function nuSay(t,now){if(now){nuQ.length=0;nuTill=1}if(nuQ.length<5)nuQ.push(t)}
-function nuToastTick(){const now=Date.now();if(wk||bpv||wp){if(nuTill){nuToastEl.style.display='none';nuTill=1}return}if(nuTill&&now>nuTill){nuToastEl.style.display='none';nuTill=0}if(!nuTill&&nuQ.length&&!nuBusy()){nuToastEl.textContent=nuQ.shift();nuToastEl.style.display='';nuTill=now+3800;nuToastEl.animate?.([{opacity:0},{opacity:1}],220)}}
+function nuToastTick(){const now=Date.now();if(wk||bpv){if(nuTill){nuToastEl.style.display='none';nuTill=1}return}if(nuTill&&now>nuTill){nuToastEl.style.display='none';nuTill=0}if(!nuTill&&nuQ.length&&!nuBusy()){nuToastEl.textContent=nuQ.shift();nuToastEl.style.display='';nuTill=now+3800;nuToastEl.animate?.([{opacity:0},{opacity:1}],220)}}
 // ---- the wreck, the captain and three planks ----
-const NU_BOAT=[-3.5,17.2],NU_CAP=[-.6,14.2],NU_PLANKS=[[5.6,15.6],[7.4,12.4],[3.4,11.6]];let nuWreck=null,nuPlanks=[],nuCapt=null;
+const NU_BOAT=[-3.5,17.2],NU_CAP=[-.6,14.2],NU_PLANKS=[[6.2,16.4],[8.2,12.4],[-2.4,12.6]];let nuWreck=null,nuPlanks=[],nuCapt=null;
 function nuBuild(){nuWreck=new T.Group();const W='#7a5230',D='#5b3b20',L='#9a6b3f',g=nuWreck;
 for(const n of [-1,1]){add(g,'box',W,n*1.05,.55,0,.16,.9,4.2).rotation.z=-n*.32;add(g,'box',D,n*1.2,1,-.2,.2,.14,3.700).rotation.z=-n*.3}
 add(g,'box',D,0,.16,0,1.7,.16,4);add(g,'box',W,0,.65,-2.1,1.9,1,.18);for(const n of [-1,1])add(g,'box',W,n*.5,.6,2.3,.16,1,1.5).rotation.y=-n*.75;
@@ -19,7 +19,7 @@ nuCapt=crab();add(nuCapt,'ball','#f4f4f4',0,1.02,.17,.42,.42,.24);add(nuCapt,'cy
 nuPlanks=NU_PLANKS.map(([x,z],i)=>{const p=new T.Group();for(const n of [0,1,2])add(p,'box',n%2?W:L,(n-1)*.3,.14+n*.1,0,.28,.13,1.700).rotation.y=n*.35-.3;p.position.set(x,H(x,z),z);p.userData.i=i;sc.add(p);return p})}
 function nuClear(){for(const o of [nuWreck,nuCapt,...nuPlanks])if(o)sc.remove(o);nuWreck=nuCapt=null;nuPlanks=[]}
 // ---- the opening on the beach ----
-const NU_HILL=[3,-1],nuNear=(p,r)=>Math.hypot(s.pos[0]-p[0],s.pos[1]-p[1])<r;
+const NU_HILL=[3,-3],nuNear=(p,r)=>Math.hypot(s.pos[0]-p[0],s.pos[1]-p[1])<r;
 function nuText(b,small){const k=b+'|'+(small||'');if(nuCard.dataset.k!==k){nuCard.dataset.k=k;nuCard.innerHTML='';const e=we(nuCard,'b',b);if(small)we(nuCard,'span',small);e.animate?.([{opacity:.2},{opacity:1}],250)}nuCard.style.display=''}
 function nuOpening(){if(!s.nu)s.nu={st:0,got:[],seen:[],x:s.pos[0],z:s.pos[1]};const N=s.nu;if(!nuWreck){nuBuild();zoom=19;find()}
 nuCapt.rotation.y=Math.atan2(scout.position.x-nuCapt.position.x,scout.position.z-nuCapt.position.z);nuPlanks.forEach(p=>{p.visible=!N.got.includes(p.userData.i);p.rotation.y+=.006});
@@ -52,13 +52,10 @@ for(let a=-16;a<=16;a+=2)for(let b=-16;b<=16;b+=2)for(const [dx,dz] of [[2,0],[0
 function nuWallAim(){const st=nuStoneWall(),W=st?'wall':'sandwall',TW=st?'tower':'sandtower',walls=s.huts.filter(isW),lost=walls.length>0;
 if(isLineTool()&&tool!=='road'){const ok=nuFind($('dock'),t=>/^✔/.test(t));if(draft&&draft.stretches.length&&!drawing){if(ok)return{at:ok,say:'Nice wall. Tap Build.'};const u=nuFind($('dock'),t=>/^↶/.test(t));return{at:u,say:'That did not work. Undo it and draw a short one.'}}
 const S=nuWallSpot();if(!S)return{say:'Drag on the ground to draw a short wall.'};const t=drawing?1:Math.min(1,(performance.now()%2200)/1500),x=S[0][0]+(S[3][0]-S[0][0])*t,z=S[0][1]+(S[3][1]-S[0][1])*t,at=[x,H(x,z)+.3,z];at.key='wall'+S[0];return{at,say:'Put your finger down and drag, like the hand.'}}
-if(wp){const go=wpBar.querySelector('.go'),c=wpCost(wp.plans[wp.i].L,wp.st);return go&&!go.disabled?{at:go}:{...nuGoods(c),at:null}}
-if(!lost){const P=wpPlans()[0];if(P){const k=wpStone()&&unlocked('tower'),c=wpCost(P.L,k&&can(wpCost(P.L,true)));if(!can(c))return nuGoods(c);if(wk==='walls')return{at:nuFind(win,t=>/Build a wall/.test(t)),say:'Tap Build a wall.'};if(wk)return{at:nuClose()};return{at:nuBtnOf('walls'),say:'Open Walls. I have a plan.'}}
-const c={...B[W].c};for(const r in c)c[r]*=4;if(!can(c))return nuGoods(c);if(wk==='build')return wtab!=='war'?{at:nuFind(win,t=>t.includes('War')),say:'Tap War.'}:{at:nuCardBtn(B[W].n,t=>t==='Build'||t==='Draw'),say:st?'A stone wall. Tap Build.':'A sand wall. Tap Build.'};if(bpv)return{};if(wk)return{at:nuClose()};return{at:nuBtnOf('build'),say:'First the wall. Tap Build.'}}
+if(!s.wall&&rgHill()){if(!can(RG[1].c))return nuGoods(RG[1].c);if(wk==='walls'||wk==='castlewall')return{at:nuCardBtn(RG[1].n,t=>t==='Build'),say:'Tap Build.'};if(wk)return{at:nuClose()};return{at:nuBtnOf('walls'),say:'Open Walls.'}}
+if(!lost){const c={...B[W].c};for(const r in c)c[r]*=4;if(!can(c))return nuGoods(c);if(wk==='build')return wtab!=='war'?{at:nuFind(win,t=>t.includes('War')),say:'Tap War.'}:{at:nuCardBtn(B[W].n,t=>t==='Build'||t==='Draw'),say:st?'A stone wall. Tap Build.':'A sand wall. Tap Build.'};if(bpv)return{};if(wk)return{at:nuClose()};return{at:nuBtnOf('build'),say:'First the wall. Tap Build.'}}
 if(bpv&&bpv.k.endsWith('tower')){if(!nuTouch(bpv.x,bpv.z))return{say:'Drag the tower next to the wall, so that they touch.'}}
 const busyTower=s.huts.find(h=>h.k.endsWith('tower')&&h.build);if(busyTower)return{wait:'The tower is almost there. '+nuLeft(busyTower.build)};return{title:'Now a tower next to the wall',...nuBuildAim(bpv&&bpv.k.endsWith('tower')?bpv.k:TW)}}
-// the first people in a sand pit find a lot of sand at once: enough for the first wall, without an hour of waiting
-function nuSandGift(){if(s.gSand||!hasCrew('sand')||s.guide?.done.includes(10)||INVS.some(k=>invCap(k)))return;s.gSand=1;s.res.sand+=120;save();ui();nuSay('⏳ +120 sand. The captain emptied his boots.')}
 // a new tower starts next to a wall that has no way up yet
 const nuSpotStart=spotStart;spotStart=function(k,me){nuSpotStart(k,me);if(me||!bpv||!k.endsWith('tower')||nuTouch(bpv.x,bpv.z)&&!placeBar.querySelector('.no'))return;let best=null,bd=1e9;for(const w of s.huts)if(isW(w)&&!invCap(invWallSide(w)))for(const [a,b] of [[2,0],[-2,0],[0,2],[0,-2]]){const x=w.x+a,z=w.z+b;if(!spotWhy(k,x,z)){const d=Math.hypot(x-cx,z-cz);if(d<bd){bd=d;best=[x,z]}}}if(best){[bpv.x,bpv.z]=best;if(Math.hypot(bpv.x-cx,bpv.z-cz)>4){cx=bpv.x;cz=bpv.z;look()}spotDraw()}};
 const nuSpotDraw=spotDraw;spotDraw=function(n){nuSpotDraw(n);if(bpv&&bpv.k.endsWith('tower')&&!bpv.me&&s.huts.some(isW)&&!nuTouch(bpv.x,bpv.z)){const p=placeBar.querySelector('span');if(p&&!p.className)p.textContent='⚠️ This tower does not touch a wall. Your archers could not climb up.'}};
@@ -86,7 +83,7 @@ if(wk==='scout')return{at:nuFind(win,t=>t.includes('Go to the battlefield')),say
 function nuAimOf(i){switch(i){case 0:return nuBuildAim('wood');case 1:return nuCrewAim('wood');case 2:return nuCrewAim('fish');case 3:return nuBuildAim('house');
 case 4:{const L=readyHuts(),up=h=>{const e=marks.get(h);if(!nuShown(e))return false;const q=e.getBoundingClientRect(),f=$('frame').getBoundingClientRect();return q.top>f.top+110&&q.bottom<f.bottom-50&&q.left>f.left&&q.right<f.right-50},h=L.find(up)||L[0];return wk?{at:nuClose()}:h?{at:up(h)?marks.get(h):nuOn(h),say:'Tap the bubble.'}:{wait:'They are working on it. Give them a moment.'}}
 case 5:return nuCrewAim('stone');case 6:return nuBuildAim('archery');case 7:return nuTrainAim('archery');case 8:return wk?{at:nuClose()}:{at:nuGo,say:'Tap Practise.'};case 9:return nuArmyAim();
-case 10:return nuWallAim();case 11:if(!INVS.some(k=>invCap(k)))return nuWallAim();if(invArch()<1)return{title:'Train an archer first',...nuTrainAim('archery')};return wk==='walls'?{at:nuFind(win,t=>/All here/.test(t)),say:'Tap All here.'}:wk?{at:nuClose()}:{at:nuBtnOf('walls'),say:'Open Walls.'};
+case 10:return nuWallAim();case 11:if(!INVS.some(k=>invCap(k)))return{title:STEPS[10].t,...nuWallAim()};if(invArch()<1)return{title:'Train an archer first',...nuTrainAim('archery')};return wk==='walls'?{at:nuFind(win,t=>/All here/.test(t)),say:'Tap All here.'}:wk?{at:nuClose()}:{at:nuBtnOf('walls'),say:'Open Walls.'};
 case 12:return wk?{at:null}:{};case 13:return s.crabs+wq().length>=cap()&&!wready()?{title:'Build another living hut',...nuBuildAim('house')}:nuFolkAim();case 14:return nuCrabAim();default:return{}}}
 // ---- the line at the top: what to do, and a word from the captain ----
 let nuGo=null,nuStep=-1,nuHint='';const nuHandOn=()=>s.nuHand!==undefined?s.nuHand:nuNew();
@@ -112,7 +109,7 @@ function nuMenu(){if(!s.nu||!s.hub||war)return;const N=s.nu;N.seen=N.seen||[];fo
 const nuDress=dressUp;let nuSlow=0;dressUp=function(){nuDress();const c=document.body.classList,start=!s.hub&&!war;c.toggle('nustart',start);c.toggle('nufew',!!s.nu&&!!s.hub&&!nuDid(6));nuToastTick();
 if(start)return nuOpening();if(s.nu?.more&&hasBuilt('house')&&!war&&s.huts.filter(h=>h.k==='house'&&!h.build&&!h.gift).length>=s.nu.more){delete s.nu.more;if((s.clevel||1)<2)nuSwim(5)}if(nuWreck)nuClear();if(nuCard.style.display!=='none'&&!(war&&rtPrep()))nuCard.style.display='none';if(war){const b=s.nu&&(s.clevel||1)<2&&war.camp&&!war.test&&!war.defend&&typeof rtPrep==='function'&&rtPrep()&&!nuBusyTalk()&&nuFind(rtPanel,t=>/Start/.test(t));if(b){nuText('This is your army.','Leave them like this and press Start.');nuPoint(b)}else nuHandEl.style.display='none';return}nuMenu();
 if(guideBar.style.display==='none'||wk==='how'||nuBusy()||!s.guide||s.guide.off){nuHandEl.style.display='none';return}
-const gi=!wk&&!bpv&&nuHandOn()&&giftList()[0],a=(gi?{at:[gi.x,H(gi.x,gi.z)+1.2,gi.z],say:'It is ready. Tap the present.'}:nuAimOf(nuStep))||{},line=nuHandOn()||nuStep>=9?(a.wait?'⏳ '+a.wait:a.say)||'':'',nt=a.title||STEPS[nuStep]?.t,nb=guideBar.querySelector('.nut b');if(nb&&nt&&nb.textContent!==nt)nb.textContent=nt;if(nuStep===10)nuSandGift();if(line!==nuHint){nuHint=line;const j=$('nuj');if(j)j.textContent=line||STEPS[nuStep]?.j||''}nuPoint(nuHandOn()&&!a.wait?a.at:null)};
+const gi=!wk&&!bpv&&nuHandOn()&&giftList()[0],a=(gi?{at:[gi.x,H(gi.x,gi.z)+1.2,gi.z],say:'It is ready. Tap the present.'}:nuAimOf(nuStep))||{},line=nuHandOn()||nuStep>=9?(a.wait?'⏳ '+a.wait:a.say)||'':'',nt=a.title||STEPS[nuStep]?.t,nb=guideBar.querySelector('.nut b');if(nb&&nt&&nb.textContent!==nt)nb.textContent=nt;if(line!==nuHint){nuHint=line;const j=$('nuj');if(j)j.textContent=line||STEPS[nuStep]?.j||''}nuPoint(nuHandOn()&&!a.wait?a.at:null)};
 // a finished new building is simply there: no window to close
 const nuGift=openGift;openGift=function(q){if(q.h&&(q.h.l||1)===1){delete q.h.gift;save();lvGifts();sfx('win');say('');return}nuGift(q)};
 // a new player's hut shows only what he needs: the button that sends somebody to work

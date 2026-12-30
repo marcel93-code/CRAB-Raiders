@@ -54,7 +54,10 @@ u.charging=false;
 if((u.think-=dt)<=0){u.think=.2+Math.random()*.12;u.near=pick(u,them,archer?farOf(u):u.r+.15);u.foeTg=pick(u,them,archer?40:u.want?40:g.last?60:12);if(!archer&&u.near)claim(u,u.near)}
 let near=u.near&&u.near.hp>0&&dist(u,u.near)<=(archer?farOf(u):u.r+.3)&&!(war.solids.length&&(archer||u.r>1.2)&&solidBetween(u,u.near,archer))?u.near:null,tg=u.foeTg&&u.foeTg.hp>0?u.foeTg:null;
 // raiders break a wall or gate that bars their way
-if(u.blockedWay&&u.foe&&war.defend&&!near){let w=null,bd=1e9;for(const o of war.st){if(o.hp<=0||o.hp>1e8)continue;const d=dist(u,o);if(d<bd){bd=d;w=o}}if(w){if(bd<=u.r+1)swing(u,w);else f2Go(u,w.m.position.x,w.m.position.z,dt),u.blockedWay=true;return}}
+const gate=u.foe&&war.defend&&s.wall?war.st.find(o=>o.ring&&o.k==='gatewall'&&o.hp>0):null;
+// the gate is open: straight to the castle
+if(u.foe&&war.defend&&s.wall&&!gate&&!near&&order!=='retreat'){const Q=rgPlan();if(Q){if(hyp(p.x,p.z)<5)return;f2Go(u,Q.ux*3.9,Q.uz*3.9,dt,1.1);if(!u.blockedWay)return}}
+if(u.foe&&war.defend&&!near&&(u.blockedWay||gate&&dist(u,gate)<5.5)){let w=null,bd=1e9;for(const o of war.st){if(o.hp<=0||o.hp>1e8||gate&&o!==gate)continue;const d=dist(u,o);if(d<bd){bd=d;w=o}}if(w){if(bd<=u.r+(w.ring?2.1:1))swing(u,w);else f2Go(u,w.m.position.x,w.m.position.z,dt),u.blockedWay=true;return}}
 if(order==='retreat'){if(off>.35)f2Go(u,hx,hz,dt,1.15);else u.face=g.face;return}
 if(order==='move'){if(near&&!archer&&dist(u,near)<=u.r&&facing(near,u)>.2){swing(u,near);return}if(off>.35)f2Go(u,hx,hz,dt);else if(near)swing(u,near);else u.face=g.face;return}
 if(order==='attack'&&tg&&isT(tg,g.target)){if(dist(u,tg)<=(archer?farOf(u):u.r)){swing(u,tg);return}if(near){swing(u,near);return}if(archer)f2Go(u,tg.m.position.x,tg.m.position.z,dt);else{claim(u,tg);f2Close(u,tg,dt)}return}
