@@ -3951,7 +3951,7 @@ const invGather=()=>s.huts.filter(h=>h.n>0&&(B[h.k].get||stays(h))),invMake=make
 let off=0;for(let i=0;i<n;i++){if(idle()<1){const h=invGather().sort((a,b)=>b.n-a.n)[0];if(h){h.n--;off++}}SG().crew=(SG().crew||0)+1}s.gCrab=1;save();ui();return text+' '+n+' villagers join its crew'+(off?', '+off+' of them left their work place. Train new villagers to fill it.':'.')};
 const invFolk=trainWorker;trainWorker=function(){const n=wq().length;invFolk();if(wq().length>n&&armySize()>0){s.gFolk=1;save()}};
 // ---- More steps in the guide ----
-STEPS.push({t:'Build a wall with a tower',j:'The crabs know where we live now.',how:'The first walls are made of sand, so build a sand pit first (🏰 → Build → Economy) and send somebody. Then 🏰 → Build → War → Sand wall, and drag on the ground. Four pieces are enough. Put a sand tower next to the wall, so that they touch: that is the way up.',ok:()=>!!s.hub&&INVS.some(k=>invCap(k)),win:{boost1h:1,wood:80,stone:80}},
+STEPS.push({t:'Build a wall with a tower',j:'The crabs know where we live now.',how:'The first walls are made of sand, so build a sand pit first (🏰 → Build → Economy) and send somebody. Then 🏰 → Walls → Build a wall. I show you a plan that fits your place, with a gate and a tower. Take it with one tap, look at the next one with ›, or draw your own.',ok:()=>!!s.hub&&INVS.some(k=>invCap(k)),win:{boost1h:1,wood:80,stone:80}},
 {t:'Send the archers up on the wall',j:'They like it up there. They can see their old house.',how:'Tap 🏹 Walls, then “All here” at the wall you want. They walk to the tower and climb up. After that a small attack comes to test them.',ok:()=>!!s.inv.up,win:{boost:3,food:80,gold:40}},
 {t:'Beat the first attack on your city',j:'They were polite enough to wait.',how:'A red sign shows where they come from. They wait until you press start. With − and + you move archers between the walls. Your swordsmen stay behind the walls. You can steer your hero with the stick.',ok:()=>s.inv.n>0,win:{boost1h:1,wood:100,stone:80,gold:60}},
 {t:'Train new villagers',j:'All our bakers are soldiers now. There is no bread.',how:'A villager who becomes a soldier leaves his job. Tap the castle, train new villagers and give them the empty jobs.',ok:()=>!!s.gFolk,win:{boost:3,food:120}},
@@ -5018,7 +5018,7 @@ const nuV=new T.Vector3(),nuNew=()=>!!s.nu,nuBusy=()=>!!(war||scene||party||film
 const nuBusyTalk=()=>!!(scene||party||film);const nuShown=e=>!!e&&e.getClientRects().length>0;
 // ---- small messages that never stop the game ----
 const nuQ=[];let nuTill=0;function nuSay(t,now){if(now){nuQ.length=0;nuTill=1}if(nuQ.length<5)nuQ.push(t)}
-function nuToastTick(){const now=Date.now();if(wk||bpv){if(nuTill){nuToastEl.style.display='none';nuTill=1}return}if(nuTill&&now>nuTill){nuToastEl.style.display='none';nuTill=0}if(!nuTill&&nuQ.length&&!nuBusy()){nuToastEl.textContent=nuQ.shift();nuToastEl.style.display='';nuTill=now+3800;nuToastEl.animate?.([{opacity:0},{opacity:1}],220)}}
+function nuToastTick(){const now=Date.now();if(wk||bpv||wp){if(nuTill){nuToastEl.style.display='none';nuTill=1}return}if(nuTill&&now>nuTill){nuToastEl.style.display='none';nuTill=0}if(!nuTill&&nuQ.length&&!nuBusy()){nuToastEl.textContent=nuQ.shift();nuToastEl.style.display='';nuTill=now+3800;nuToastEl.animate?.([{opacity:0},{opacity:1}],220)}}
 // ---- the wreck, the captain and three planks ----
 const NU_BOAT=[-3.5,17.2],NU_CAP=[-.6,14.2],NU_PLANKS=[[5.6,15.6],[7.4,12.4],[3.4,11.6]];let nuWreck=null,nuPlanks=[],nuCapt=null;
 function nuBuild(){nuWreck=new T.Group();const W='#7a5230',D='#5b3b20',L='#9a6b3f',g=nuWreck;
@@ -5062,9 +5062,11 @@ const nuTouch=(x,z)=>s.huts.some(w=>isW(w)&&Math.hypot(w.x-x,w.z-z)<2.9),nuStone
 let nuSpotKey='',nuSpot=null;function nuWallSpot(){const key=s.hub+'|'+s.huts.length;if(key===nuSpotKey)return nuSpot;nuSpotKey=key;nuSpot=null;let best=1e9;const gx=Math.round(s.hub[0]/2)*2,gz=Math.round(s.hub[1]/2)*2,ok=(x,z)=>{const c=cellState('sandwall',x,z);return!c.bad&&!c.old&&Math.hypot(x-s.hub[0],z-s.hub[1])<radius()};
 for(let a=-16;a<=16;a+=2)for(let b=-16;b<=16;b+=2)for(const [dx,dz] of [[2,0],[0,2]]){const x=gx+a,z=gz+b,C=[0,1,2,3].map(i=>[x+dx*i,z+dz*i]),mx=x+dx*1.5-s.hub[0],mz=z+dz*1.5-s.hub[1];if(dx?Math.abs(mz)<=Math.abs(mx):Math.abs(mx)<=Math.abs(mz))continue;const d=Math.hypot(mx,mz);if(d<6||d>=best||!C.every(c=>ok(...c)))continue;const t=[[x-dx,z-dz],[x+dx*4,z+dz*4]].find(q=>!spotWhy('sandtower',...q));if(!t)continue;best=d;nuSpot=C}return nuSpot}
 function nuWallAim(){const st=nuStoneWall(),W=st?'wall':'sandwall',TW=st?'tower':'sandtower',walls=s.huts.filter(isW),lost=walls.length>0;
-if(isLineTool()&&tool!=='road'){const ok=nuFind($('dock'),t=>/^✔ Build/.test(t));if(draft&&draft.stretches.length&&!drawing){if(ok)return{at:ok,say:'Nice wall. Tap Build.'};const u=nuFind($('dock'),t=>/^↶/.test(t));return{at:u,say:'That did not work. Undo it and draw a short one.'}}
+if(isLineTool()&&tool!=='road'){const ok=nuFind($('dock'),t=>/^✔/.test(t));if(draft&&draft.stretches.length&&!drawing){if(ok)return{at:ok,say:'Nice wall. Tap Build.'};const u=nuFind($('dock'),t=>/^↶/.test(t));return{at:u,say:'That did not work. Undo it and draw a short one.'}}
 const S=nuWallSpot();if(!S)return{say:'Drag on the ground to draw a short wall.'};const t=drawing?1:Math.min(1,(performance.now()%2200)/1500),x=S[0][0]+(S[3][0]-S[0][0])*t,z=S[0][1]+(S[3][1]-S[0][1])*t,at=[x,H(x,z)+.3,z];at.key='wall'+S[0];return{at,say:'Put your finger down and drag, like the hand.'}}
-if(!lost){const c={...B[W].c};for(const r in c)c[r]*=4;if(!can(c))return nuGoods(c);if(wk==='build')return wtab!=='war'?{at:nuFind(win,t=>t.includes('War')),say:'Tap War.'}:{at:nuCardBtn(B[W].n,t=>t==='Build'||t==='Draw'),say:st?'A stone wall. Tap Build.':'A sand wall. Tap Build.'};if(bpv)return{};if(wk)return{at:nuClose()};return{at:nuBtnOf('build'),say:'First the wall. Tap Build.'}}
+if(wp){const go=wpBar.querySelector('.go'),c=wpCost(wp.plans[wp.i].L,wp.st);return go&&!go.disabled?{at:go}:{...nuGoods(c),at:null}}
+if(!lost){const P=wpPlans()[0];if(P){const k=wpStone()&&unlocked('tower'),c=wpCost(P.L,k&&can(wpCost(P.L,true)));if(!can(c))return nuGoods(c);if(wk==='walls')return{at:nuFind(win,t=>/Build a wall/.test(t)),say:'Tap Build a wall.'};if(wk)return{at:nuClose()};return{at:nuBtnOf('walls'),say:'Open Walls. I have a plan.'}}
+const c={...B[W].c};for(const r in c)c[r]*=4;if(!can(c))return nuGoods(c);if(wk==='build')return wtab!=='war'?{at:nuFind(win,t=>t.includes('War')),say:'Tap War.'}:{at:nuCardBtn(B[W].n,t=>t==='Build'||t==='Draw'),say:st?'A stone wall. Tap Build.':'A sand wall. Tap Build.'};if(bpv)return{};if(wk)return{at:nuClose()};return{at:nuBtnOf('build'),say:'First the wall. Tap Build.'}}
 if(bpv&&bpv.k.endsWith('tower')){if(!nuTouch(bpv.x,bpv.z))return{say:'Drag the tower next to the wall, so that they touch.'}}
 const busyTower=s.huts.find(h=>h.k.endsWith('tower')&&h.build);if(busyTower)return{wait:'The tower is almost there. '+nuLeft(busyTower.build)};return{title:'Now a tower next to the wall',...nuBuildAim(bpv&&bpv.k.endsWith('tower')?bpv.k:TW)}}
 // the first people in a sand pit find a lot of sand at once: enough for the first wall, without an hour of waiting
@@ -5137,6 +5139,64 @@ const nuSel=showSel;showSel=function(){nuSel();if(!s.nu||nuDid(5)||wk!=='sel')re
 body.nustart #cams,body.nustart #stats,body.nustart #goal,body.nustart #dock{display:none!important}body.nustart #nutoast{top:auto;bottom:26px}body.field #nuother{display:none!important}
 body.nufew #stats b:nth-of-type(n+4){display:none}.nuoff{display:none!important}
 @media (prefers-reduced-motion:reduce){#nuhand svg{animation:none}}@media (max-height:520px) and (orientation:landscape){#nucard{padding:6px 14px}#nucard b{font-size:17px}#nutoast{top:96px}#settlebtn{bottom:70px}#nuother{bottom:18px}}`;document.head.append(c)}
+// ===== SUGGESTED WALLS: a see-through plan that fits the place where you live. One tap builds it, or you draw your own =====
+// On a hill: across every ramp, then the rest of the edge. On flat ground: one side after the other. Gate and tower are always part of it.
+let wp=null;const WP_GATE={wood:15,stone:10};
+const wpD=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),wpTurn=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),wpState=c=>cellState('sandwall',c.x,c.z);
+const wpSide=(x,z)=>({N:'north',E:'east',S:'south',W:'west'})[invSide(s.hub[0]+x,s.hub[1]+z)];
+// the edge of a hill from angle a to angle b, as one clean line of wall places
+function wpRim(P,a,b,r){const L=[];for(let q=a;q<=b;q+=.02){const c={x:Math.round((P[0]+Math.cos(q)*r)/2)*2,z:Math.round((P[1]+Math.sin(q)*r)/2)*2,a:q};if(!L.some(o=>o.x===c.x&&o.z===c.z))L.push(c)}
+for(let i=1;i<L.length-1;i++)if(wpD(L[i-1],L[i+1])<2.9)L.splice(i--,1);return L}
+// gate where people walk through, towers inside the line
+function wpFit(L,gateAt,every){let run=[],best=[];for(const c of L){const q=wpState(c);if(q.bad){if(run.length>best.length)best=run;run=[];continue}run.push({...c,old:q.old})}if(run.length>best.length)best=run;L=best;if(L.length<3)return null;
+let gate=-1;if(gateAt){let bd=5;for(let i=1;i<L.length-1;i++){const p=L[i-1],n=L[i+1],d=wpD(L[i],gateAt);if(!L[i].old&&(p.x===n.x||p.z===n.z)&&d<bd){bd=d;gate=i}}if(gate>=0)L[gate].t='gate'}
+if(every)for(let i=2;i<L.length-1;i+=every){if(!L[i].old)L[i].t='tower'}else{const i=[1,L.length-2,0,L.length-1].find(i=>!L[i].old&&Math.abs(i-gate)>1)??[0,L.length-1].find(i=>!L[i].old&&i!==gate);if(i!==undefined)L[i].t='tower'}return L}
+// a side that already has a wall is not offered again
+const wpHas=(L,r)=>L.filter(c=>s.huts.some(h=>(isW(h)||invTower(h))&&wpD(h,c)<r)).length>L.length*.55;
+const wpOpen=L=>L&&L.filter(c=>!c.old).length>=Math.max(2,L.length*.4)&&L.some(c=>c.t==='tower');
+function wpPlans(){const out=[],hill=hillOf(...s.hub),[hx,hz]=s.hub,most=(x,z)=>s.huts.filter(h=>!isW(h)&&!invTower(h)&&(h.x-hx)*x+(h.z-hz)*z>4).length;
+if(hill){const P=PLATEAUS.find(p=>p[0]===hill.x&&p[1]===hill.z),R=P[2],ramps=P[4],rim=(a,b,g,e)=>[1.9,2.9,1.3].map(d=>wpFit(wpRim(P,a,b,R-d),g&&{x:P[0]+Math.cos(g)*(R-d),z:P[1]+Math.sin(g)*(R-d)},e)).filter(wpOpen).sort((a,b)=>b.length-a.length)[0];
+for(const q of ramps){const L=wpHas(wpRim(P,q-.2,q+.2,R-1.9),2.3)?null:rim(q-.66,q+.66,q);if(L)out.push({L,n:'Wall across the '+wpSide(Math.cos(q)*9,Math.sin(q)*9)+' ramp',why:'There are only '+ramps.length+' ways up this hill. This is one of them.',w:most(Math.cos(q),Math.sin(q))})}
+out.sort((a,b)=>b.w-a.w);const S=ramps.map(q=>((q%6.2832)+6.2832)%6.2832).sort((a,b)=>a-b);S.forEach((q,i)=>{const e=i+1<S.length?S[i+1]:S[0]+6.2832,L=wpHas(wpRim(P,q+.7,e-.7,R-1.9),3)?null:rim(q+.6,e-.6,0,6);if(L){const m=(q+e)/2;out.push({L,n:'Wall along the '+wpSide(Math.cos(m)*9,Math.sin(m)*9)+' edge',why:'Nobody can climb up here. But your archers get a better view.',w:0})}})}
+else for(const k of INVS){const [dx,dz]=INVD[k],gx=Math.round(hx/2)*2,gz=Math.round(hz/2)*2;if(s.huts.filter(h=>isW(h)&&invWallSide(h)===k).length>=4)continue;let best=null;for(const d of [8,10,6,12]){const line=[];for(let i=-8;i<=8;i+=2)line.push({x:gx+dx*d+(dz?i:0),z:gz+dz*d+(dx?i:0)});const L=wpFit(line,{x:gx+dx*d,z:gz+dz*d});if(wpOpen(L)&&(!best||L.length>best.length+1))best=L}
+if(best&&invSpawnFree(k))out.push({L:best,n:'Wall in the '+INVN[k].toLowerCase(),why:most(dx,dz)?'Most of your huts stand on this side.':'It is flat here. They can come from every side.',w:most(dx,dz)})}
+if(!hill)out.sort((a,b)=>b.w-a.w);return out}
+const invSpawnFree=k=>{try{return invSpawn(k).length>12}catch(e){return true}};
+const wpStone=()=>unlocked('wall'),wpKinds=st=>st?['wall',unlocked('tower')?'tower':'sandtower']:['sandwall','sandtower'];
+function wpCost(L,st){const [W,TW]=wpKinds(st),c={},plus=o=>{for(const r in o)c[r]=(c[r]||0)+o[r]};for(const p of L)if(!p.old)plus(p.t==='gate'?WP_GATE:B[p.t==='tower'?TW:W].c);return c}
+// ---- the plan on the map and the bar below it ----
+const wpG=new T.Group();sc.add(wpG);const wpBar=document.createElement('div');wpBar.id='wpbar';wpBar.style.display='none';$('frame').append(wpBar);
+function wpStart(k){const plans=wpPlans();if(!plans.length)return false;if(typeof wk!=='undefined'&&wk)closeWin();fan.style.display='none';draft=null;tool=null;showDraft();const st=k==='wall'&&wpStone();wp={plans,i:0,st};wpShow(true);return true}
+function wpEnd(){wp=null;while(wpG.children.length){wpG.children[0].geometry.dispose?.();wpG.remove(wpG.children[0])}wpBar.style.display='none';document.body.classList.remove('placing')}
+function wpShow(fly){const P=wp.plans[wp.i],c=wpCost(P.L,wp.st),ok=can(c),B3=[];while(wpG.children.length){wpG.children[0].geometry.dispose?.();wpG.remove(wpG.children[0])}
+const col=ok?'#35c957':'#e9a23b';P.L.forEach((p,i)=>{if(p.old)return;const y=Math.max(0,H(p.x,p.z)),h=p.t==='tower'?4.6:p.t==='gate'?2.4:1.7,w=p.t==='tower'?1.9:1.4;B3.push([p.t==='gate'?'#ffd133':col,p.x,y+h/2,p.z,w,h,w]);if(p.t==='tower')B3.push([col,p.x,y+h+.25,p.z,2.4,.5,2.4]);const n=P.L[i+1];if(n&&!n.old)B3.push([col,(p.x+n.x)/2,(y+Math.max(0,H(n.x,n.z)))/2+.75,(p.z+n.z)/2,n.x===p.x?1.1:Math.abs(n.x-p.x),1.5,n.z===p.z?1.1:Math.abs(n.z-p.z)])});
+const m=boxMesh(B3,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.72}));m.castShadow=false;wpG.add(m);
+if(fly){const mx=P.L.reduce((a,p)=>a+p.x,0)/P.L.length,mz=P.L.reduce((a,p)=>a+p.z,0)/P.L.length;cv.clientHeight<520&&cv.clientWidth>cv.clientHeight?nxGlideTo(mx-6,mz-2):nxGlideTo((mx*2+s.hub[0])/3,(mz*2+s.hub[1])/3+4)}
+wpBar.innerHTML='';const t=we(wpBar,'div',null,'t');if(wp.plans.length>1)wbtn(t,'‹',()=>wpTurnTo(-1)).setAttribute('aria-label','Plan before');const n=we(t,'span');we(n,'b',P.n);we(n,'small',P.why);if(wp.plans.length>1)wbtn(t,'›',()=>wpTurnTo(1)).setAttribute('aria-label','Next plan');
+if(!ok)we(wpBar,'small',lack(c),'no');
+const r=we(wpBar,'div',null,'r');wbtn(r,'✖',()=>wpEnd(),'x').setAttribute('aria-label','Close');wbtn(r,'✏️ Draw my own',()=>{const k=wp.st?'wall':'sandwall';wpEnd();wpOwn(k)});const go=wbtn(r,'✔ Build · '+price(c),wpBuild,'go');go.disabled=!ok;
+if(wpStone())wbtn(wpBar,wp.st?'Use sand instead (weaker, no stone needed)':'Use stone instead (stronger)',()=>{wp.st=!wp.st;wpShow()},'alt');
+wpBar.style.display='';wpBar.style.bottom=(($('bar')?.offsetHeight||0)+14)+'px';document.body.classList.add('placing')}
+function wpTurnTo(d){wp.i=(wp.i+d+wp.plans.length)%wp.plans.length;wpShow(true)}
+function wpBuild(){const P=wp.plans[wp.i],[W,TW]=wpKinds(wp.st),c=wpCost(P.L,wp.st);if(!can(c))return wpShow();const L=P.L.filter(p=>!p.old);if(L.some(p=>wpState(p).bad)){wp.plans=wpPlans();wp.i=0;return wp.plans.length?wpShow(true):wpEnd()}
+for(const r in c)s.res[r]-=c[r];for(const p of L){const h={k:p.t==='gate'?'gatewall':p.t==='tower'?TW:W,x:p.x,z:p.z,n:0,l:1};if(p.t==='gate'){h.gp=0;h.small=1}s.huts.push(h);place(h.k,h.x,h.z)}
+wpEnd();invKey='';sfx('build');save();ui();say('The wall stands. Now it needs archers.')}
+// drawing by hand, as before; the tower can come along
+function wpOwn(k){tool=k;menu=null;draft=null;ui();say('Drag on the ground to draw the wall. Or tap where it starts and where it ends.')}
+const wpDraft=showDraft;showDraft=function(){wpDraft();if(!draft||draft.k==='road'||drawing)return;const {good}=plan(),TW=draft.k==='wall'&&unlocked('tower')?'tower':'sandtower';if(good.length<2||good.some(c=>s.huts.some(h=>invTower(h)&&wpD(h,c)<2.9)))return;
+const ok=$('msg').querySelectorAll('button'),old=[...ok].find(b=>/^✔ Build/.test(b.textContent)),c={};for(const r in B[draft.k].c)c[r]=(c[r]||0)+B[draft.k].c[r]*(good.length-1);for(const r in B[TW].c)c[r]=(c[r]||0)+B[TW].c[r];if(!can(c))return;if(old)old.textContent='✔ Wall only';
+const b=document.createElement('button');b.className='wpt';b.textContent='✔ Build with a tower · '+price(c);b.onclick=()=>{const g=plan().good;if(g.length<2||!can(c))return showDraft();const k=draft.k;for(const r in c)s.res[r]-=c[r];const at=g.length>3?1:0;g.forEach((p,i)=>{const t=i===at?TW:k;s.huts.push({k:t,x:p.x,z:p.z,n:0,l:1});place(t,p.x,p.z)});draft=null;tool=null;showDraft();invKey='';sfx('build');save();ui();say('The wall stands, with a way up.')};$('msg').insertBefore(b,old||null)};
+// every way to a wall starts with the plan
+const wpDrawBuild=DRAW.build;DRAW.build=function(){wpDrawBuild();if(wtab!=='war')return;for(const c of win.querySelectorAll('.card')){const n=c.querySelector('b')?.textContent||'',k=n.startsWith(B.sandwall.n)?'sandwall':n.startsWith(B.wall.n)?'wall':'';if(!k)continue;const b=[...c.querySelectorAll('button')].find(b=>b.textContent==='Build');if(b)b.onclick=()=>{if(!wpStart(k)){closeWin();wpOwn(k)}}}};
+const wpDrawWalls=DRAW.walls;DRAW.walls=function(){wpDrawWalls();const b=[...win.querySelectorAll('button')].find(b=>/Build walls and towers/.test(b.textContent));if(b){b.textContent='🧱 Build a wall';b.classList.add('go');const go=()=>{const k=wpStone()&&unlocked('tower')?'wall':'sandwall';if(!wpStart(k)){closeWin();wpOwn(k)}};b.onclick=go;const o=wbtn(win,'🔨 Single towers and gates',()=>{wtab='war';openWin('build')});b.after(o)}};
+const wpTap=tap;tap=function(x,z){if(wp)return;wpTap(x,z)};
+const wpDress=dressUp;dressUp=function(){if(wp&&(war||wk||tool||moving||!s.hub))wpEnd();wpDress();if(wp&&wpG.children[0])wpG.children[0].material.opacity=.62+.14*Math.sin(performance.now()/300)};
+globalThis.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&wp)wpEnd()});
+{const c=document.createElement('style');c.textContent=`
+#wpbar{position:absolute;left:8px;right:8px;max-width:480px;margin:auto;z-index:18;background:var(--bg);border:3px solid var(--edge);border-radius:16px;padding:10px;box-shadow:0 10px 30px #0008;text-align:center}
+#wpbar .t{display:flex;align-items:center;gap:8px}#wpbar .t span{flex:1}#wpbar .t b{display:block;font-size:17px}#wpbar small{display:block;font-size:13px}#wpbar .t button{width:46px;min-height:46px;font-size:24px;margin:0;padding:0}#wpbar .no{color:#c0261b;font-weight:800;margin-top:4px}
+#wpbar .r{display:flex;gap:8px;margin-top:8px}#wpbar .r button{flex:1;min-height:52px;font-size:14px;margin:0;padding:4px 6px}#wpbar .r .x{flex:0 0 46px}#wpbar .r .go{flex:1.5;background:var(--hi);color:var(--on);font-size:15px}#wpbar .r .go:disabled{opacity:.45}#wpbar .alt{width:100%;margin:8px 0 0;min-height:38px;font-size:13px}#msg .wpt{background:var(--hi);color:var(--on)}
+body.field #wpbar{display:none!important}@media (max-height:520px) and (orientation:landscape){#wpbar{padding:8px;left:8px;right:auto;margin:0;width:310px}#wpbar .r button{font-size:13px}#wpbar .r .go{font-size:13px}#wpbar .r{margin-top:5px}#wpbar .r button{min-height:42px}}`;document.head.append(c)}
 scout.position.set(s.pos[0],0,s.pos[1]);
 if(s.hub){scout.visible=false;place('hub',...s.hub);s.huts.forEach(h=>{place(h.k,h.x,h.z);if(h.a!==undefined)meshes[meshes.length-1].rotation.y=h.a})}
 if(broken)setTimeout(()=>say('Your saved city could not be read. It is still there, and nothing will be saved over it.'));find();ui();say(s.hub?'There you are! Nothing burned down.':'Tap the sand to walk.');
