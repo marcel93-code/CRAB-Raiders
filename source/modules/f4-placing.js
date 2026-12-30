@@ -1,4 +1,4 @@
-// ===== PLACING A BUILDING: a red see-through preview first. Move it, then build or cancel. (Walls and roads keep their own drawing.) =====
+// ===== PLACING A BUILDING: a see-through preview first, green where it can stand and red where it cannot. Move it, then build or cancel. (Walls and roads keep their own drawing.) =====
 let bpv=null,spotKey='',bpGrab=null;const spotG=new T.Group(),spotRing=new T.Mesh(new T.RingGeometry(1.75,2.1,40),new T.MeshBasicMaterial({color:'#35c957',transparent:true,opacity:.9,side:T.DoubleSide,depthTest:false})),
 redMat=new T.MeshLambertMaterial({color:'#ff3322',emissive:'#4a0500',transparent:true,opacity:.85,side:T.DoubleSide}),spotModel={};spotRing.rotation.x=-1.571;spotRing.renderOrder=5;spotG.visible=false;sc.add(spotG);spotG.add(spotRing);
 const placeBar=document.createElement('div');placeBar.id='placebar';placeBar.style.display='none';$('frame').append(placeBar);
@@ -24,10 +24,10 @@ const [x,z]=best||spotSnap(k,ox,oz);bpv={k,x,z}}
 if(me)pendRot=me.r||0;else if(COASTAL(k))pendRot=0;if(Math.hypot(bpv.x-cx,bpv.z-cz)>4){cx=bpv.x;cz=bpv.z;look()}say('');if(typeof wk!=='undefined'&&wk)closeWin();spotDraw()}
 function spotModelOf(k){if(spotModel[k])return spotModel[k];const g=building(k);sc.remove(g);g.traverse(o=>{if(o.isMesh){o.material=redMat;o.castShadow=false}});return spotModel[k]=g}
 function spotDraw(note){const {k,me}=bpv;for(const c of spotG.children.slice())if(c!==spotRing)spotG.remove(c);const g=spotModelOf(k),y=Math.max(0,H(bpv.x,bpv.z));g.position.set(0,0,0);g.rotation.y=COASTAL(k)?pendRot:me&&me.a||0;spotG.add(g);
-spotG.position.set(bpv.x,y,bpv.z);spotRing.position.y=.12;spotG.visible=true;const same=me&&Math.hypot(me.x-bpv.x,me.z-bpv.z)<.3&&(!COASTAL(k)||(me.r||0)===pendRot),stop=spotStop(k,me),bad=spotWhy(k,bpv.x,bpv.z,me)||note||'';spotRing.material.color.set(bad?'#e0392b':'#35c957');
+spotG.position.set(bpv.x,y,bpv.z);spotRing.position.y=.12;spotG.visible=true;const same=me&&Math.hypot(me.x-bpv.x,me.z-bpv.z)<.3&&(!COASTAL(k)||(me.r||0)===pendRot),stop=spotStop(k,me),bad=spotWhy(k,bpv.x,bpv.z,me)||note||'';spotRing.material.color.set(bad||stop?'#e0392b':'#35c957');/* the whole building shows it: green = you can build here, red = not here */redMat.color.set(bad||stop?'#ff3322':'#14c443');redMat.emissive.set(bad||stop?'#4a0500':'#033a0c');
 if(k==='fish')for(let t=1.6,L=pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4;t<=L;t+=1){const m=add(spotG,'box','#ff3322',Math.sin(pendRot)*t,.35-Math.max(0,y)*.5,Math.cos(pendRot)*t,1,.18,.9);m.rotation.y=pendRot;m.material=redMat;m.castShadow=false}
 if(COASTAL(k)){const L=k==='fish'?pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4:3;add(spotG,'cone','#fff',Math.sin(pendRot)*L,1.2,Math.cos(pendRot)*L,.8,1.2)}
-placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the red building to its new place.':'✅ Good spot. Or drag the red building somewhere else.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
+placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the building to a green place.':'✅ Good spot. You can also drag it to another green place.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
 const btn=(n,f,c)=>{const e=document.createElement('button');e.textContent=n;e.onclick=f;if(c)e.className=c;row.append(e);return e};
 btn('✖ Cancel',spotCancel);if(COASTAL(k))btn('⟳ Turn',()=>{pendRot=(pendRot+Math.PI/4)%(Math.PI*2);spotDraw()});
 const cost=price(me?halfOf(me):B[k].c),ok=btn((me?'✔ Move here':'✔ Build here')+(cost?' ('+cost+')':''),spotBuild,'go');ok.disabled=!!(bad||stop||same);
@@ -41,7 +41,7 @@ const spotTap=tap,spotMove=moveBuilding;
 tap=function(x,z){if(bpv){[bpv.x,bpv.z]=spotSnap(bpv.k,x,z);return spotDraw()}return spotTap(x,z)};
 // start and stop together with the chosen building
 const spotDress=dressUp;dressUp=function(){const me=!war&&s.hub&&!tool&&moving&&s.huts.includes(moving)&&!isW(moving)?moving:null,k=!war&&s.hub&&tool&&!isLineTool()?tool:me?me.k:null;
-if(!k){if(bpv)spotEnd()}else if(!bpv||bpv.k!==k||(bpv.me||null)!==me)spotStart(k,me);spotDress();if(bpv)redMat.opacity=.84+.1*Math.sin(performance.now()/260)};
+if(!k){if(bpv)spotEnd()}else if(!bpv||bpv.k!==k||(bpv.me||null)!==me)spotStart(k,me);spotDress();if(bpv)redMat.opacity=.93+.07*Math.sin(performance.now()/260)};
 // drag the red building with a finger or the mouse; dragging anywhere else moves the map
 const spDown=cv.onpointerdown,spMove=cv.onpointermove,spUp=cv.onpointerup,spCancel=cv.onpointercancel;
 const spotAt=e=>{const q=cv.getBoundingClientRect(),v=new T.Vector3(bpv.x,Math.max(0,H(bpv.x,bpv.z))+1,bpv.z).project(cam);return[q.left+(v.x+1)/2*q.width,q.top+(1-v.y)/2*q.height]};

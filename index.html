@@ -3721,7 +3721,7 @@ globalThis.addEventListener?.('pointerdown',e=>{if(e.isPrimary)freshHands()},tru
 globalThis.addEventListener?.('touchstart',e=>{if(e.touches.length===1&&touches.size>1){const [id,q]=[...touches].pop();touches.clear();touches.set(id,q);pinch=null;if(!war)down={x:q[0],y:q[1],px:q[0],py:q[1]}}},{capture:true,passive:true});
 globalThis.addEventListener?.('touchend',e=>{if(!e.touches.length)setTimeout(()=>{touches.clear();pinch=null},0)},{capture:true,passive:true});
 globalThis.addEventListener?.('blur',freshHands);document.addEventListener?.('visibilitychange',()=>{if(document.hidden)freshHands()});
-// ===== PLACING A BUILDING: a red see-through preview first. Move it, then build or cancel. (Walls and roads keep their own drawing.) =====
+// ===== PLACING A BUILDING: a see-through preview first, green where it can stand and red where it cannot. Move it, then build or cancel. (Walls and roads keep their own drawing.) =====
 let bpv=null,spotKey='',bpGrab=null;const spotG=new T.Group(),spotRing=new T.Mesh(new T.RingGeometry(1.75,2.1,40),new T.MeshBasicMaterial({color:'#35c957',transparent:true,opacity:.9,side:T.DoubleSide,depthTest:false})),
 redMat=new T.MeshLambertMaterial({color:'#ff3322',emissive:'#4a0500',transparent:true,opacity:.85,side:T.DoubleSide}),spotModel={};spotRing.rotation.x=-1.571;spotRing.renderOrder=5;spotG.visible=false;sc.add(spotG);spotG.add(spotRing);
 const placeBar=document.createElement('div');placeBar.id='placebar';placeBar.style.display='none';$('frame').append(placeBar);
@@ -3747,10 +3747,10 @@ const [x,z]=best||spotSnap(k,ox,oz);bpv={k,x,z}}
 if(me)pendRot=me.r||0;else if(COASTAL(k))pendRot=0;if(Math.hypot(bpv.x-cx,bpv.z-cz)>4){cx=bpv.x;cz=bpv.z;look()}say('');if(typeof wk!=='undefined'&&wk)closeWin();spotDraw()}
 function spotModelOf(k){if(spotModel[k])return spotModel[k];const g=building(k);sc.remove(g);g.traverse(o=>{if(o.isMesh){o.material=redMat;o.castShadow=false}});return spotModel[k]=g}
 function spotDraw(note){const {k,me}=bpv;for(const c of spotG.children.slice())if(c!==spotRing)spotG.remove(c);const g=spotModelOf(k),y=Math.max(0,H(bpv.x,bpv.z));g.position.set(0,0,0);g.rotation.y=COASTAL(k)?pendRot:me&&me.a||0;spotG.add(g);
-spotG.position.set(bpv.x,y,bpv.z);spotRing.position.y=.12;spotG.visible=true;const same=me&&Math.hypot(me.x-bpv.x,me.z-bpv.z)<.3&&(!COASTAL(k)||(me.r||0)===pendRot),stop=spotStop(k,me),bad=spotWhy(k,bpv.x,bpv.z,me)||note||'';spotRing.material.color.set(bad?'#e0392b':'#35c957');
+spotG.position.set(bpv.x,y,bpv.z);spotRing.position.y=.12;spotG.visible=true;const same=me&&Math.hypot(me.x-bpv.x,me.z-bpv.z)<.3&&(!COASTAL(k)||(me.r||0)===pendRot),stop=spotStop(k,me),bad=spotWhy(k,bpv.x,bpv.z,me)||note||'';spotRing.material.color.set(bad||stop?'#e0392b':'#35c957');/* the whole building shows it: green = you can build here, red = not here */redMat.color.set(bad||stop?'#ff3322':'#14c443');redMat.emissive.set(bad||stop?'#4a0500':'#033a0c');
 if(k==='fish')for(let t=1.6,L=pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4;t<=L;t+=1){const m=add(spotG,'box','#ff3322',Math.sin(pendRot)*t,.35-Math.max(0,y)*.5,Math.cos(pendRot)*t,1,.18,.9);m.rotation.y=pendRot;m.material=redMat;m.castShadow=false}
 if(COASTAL(k)){const L=k==='fish'?pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4:3;add(spotG,'cone','#fff',Math.sin(pendRot)*L,1.2,Math.cos(pendRot)*L,.8,1.2)}
-placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the red building to its new place.':'✅ Good spot. Or drag the red building somewhere else.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
+placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the building to a green place.':'✅ Good spot. You can also drag it to another green place.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
 const btn=(n,f,c)=>{const e=document.createElement('button');e.textContent=n;e.onclick=f;if(c)e.className=c;row.append(e);return e};
 btn('✖ Cancel',spotCancel);if(COASTAL(k))btn('⟳ Turn',()=>{pendRot=(pendRot+Math.PI/4)%(Math.PI*2);spotDraw()});
 const cost=price(me?halfOf(me):B[k].c),ok=btn((me?'✔ Move here':'✔ Build here')+(cost?' ('+cost+')':''),spotBuild,'go');ok.disabled=!!(bad||stop||same);
@@ -3764,7 +3764,7 @@ const spotTap=tap,spotMove=moveBuilding;
 tap=function(x,z){if(bpv){[bpv.x,bpv.z]=spotSnap(bpv.k,x,z);return spotDraw()}return spotTap(x,z)};
 // start and stop together with the chosen building
 const spotDress=dressUp;dressUp=function(){const me=!war&&s.hub&&!tool&&moving&&s.huts.includes(moving)&&!isW(moving)?moving:null,k=!war&&s.hub&&tool&&!isLineTool()?tool:me?me.k:null;
-if(!k){if(bpv)spotEnd()}else if(!bpv||bpv.k!==k||(bpv.me||null)!==me)spotStart(k,me);spotDress();if(bpv)redMat.opacity=.84+.1*Math.sin(performance.now()/260)};
+if(!k){if(bpv)spotEnd()}else if(!bpv||bpv.k!==k||(bpv.me||null)!==me)spotStart(k,me);spotDress();if(bpv)redMat.opacity=.93+.07*Math.sin(performance.now()/260)};
 // drag the red building with a finger or the mouse; dragging anywhere else moves the map
 const spDown=cv.onpointerdown,spMove=cv.onpointermove,spUp=cv.onpointerup,spCancel=cv.onpointercancel;
 const spotAt=e=>{const q=cv.getBoundingClientRect(),v=new T.Vector3(bpv.x,Math.max(0,H(bpv.x,bpv.z))+1,bpv.z).project(cam);return[q.left+(v.x+1)/2*q.width,q.top+(1-v.y)/2*q.height]};
@@ -5283,6 +5283,35 @@ const rgArmy=DRAW.army;DRAW.army=function(){rgArmy();if(!INVS.some(k=>invCap(k))
 if(rgStepped&&!hillMoved)setTimeout(()=>say(rgStepped===1?'One building made room for the wall.':rgStepped+' buildings made room for the wall.'),900);
 if(hillMoved)setTimeout(()=>celebrate('We moved!','The sea came closer, so we carried the whole city up on '+hillMoved.hill.n+'. Every building came along. '+(hillMoved.gone?'Your old walls are paid back in full. Now you can build one big castle wall: 🏰, Build, War, Walls.':'Up here you can build a castle wall: 🏰, Build, War, Walls.'),Object.entries(hillMoved.back).map(([r,n])=>'+'+Math.round(n)+' '+r)),700);
 {const c=document.createElement('style');c.textContent='#msg .wpt{background:var(--hi);color:var(--on)}#rgcard .card,#win .whead+div .card{border-width:3px}';document.head.append(c)}
+// ===== WHERE CAN I BUILD? While you place a building, free ground is painted green and blocked ground is red with stripes. =====
+// The ground around the building is checked in small steps (spotWhy), a few milliseconds per frame. The paint is a second skin on the hills.
+const FG={N:84,step:.5,rim:1.35,key:'',job:null,ok:null,x:0,z:0},fgData=new Uint8Array(FG.N*FG.N*4),fgTex=new T.DataTexture(fgData,FG.N,FG.N,T.RGBAFormat);fgTex.magFilter=fgTex.minFilter=T.LinearFilter;
+const fgSkin=new T.Mesh(terraGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,uniforms:{t:{value:fgTex},at:{value:new T.Vector2()},size:{value:FG.N*FG.step},show:{value:0}},
+vertexShader:'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+// r = distance to the nearest free place (4 units = 1), g = how strongly blocked ground is marked
+fragmentShader:'uniform sampler2D t;uniform vec2 at;uniform float size,show;varying vec2 p;void main(){vec2 u=(p-at)/size;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)discard;vec4 c=texture2D(t,u);float d=c.r*4.;'+
+'float free=1.-smoothstep(1.28,1.36,d),line=smoothstep(1.12,1.2,d)*(1.-smoothstep(1.4,1.48,d)),s=smoothstep(-.15,.15,sin((p.x+p.y)*4.4));'+
+'vec4 bad=vec4(.8,.08,.06,mix(.24,.6,s)*c.g),good=vec4(.5,1.,.5,.62),o=mix(bad,good,free);o=mix(o,vec4(1.,1.,1.,.95),line);gl_FragColor=vec4(o.rgb,o.a*show);}'}));
+fgSkin.frustumCulled=false;fgSkin.visible=false;fgSkin.renderOrder=1;sc.add(fgSkin);
+const fgCell=(i,j)=>[FG.x+(i+.5)*FG.step,FG.z+(j+.5)*FG.step];
+function fgStart(){const {k,me,x,z}=bpv,half=FG.N*FG.step/2,P=PLATEAUS.find(P=>hillD(P,x,z)<P[2]+2),far=Math.abs(x-FG.x-half)>half-7||Math.abs(z-FG.z-half)>half-7,
+key=[k,me?s.huts.indexOf(me):'',COASTAL(k)?pendRot:'',s.huts.length,PLATEAUS.indexOf(P)].join();if(key===FG.key&&(P||!far))return;
+if(!key.startsWith(k+',')||!FG.key.startsWith(k+','))fgSkin.material.uniforms.show.value=0;FG.key=key;const m=P||[x,z];FG.job={x:m[0]-half,z:m[1]-half,n:0,ok:new Uint8Array(FG.N*FG.N),k,me,P}}
+function fgStep(){const J=FG.job,N=FG.N;if(!J)return;const end=performance.now()+7,ox=FG.x,oz=FG.z;FG.x=J.x;FG.z=J.z;
+while(J.n<N*N&&performance.now()<end)for(let q=0;q<24&&J.n<N*N;q++,J.n++){const [x,z]=fgCell(J.n%N,J.n/N|0);J.ok[J.n]=spotWhy(J.k,x,z,J.me)?0:1}
+if(J.n<N*N){FG.x=ox;FG.z=oz;return}
+FG.job=null;FG.ok=J.ok;for(let j=0;j<N;j++)for(let i=0;i<N;i++){let b=64;for(let v=-7;v<=7;v++)for(let u=-7;u<=7;u++){const a=i+u,c=j+v;if(a>=0&&c>=0&&a<N&&c<N&&J.ok[c*N+a])b=Math.min(b,u*u+v*v)}
+const [x,z]=fgCell(i,j),e=Math.min(1,Math.min(i,j,N-1-i,N-1-j)/8),near=J.P?Math.max(0,Math.min(1,(J.P[2]+1.6-hillD(J.P,x,z))/1)):.0,o=(j*N+i)*4;fgData[o]=Math.min(255,Math.sqrt(b)*FG.step/4*255);fgData[o+1]=255*Math.max(near,z<coast(x)-1?.45*e:0);fgData[o+3]=255}
+fgTex.needsUpdate=true;fgSkin.material.uniforms.at.value.set(FG.x,FG.z)}
+// a finger is not exact: a place just next to the green slides onto it
+function fgSlide(){if(!FG.ok||FG.job||!bpv||COASTAL(bpv.k)||bpv.k==='harbour'||bpv.k.endsWith('tower')||!spotWhy(bpv.k,bpv.x,bpv.z,bpv.me))return;const N=FG.N,i0=Math.floor((bpv.x-FG.x)/FG.step),j0=Math.floor((bpv.z-FG.z)/FG.step);let best=1.5,at=null;
+for(let j=j0-3;j<=j0+3;j++)for(let i=i0-3;i<=i0+3;i++)if(i>=0&&j>=0&&i<N&&j<N&&FG.ok[j*N+i]){const p=fgCell(i,j),d=Math.hypot(p[0]-bpv.x,p[1]-bpv.z);if(d<best&&!spotWhy(bpv.k,...p,bpv.me)){best=d;at=p}}
+if(at)[bpv.x,bpv.z]=at}
+// the building you place is drawn last and never hides behind another house or the wall
+const fgTop=new T.Mesh(geo.box,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,transparent:true}));fgTop.scale.setScalar(.01);fgTop.renderOrder=7;fgTop.frustumCulled=false;fgTop.onBeforeRender=()=>{R.state.buffers.depth.setMask(true);R.clearDepth()};sc.add(fgTop);fgTop.visible=false;spotRing.renderOrder=8;
+const fgDraw=spotDraw;spotDraw=function(note){fgStart();if(!note)fgSlide();fgDraw(note);spotG.traverse(o=>{if(o.isMesh&&o!==spotRing)o.renderOrder=9});fgTop.visible=true};
+const fgEnd=spotEnd;spotEnd=function(){fgEnd();FG.key='';FG.job=null;FG.ok=null;fgSkin.visible=fgTop.visible=false;fgSkin.material.uniforms.show.value=0};
+const fgDress=dressUp;dressUp=function(){fgDress();if(bpv&&!war){if(FG.job)fgStep();const u=fgSkin.material.uniforms.show;if(FG.ok)u.value=Math.min(1,u.value+.08);fgSkin.visible=u.value>0}else if(fgSkin.visible||fgTop.visible)fgSkin.visible=fgTop.visible=false};
 scout.position.set(s.pos[0],0,s.pos[1]);
 if(s.hub){scout.visible=false;place('hub',...s.hub);s.huts.forEach(h=>{place(h.k,h.x,h.z);if(h.a!==undefined)meshes[meshes.length-1].rotation.y=h.a})}
 if(broken)setTimeout(()=>say('Your saved city could not be read. It is still there, and nothing will be saved over it.'));find();ui();say(s.hub?'There you are! Nothing burned down.':'Tap the sand to walk.');
