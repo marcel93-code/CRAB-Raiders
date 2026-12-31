@@ -13,7 +13,7 @@ const who=selName();say(who+': '+(type==='form'?'forming '+F2.forms[a].n.toLower
 const nearest=(list,x,z,r)=>{let best=null;for(const u of list){if(u.hp<=0)continue;const d=hyp(u.m.position.x-x,u.m.position.z-z);if(d<r){r=d;best=u}}return best};
 function pickSquad(u){war.pick=u;war.pickAll=true;say(sqName(u.sq||u.k)+' selected. Tap where the squad should stand.')}
 function f2Tap(q){if(!q||war.over)return;const {x,z}=q,own=nearest(war.mine.filter(u=>u!==war.god&&!u.magic),x,z,1.5),foe=nearest(war.foes,x,z,1.8);
-if(!war.started){const p=war.pick,[hx,hz]=war.heroAt,zoneOK=(a,b)=>!war.grid.own[cell(a,b)]&&(war.defend?Math.abs(a)<=17&&Math.abs(b)<=17:Math.abs(a)<=18&&b>=6&&b<=21);
+if(!war.started){const p=war.pick,[hx,hz]=war.heroAt,zoneOK=(a,b)=>!war.grid.own[cell(a,b)]&&(war.defend?Math.abs(a)<=34&&Math.abs(b)<=34&&!raidClose(a,b):Math.abs(a)<=18&&b>=6&&b<=21);
 // before the battle: the first tap takes a whole squad, a second tap on it takes only that soldier
 if(!p){if(war.heroM&&hyp(hx-x,hz-z)<1.4){war.pick='hero';say('Hero selected. Tap a spot.')}else if(own)pickSquad(own);else say('Tap one of your squads first.');return warUI()}
 if(p==='hero'){if(!zoneOK(x,z))return say('That is too close to them. Stay on your side.');war.heroAt=[x,z];war.pick=null;showHero2();say('Hero placed.');return warUI()}

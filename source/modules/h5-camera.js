@@ -6,8 +6,8 @@ const camS={x:0,z:0,d:60,p:1,y:0,o:0,lx:0,lz:0};let camT=0,camCut=true,camTr=nul
 // how much of the screen is covered at the top and at the bottom, as a share of its height: set by the panel
 const camPad={top:.07,bottom:.24};
 // the smallest distance from which the complete battlefield fits into the free part of the screen
-const camFitC={k:''};function camFit(){const y=camS.y,asp=cam2.aspect||1,k=[Math.round(y*24),asp.toFixed(2),camPad.top.toFixed(2),camPad.bottom.toFixed(2)].join();if(camFitC.k===k)return camFitC;const p=1.1,th=Math.tan(25*Math.PI/180),/* room for the banners above the last row */h=Math.max(.35,1-camPad.top-camPad.bottom-58/(tagSz[1]||700)),w=.97,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p);let best=1e9,bs=0;
-for(let s0=-8;s0<=8;s0++){let d=0;for(const [a,b] of [[-24,-23],[24,-23],[-24,22.5],[24,22.5]]){const x=a-sy*s0,z=b-cy*s0,f=-(x*sy*cp+z*cy*cp);d=Math.max(d,Math.abs(x*cy-z*sy)/(th*asp*w)-f,Math.abs(-x*sy*sp-z*cy*sp)/(th*h)-f)}if(d<best){best=d;bs=s0}}
+const camFitC={k:''};function camFit(){const y=camS.y,asp=cam2.aspect||1,k=[Math.round(y*24),asp.toFixed(2),camPad.top.toFixed(2),camPad.bottom.toFixed(2),F2.x].join();if(camFitC.k===k)return camFitC;const p=1.1,th=Math.tan(25*Math.PI/180),/* room for the banners above the last row */h=Math.max(.35,1-camPad.top-camPad.bottom-58/(tagSz[1]||700)),w=.97,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p);let best=1e9,bs=0;
+for(let s0=-8;s0<=8;s0++){let d=0;for(const [a,b] of (F2.x>24?[[-34,-34],[34,-34],[-34,34],[34,34]]:[[-24,-23],[24,-23],[-24,22.5],[24,22.5]])){const x=a-sy*s0,z=b-cy*s0,f=-(x*sy*cp+z*cy*cp);d=Math.max(d,Math.abs(x*cy-z*sy)/(th*asp*w)-f,Math.abs(-x*sy*sp-z*cy*sp)/(th*h)-f)}if(d<best){best=d;bs=s0}}
 camFitC.k=k;camFitC.d=Math.min(140,best);camFitC.s=bs;return camFitC}
 const camC=()=>war.cam||(war.cam={x:0,z:0,d:1e9});
 // ---- Changing the mode: the fight, the orders and the enemy go on; only camera and buttons change ----

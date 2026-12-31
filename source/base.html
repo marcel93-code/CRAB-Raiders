@@ -571,7 +571,7 @@ function reward(){s.shards=(s.shards||0)+1;s.shardWins=1;const n=(s.wins=(s.wins
 const troopBase=troop;troop=function(k,foe,x,z,boost){const u=troopBase(k,foe,x,z,boost);if(!foe){let m=1+.05*(s.vet||0);
 if((k==='smith'&&has2('smith','a'))||(k==='spear'&&has2('smith','b'))||(k==='archery'&&has2('archery','a')))m*=1.2;u.d*=m;u.hp*=m;if(k==='stable'&&has2('stable','a'))u.hp*=1.25;u.max=u.hp;if(k==='archery'&&has2('archery','b'))u.r+=3;if(k==='stable'&&has2('stable','b'))u.v*=1.25}return u};
 // Path finding on a 1-step grid: walls, towers and the keep block; your own gate lets your troops through.
-const G=24,W=2*G+1,cell=(x,z)=>(Math.max(0,Math.min(W-1,Math.round(z)+G)))*W+Math.max(0,Math.min(W-1,Math.round(x)+G));
+const G=39,W=2*G+1,cell=(x,z)=>(Math.max(0,Math.min(W-1,Math.round(z)+G)))*W+Math.max(0,Math.min(W-1,Math.round(x)+G));
 let grids={},gridAt=0;
 function blockers(u){return war.defend?war.own.filter(o=>o.hp>0&&solid(o)&&!(o.k==='gatewall'&&!u.foe)):u.foe?[]:war.foes.filter(o=>o.hp>0&&solid(o))}
 function grid(u){const key=u.foe?'f':'m';if(performance.now()-gridAt>500){grids={};gridAt=performance.now()}if(grids[key])return grids[key];const g=new Uint8Array(W*W);for(const o of blockers(u)){const p=o.m.position,r=o.k==='castle'||o.k==='hall'?2:1.2;for(let x=Math.ceil(p.x-r);x<=p.x+r;x++)for(let z=Math.ceil(p.z-r);z<=p.z+r;z++)if(Math.hypot(x-p.x,z-p.z)<=r&&Math.abs(x)<=G&&Math.abs(z)<=G)g[cell(x,z)]=1}return grids[key]=g}
