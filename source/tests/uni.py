@@ -1,0 +1,11 @@
+# the university window, live scholars and the altar without villagers: python3 uni.py phone|wide
+from lib import *
+a=sys.argv[1] if len(sys.argv)>1 else 'phone'; W,H=(390,740) if a=='phone' else (780,360)
+g=Game(w=W,h=H,touch=True); J=g.js; g.step(3,render=False); n=[0]
+def pic(): g.step(2); g.page('u_%s%d.png'%(a,n[0])); n[0]+=1
+J("scene&&scene.remove();scene=null;s.intro=1;s.hub=[3,-3];s.sea=1;s.chest=new Date().toDateString();s.guide={done:[],off:true};s.stars={fish:1};s.res={wood:300,food:300,stone:300,gold:400};s.crabs=4;s.hl=2;place('hub',3,-3);for(const [k,x,z,l,m] of [['altar',9,2,1,0],['school',4,6,1,0]]){s.huts.push({k,x,z,n:m,l});place(k,x,z)}save()"); g.step(30)
+J("select(4,6)"); g.step(3); pic(); print('open',J("return [uni.style.display,uni.querySelector('.uscho').innerText,idle(),slotsOf(s.huts[0]),stays(s.huts[0])]"))
+J("uni.querySelector('[data-res=tools] button').click()"); g.step(3); t0=J("return s.study.tools-Date.now()"); J("uni.querySelectorAll('.sq')[1].click()"); J("uni.querySelectorAll('.sq')[1].click()"); g.step(3); t1=J("return s.study.tools-Date.now()"); print('two scholars',round(t0/t1,3),'expected 1.3',J("return [scholars(),idle()]")); J("uni.scrollTop=0"); pic()
+J("uni.querySelectorAll('.sq')[0].click();uni.querySelectorAll('.sq')[0].click()"); g.step(3); print('back',round(J("return s.study.tools-Date.now()")/t0,3)); J("for(let i=0;i<4;i++)moveScholar(1);uniKey='';drawUni()"); print('full',J("return [scholars(),uniMsg]")); g.step(3); J("uni.scrollTop=420"); pic(); J("s.study.tools=Date.now()-1"); [ (time.sleep(.3),g.step(10)) for _ in range(8) ]; print('done',J("return [lvl('tools'),s.study]")); J("s.uniHow=0;s.clevel=6;uniMsg='';uniKey='';drawUni();uni.scrollTop=0"); pic(); print('tip',J("return resTip()"))
+J("stories.length=0" if J("return typeof stories")=="object" else "0"); J("uni.style.display='none';select(9,2)"); g.step(3); pic(); print('altar',J("return [altarLvl(),+godPower().toFixed(3)]")); J("altarBox.style.display='none';openMenu('workers')"); g.step(2); print('workers',J("return $('jobs').innerText.replace(/\\n+/g,' | ').slice(0,300)"))
+J("closeWin();s.huts[0].n=3;save();broken=true"); g.p.reload(); g.step(20,render=False); print('old city',J("return [s.huts[0].n,scholars(),idle(),(s.news||[])[0]?.t]")); print([e for e in g.err if 'GPU' not in e][:4]); g.close()

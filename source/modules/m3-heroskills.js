@@ -1,5 +1,5 @@
 // ===== SKILLS OF THE SEA HEROES in battle. Numbers here, prices and words in HEROES (m1) =====
-// u.pw = strength from level, altar priests, research and stars · every d is damage before armour
+// u.pw = strength from level, altar level, research and stars · every d is damage before armour
 const SK={puffer:{time:2.2,take:.35,small:1.6,r:6.2,d:135,push:3.4},eel:{r:10,n:8,d:62,stun:1.1,time:3,fast:1.35,jump:3,jumpD:.6,jumpR:4.5},jelly:{r:9,heal:190,time:4,take:.5,aura:7.5,regen:11,sting:.35},octo:{r:6,time:6,slow:1,weak:.5,pull:2.2,d:30,side:.5},hydra:{r:9,arc:1,d:70,push:3.4,stun:.9,side:.6,back:.35}};
 const seaArm=o=>100/(100+(o.def||0)*.5),seaHit=(u,o,d,stun)=>{hurt(o,d*u.pw*seaArm(o),u,'special');if(stun&&o.hp>0&&!o.siege&&!o.gun)o.stun=Math.max(o.stun||0,o.ruler?stun*.4:stun);o.charged=o.charging=false},seaFoes=(u,r)=>{const p=u.m.position;return around2(war.foes,p.x,p.z,r).sort((a,b)=>dist(u,a)-dist(u,b))};
 // throw or pull somebody, but never into a wall or a rock
