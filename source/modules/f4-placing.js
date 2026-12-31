@@ -12,7 +12,7 @@ if(!B[k].get&&k!=='harbour'&&Math.hypot(x-s.hub[0],z-s.hub[1])>radius())return'O
 if(z>coast(x)-1.5)return'That is the sea. Build on dry sand.';if(k==='harbour'&&z<coast(x)-8)return'The harbour must be close to the water.';
 if(!k.endsWith('tower')&&!COASTAL(k)&&rimAt(x,z))return'The edge of the hill belongs to the castle wall.';if(tooSteep(x,z,k))return'Too steep here.';if(!k.endsWith('tower')&&rampWay(x,z))return'Keep the ramp free.';
 if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<4||s.huts.some(o=>o!==me&&Math.hypot(o.x-x,o.z-z)<(o.ring!==undefined?2.3:k.endsWith('tower')&&/(wall|tower)$/.test(o.k)?1.7:3))||coastCheck(x,z,k,me))return'Too close to another building.';
-if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'Something is already there. Build next to it.';return''}
+if([...(isW({k})||k.endsWith('tower')?[]:WOODS),...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'Something is already there. Build next to it.';return''}
 // things that no other spot would solve
 function spotStop(k,me){if(me)return can(halfOf(me))?'':'Moving costs '+price(halfOf(me))+'. '+lack(halfOf(me));
 if(!unlocked(k))return'Needs castle level '+UNLOCK[k]+'.';if(k==='light'&&s.huts.some(h=>h.k==='light'))return'You can only have one Great Lighthouse.';

@@ -532,7 +532,7 @@ if(k==='light'&&s.huts.some(h=>h.k==='light'))return say('You can only have one 
 const wallish=k.endsWith('wall');if(!wallish&&busy()>=teams())return say(busyMsg());
 const n=s.huts.length;tapBase(x,z);if(s.huts.length>n&&!wallish){const h=s.huts.at(-1);h.build=Date.now()+(k==='light'?18e5:buildMs());save();say(B[k].n+' is under construction: '+dur(k==='light'?18e5:buildMs())+'.')}};
 function finishJobs(){let done=false;const now=Date.now();for(const h of s.huts){if(h.build&&h.build<=now){delete h.build;done=true;say(B[h.k].n+' is finished.')}if(h.job&&h.job.end<=now){if(h.job.path)h.path=h.job.path;else h.l++;delete h.job;done=true;say(B[h.k].n+' work is finished.')}}if(done){save();ui()}}
-const PATHS={smith:{a:'Swordsmen school (+20% swordsmen)',b:'Pike school (+20% spearmen)'},archery:{a:'Marksmen (+20% strength)',b:'Longbows (+3 range)'},stable:{a:'War horses (+25% health)',b:'Swift horses (+25% speed)'}};
+const PATHS={smith:{a:'Swordsmen school (+20% swordsmen)',b:'Pike school (+20% spearmen)'},archery:{a:'Marksmen (+20% strength)',b:'Longbows (+1.5 range)'},stable:{a:'War horses (+25% health)',b:'Swift horses (+25% speed)'}};
 const pathsOf=h=>PATHS[h.k]||(B[h.k].get?{a:'Busy crews (+20% speed)',b:'Deep stores (holds twice as long)'}:null);
 const has2=(k,p)=>s.huts.some(h=>h.k===k&&h.path===p&&!off(h));
 const repairCost=h=>Object.fromEntries(Object.entries(B[h.k].c).map(([r,v])=>[r,Math.ceil(v/2)]));
@@ -774,7 +774,7 @@ arrowSpeed:24,divineShield:.4,retarget:.25,switchMargin:3,aggro:7,alert:45,
 // research -> which statistics it raises per level (hp, attack, defense, attackSpeed, speed, range)
 tech:{u_smith:{unit:'smith',hp:.15,attack:.15},u_archery:{unit:'archery',hp:.15,attack:.15},u_spear:{unit:'spear',hp:.15,attack:.15},u_stable:{unit:'stable',hp:.15,attack:.15},u_heavy:{unit:'heavy',hp:.15,attack:.15}},
 armory:{hp:.1,attack:.1},veteran:{hp:.05,attack:.05},
-paths:[['smith','a','smith',{hp:.2,attack:.2}],['smith','b','spear',{hp:.2,attack:.2}],['archery','a','archery',{hp:.2,attack:.2}],['archery','b','archery',{rangeAdd:3}],['stable','a','stable',{hp:.25}],['stable','b','stable',{speed:.25}]]};
+paths:[['smith','a','smith',{hp:.2,attack:.2}],['smith','b','spear',{hp:.2,attack:.2}],['archery','a','archery',{hp:.2,attack:.2}],['archery','b','archery',{rangeAdd:1.5}],['stable','a','stable',{hp:.25}],['stable','b','stable',{speed:.25}]]};
 for(const [k,u] of Object.entries(COMBAT.units))ST[k]={n:u.name,i:u.icon,hp:u.hp,d:u.attack,r:u.range,cd:1/u.attackSpeed,v:u.speed,bl:0};
 UNIT.spear[0]='pikeman';RES.u_spear.n='Stronger pikemen';
 function modifiers(k){const m={hp:1,attack:1,defense:1,attackSpeed:1,speed:1,range:1,rangeAdd:0},apply=(b,n)=>{for(const [s2,v] of Object.entries(b))if(s2!=='unit')m[s2]+=v*n};
@@ -1390,7 +1390,7 @@ const uiCity=warUI;
 const F2={max:30,x:23,z:21,
 units:{smith:{n:'Swordsmen',one:'swordsman',i:'⚔️',type:'sword',hp:430,atk:6.5,def:22,cd:1.25,v:2.7,r:1.7,block:.25},
 spear:{n:'Pikemen',one:'pikeman',i:'🔱',type:'pike',hp:390,atk:6,def:18,cd:1.3,v:2.4,r:2.6,block:.12},
-archery:{n:'Archers',one:'archer',i:'🏹',type:'archer',hp:170,atk:8,def:4,cd:2.1,v:2.8,r:14,block:0},
+archery:{n:'Archers',one:'archer',i:'🏹',type:'archer',hp:170,atk:8,def:4,cd:2.1,v:2.8,r:10,block:0},
 stable:{n:'Crab Riders',one:'crab rider',i:'🦀',type:'rider',hp:760,atk:10,def:24,cd:1.35,v:4.6,r:2.1,block:.1},
 heavy:{n:'Heavy guard',one:'heavy guard',i:'🔨',type:'heavy',hp:820,atk:11,def:30,cd:2,v:2,r:2,block:.3}},
 // attacker type -> defender type
@@ -1399,9 +1399,10 @@ flank:1.2,rear:1.4,block:.25,
 charge:{run:3.5,speed:1.55,mult:{rider:2.8,heavy:1.8,sword:1.5,pike:1.3,archer:1},cool:9,rest:6},
 brace:{dmg:7,stun:1.8},
 // squads: soldiers per squad · mob: how many can fight one enemy at once · shove: a hard hit makes a foot soldier stagger back
-squad:{size:10,stable:6},mob:{foot:3,big:5,hero:6,boss:9},shove:{chance:.2,stun:.3,push:.35},
+squad:{size:10,stable:6},mob:{foot:3,big:5,hero:8,boss:9},shove:{chance:.2,stun:.3,push:.35},
 // what a soldier looks for: nearer is better, these are bonuses in metres
-want:{counter:3,keep:1.2,hitsMe:1.5,hitsArchers:2.5,fav:[0,0,3,5,8,10],chargingRider:4,weak:1.5,pikeWall:-5,crowded:-2.5},
+// hero, heroBow = how much they like to go for your hero · heroHurt = enemies hit him this much harder than a soldier
+heroHurt:3.6,want:{hero:4,heroBow:3,counter:3,keep:1.2,hitsMe:1.5,hitsArchers:2.5,fav:[0,0,3,5,8,10],chargingRider:4,weak:1.5,pikeWall:-5,crowded:-2.5},
 // enemy commander: guard = seconds a squad stays with its archers, flankMax = seconds for the way around, pull = metres riders fall back after a charge
 ai:{guard:40,flankMax:13,pull:9,threat:9,
 // skill 1 to 5: seconds between two decisions, and what a commander of this skill can do
@@ -1419,9 +1420,9 @@ tactical:{n:'Tactical',i:'♟️',d:'goes around your side and picks its targets
 cavalry:{n:'Rider lord',i:'🐎',d:'tries to break your lines with riders',hint:'Keep pikemen near your archers.',mix:{smith:.32,spear:.18,archery:.26,stable:.24}},
 archer:{n:'Master archer',i:'🏹',d:'shoots from afar and protects the archers',hint:'Get close fast. Use your riders.',mix:{smith:.28,spear:.24,archery:.38,stable:.1}}},
 forms:{line:{n:'Line',i:'➖',take:.95},shield:{n:'Shield wall',i:'🛡️',arrows:.55,take:.9,speed:.7,block:.15},triplex:{n:'Triplex acies',i:'☰',take:.9,deal:1.05},checker:{n:'Checkerboard',i:'▚',arrows:.75,speed:1.1},wedge:{n:'Wedge',i:'▲',deal:1.15,take:1.05,charge:1.25,speed:1.05},pike:{n:'Pike wall',i:'🔱',take:.85,speed:.55},circle:{n:'Circle',i:'⭕',noflank:1,take:.93,speed:.6},flank:{n:'Flanking',i:'↔️',flank:1.3},custom:{n:'Custom',i:'✋'}},
-terrain:{hill:{n:'Hill',c:'#c2a552',range:3,shot:1.2,melee:1.1},forest:{n:'Forest',c:'#6f9148',arrow:.5,speed:.85,nocharge:1,sight:-3},mud:{n:'Mud',c:'#7a5a38',speed:.55,nocharge:1},rock:{n:'Rocks',c:'#8d939b',block:1},water:{n:'River',c:'#3a9fc4',block:1}},
+terrain:{hill:{n:'Hill',c:'#c2a552',range:2,shot:1.2,melee:1.1},forest:{n:'Forest',c:'#6f9148',arrow:.5,speed:.85,nocharge:1,sight:-2},mud:{n:'Mud',c:'#7a5a38',speed:.55,nocharge:1},rock:{n:'Rocks',c:'#8d939b',block:1},water:{n:'River',c:'#3a9fc4',block:1}},
 unlock:{fireball:1,meteor:1,heal:2,frost:3,cry:4,ward:5,chain:6,blink:7,summon:8,quake:9},maxLevel:10,
-spell:{fireball:{cost:0,cd:.7,d:48,range:18,area:.8},meteor:{cost:60,cd:22,d:230,range:18,area:3.6},chain:{cost:30,cd:9,d:90,range:16,area:1.4,jumps:4},frost:{cost:30,cd:14,range:16,area:4.5,freeze:3},heal:{cost:35,cd:13,heal:170,area:7},ward:{cost:30,cd:18,area:8,dur:8,take:.45},cry:{cost:25,cd:18,area:10,dur:9,deal:1.3},blink:{cost:15,cd:6,range:11,area:.9},quake:{cost:50,cd:28,d:80,range:15,area:5.5,stun:2},summon:{cost:50,cd:35,range:12,area:2,count:3,life:25}},
+spell:{fireball:{cost:0,cd:.7,d:48,range:12,area:.8},meteor:{cost:60,cd:22,d:230,range:13,area:3.6},chain:{cost:30,cd:9,d:90,range:12,area:1.4,jumps:4},frost:{cost:30,cd:14,range:12,area:4.5,freeze:3},heal:{cost:35,cd:13,heal:170,area:7},ward:{cost:30,cd:18,area:8,dur:8,take:.45},cry:{cost:25,cd:18,area:10,dur:9,deal:1.3},blink:{cost:15,cd:6,range:11,area:.9},quake:{cost:50,cd:28,d:80,range:12,area:5.5,stun:2},summon:{cost:50,cd:35,range:12,area:2,count:3,life:25}},
 maps:[{n:'Green Meadow',ground:'#a9c46c',tip:'Open ground. Crab Riders love it.',t:[['forest',-19,0,3.5],['forest',19,-2,3.5]]},
 {n:'Twin Hills',ground:'#b9bd6e',tip:'Archers shoot further from a hill.',t:[['hill',-10,7,4.5],['hill',10,-7,4.5],['hill',-12,-9,3],['mud',9,6,2.5]]},
 {n:'Whispering Forest',ground:'#8fb060',tip:'Trees stop arrows and slow riders.',t:[['forest',-8,1,4],['forest',9,-1,4],['forest',-19,-8,3],['forest',19,8,3]]},
@@ -1529,11 +1530,11 @@ function f2Shots(dt){for(let i=war.shots.length-1;i>=0;i--){const f=war.shots[i]
 if(f.t.hp<=0||d<=Math.max(.6,st)){if(f.t.hp>0){const old=f.a.d;f.a.d=f.d;f2Strike(f.a,f.t,{...f.opt,arrow:true});f.a.d=old}sc2.remove(f.m);war.shots.splice(i,1);continue}
 p.x+=dx/d*st;p.z+=dz/d*st;p.y=1.2+(war.rel?war.rel(p.x,p.z):0)+Math.sin(Math.PI*Math.min(1,d/f.from))*Math.min(3,f.from*.12);f.m.lookAt(q.x,(war.rel?war.rel(q.x,q.z):0)+1,q.z)}}
 // ---- One soldier ----
-const farOf=u=>u.type==='archer'?u.r+(T2(u).range||0)+(T2(u).sight||0)+(u.onWall?3:0):u.r+(u.type==='rider'?0:0);
+const farOf=u=>u.type==='archer'?Math.min(13,u.r+(T2(u).range||0)+(T2(u).sight||0)+(u.onWall?2:0)):u.r+(u.type==='rider'?0:0);
 const reachOf=(u,t)=>t.st?u.r+.6:u.type==='archer'?farOf(u):u.r;
 function pick(u,list,max){let best=null,bv=1e9;const p=u.m.position;for(const o of list){if(o.hp<=0)continue;const d=hyp(o.m.position.x-p.x,o.m.position.z-p.z);if(d>max)continue;const bow=u.type==='archer';if(war.solids&&war.solids.length&&(bow||max<4)&&solidBetween(u,o,bow)){if(max<4||u.r>=max-6)continue}
 const w=F2.want;let v=d*(bow?.8:1)-(((F2.counter[u.type]||{})[o.type]||1)-1)*w.counter;if(o===u.foeTg)v-=w.keep;if(o.mt===u)v-=w.hitsMe;if(o.mt&&o.mt.type==='archer'&&(bow||u.k==='smith'||u.k==='heavy'))v-=w.hitsArchers;
-if(bow){if(o.charging&&o.type==='rider')v-=w.chargingRider;v-=w.weak*(1-o.hp/o.max)}else if(!o.st){const m=(o.mob||0)-(u.mt===o?1:0),c=mobCap(o);if(m>=c)v+=-w.crowded+(m-c)*1.5;if(u.type==='rider'&&o.k==='spear'&&o.form==='pike'&&o.inSlot)v-=w.pikeWall}
+if(o.god&&u.foe)v-=bow?w.heroBow:w.hero;if(bow){if(o.charging&&o.type==='rider')v-=w.chargingRider;v-=w.weak*(1-o.hp/o.max)}else if(!o.st){const m=(o.mob||0)-(u.mt===o?1:0),c=mobCap(o);if(m>=c)v+=-w.crowded+(m-c)*1.5;if(u.type==='rider'&&o.k==='spear'&&o.form==='pike'&&o.inSlot)v-=w.pikeWall}
 if(u.want&&isT(o,u.want))v-=40;if(u.fav&&isT(o,u.fav))v-=w.fav[war.ai?.skill||0]||0;if(v<bv){bv=v;best=o}}return best}
 // so many soldiers can fight one enemy at the same time; the others look for somebody else or wait for a gap
 // is there a rock, a house or a standing wall between two soldiers? Arrows fly over low things, over walls and from high places
@@ -2182,7 +2183,7 @@ function cellState(k,x,z,roadSet){if(z>coast(x)-1.5)return{bad:'water'};
 if(k==='road'){if(roadSet.has(x+','+z))return{old:true};if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<2.2||s.huts.some(o=>Math.hypot(o.x-x,o.z-z)<(isW(o)?1:1.8)))return{bad:'building'};if(slopeAt(x,z,1)>1.9)return{bad:'too steep'};return{}}
 const at=s.huts.find(o=>Math.abs(o.x-x)<.5&&Math.abs(o.z-z)<.5);if(at&&(isW(at)||at.k.endsWith('tower')))return{old:true};
 if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<4||s.huts.some(o=>Math.hypot(o.x-x,o.z-z)<(isW(o)||o.k.endsWith('tower')?1.7:2.5))||coastCheck(x,z,k))return{bad:'building in the way'};
-if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return{bad:'resource site'};if(tooSteep(x,z,k))return{bad:'too steep'};return{}}
+if([...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return{bad:'resource site'};if(tooSteep(x,z,k))return{bad:'too steep'};return{}}
 function plan(){const k=draft.k,roadSet=roadKeys(),seen=new Set(),out=[];for(const stretch of draft.stretches)for(const [x,z] of stretch){const id=x+','+z;if(seen.has(id))continue;seen.add(id);out.push({x,z,...cellState(k,x,z,roadSet)})}
 const good=out.filter(c=>!c.bad&&!c.old),cost=Object.fromEntries(Object.entries(B[k].c).map(([r,v])=>[r,v*good.length]));return{out,good,cost}}
 function showDraft(){while(routeG.children.length){routeG.children[0].geometry.dispose?.();routeG.remove(routeG.children[0])}if(!draft)return;const {out,good,cost}=plan(),boxes=[];
@@ -2225,7 +2226,11 @@ const roadDress=dressUp;dressUp=function(){roadDress();drawRoads()};
 const life=new T.Group();sc.add(life);
 const SMOKY={smith:[-.7,3.3,-.5],armory:[-.6,2.8,-.4],glass:[-1.2,3,-.5],house:[.45,2.7,-.3],stable:[.6,3.2,-.5]};
 const smokeM=new T.InstancedMesh(new T.IcosahedronGeometry(.5,0),new T.MeshLambertMaterial({color:'#f4f1ea',transparent:true,opacity:.55}),56);smokeM.frustumCulled=false;life.add(smokeM);const smokeData=Array.from({length:56},()=>({t:9})),dummy=new T.Object3D();let chimneys=[],smokeAt=0,nextC=0;
-const cartMake=()=>{const g=new T.Group();add(g,'box','#8a5a30',0,.55,0,1,.3,1.4);for(const n of [-1,1]){add(g,'box','#8a5a30',n*.52,.8,0,.08,.3,1.4);add(g,'cyl','#4a3020',n*.62,.36,-.25,.7,.14).rotation.z=1.57}add(g,'box','#6b4222',0,.5,1.05,.08,.08,.8);g.load=add(g,'ball','#8a5a30',0,.95,-.1,.8,.55,1);life.add(g);return g};
+// the little crab that pulls a cart. crabWalk(c, how far it went) moves its legs
+const cartCrab=()=>{const g=new T.Group(),A='#d8492f',D='#b5351f';g.legs=[];g.body=new T.Group();g.add(g.body);const b=g.body;add(b,'ball',A,0,.42,0,.98,.5,.76);add(b,'ball','#f0a07c',0,.34,.05,.8,.34,.66);add(b,'box','#5a2b1c',0,.62,-.12,.2,.08,.66);add(b,'box','#5a2b1c',0,.44,-.4,.9,.1,.08);for(const n of [-1,1]){add(b,'cyl',A,n*.17,.68,.26,.07,.22);add(b,'ball','#fff6d8',n*.17,.82,.27,.17,.17,.17);add(b,'ball','#14100c',n*.17,.83,.34,.09,.1,.07);add(b,'cyl',D,n*.5,.42,.36,.12,.36).rotation.z=n*1;add(b,'ball',A,n*.62,.5,.55,.32,.26,.36);add(b,'cone',D,n*.55,.53,.78,.12,.24).rotation.x=1.57;add(b,'cone',D,n*.69,.53,.78,.12,.24).rotation.x=1.57;
+for(let i=0;i<3;i++){const l=new T.Group();l.position.set(n*.4,.4,-.22+i*.2);g.add(l);add(l,'cyl',D,n*.18,-.02,0,.08,.4).rotation.z=n*1.2;add(l,'cyl',D,n*.38,-.2,0,.07,.36).rotation.z=-n*.25;l.k=i%2?n:-n;l.n=n;legsPush(g,l)}}return g},legsPush=(g,l)=>g.legs.push(l),crabWalk=(c,q)=>{for(const l of c.legs){const w=Math.sin(q*7+(l.k>0?0:3.14));l.rotation.y=w*.35;l.rotation.z=l.n*Math.max(0,Math.cos(q*7+(l.k>0?0:3.14)))*.22}c.body.position.y=Math.abs(Math.sin(q*7))*.05;c.body.rotation.z=Math.sin(q*7)*.05};
+const cartMake=()=>{const g=new T.Group();add(g,'box','#8a5a30',0,.55,0,1,.3,1.4);for(const n of [-1,1]){add(g,'box','#8a5a30',n*.52,.8,0,.08,.3,1.4);add(g,'cyl','#4a3020',n*.62,.36,-.25,.7,.14).rotation.z=1.57}add(g,'box','#6b4222',0,.5,1.05,.08,.08,.8);g.load=add(g,'ball','#8a5a30',0,.95,-.1,.8,.55,1);// on the way out it carries bread and water for the workers, so it is never empty
+g.food=new T.Group();g.add(g.food);add(g.food,'ball','#e8d3a0',-.22,.88,-.3,.5,.44,.5);add(g.food,'ball','#d9b877',.22,.86,.05,.46,.4,.5);add(g.food,'cyl','#7a4a26',-.2,.92,.3,.34,.46);add(g,'box','#6b4222',0,.5,1.3,.08,.08,.9);g.crab=cartCrab();g.crab.position.set(0,0,1.95);g.add(g.crab);life.add(g);return g};
 const sheepMake=()=>{const g=new T.Group();add(g,'ball','#f6f2e8',0,.55,0,.75,.65,1);add(g,'ball','#4a3b33',0,.75,.55,.34,.34,.38);for(const x of [-.2,.2])for(const z of [-.25,.25])add(g,'box','#4a3b33',x,.18,z,.1,.36,.1);life.add(g);return g};
 const stallMake=c=>{const g=new T.Group();add(g,'box','#8a5a30',0,.55,0,1.7,.2,.9);for(const x of [-.78,.78])for(const z of [-.42,.42])add(g,'box','#6b4222',x,.9,z,.1,1.8,.1);for(let i=0;i<5;i++)add(g,'box',i%2?'#fff6df':c,-.72+i*.36,1.9,0,.36,.14,1.25);for(const [i,f] of ['#e4543a','#ffd23f','#7ac043','#d86ad0'].entries())add(g,'ball',f,-.55+i*.37,.78,.05,.28,.24,.28);mdl(g,'crate',1.15,0,.2,2.2);life.add(g);return g};
 const carts=[],sheep=[],stalls=[];let lifeKey='',flagList=[],lifeT=performance.now(),flagAt=0;
@@ -2243,7 +2248,7 @@ smokeAt+=dt;while(smokeAt>.13){smokeAt-=.13;const p=smokeData.find(p=>p.t>=3);if
 smokeData.forEach((p,i)=>{p.t+=dt;const k=p.t/3,size=k<1?(.25+k*.7)*(1-k*k):0;dummy.position.set((p.x||0)+p.t*.35,(p.y||0)+p.t*.9,p.z||0);dummy.scale.setScalar(size);dummy.updateMatrix();smokeM.setMatrixAt(i,dummy.matrix)});smokeM.instanceMatrix.needsUpdate=true;
 if(now-flagAt>1500){flagAt=now;flagList=[];const fg=mdGeo('flag');for(const m of meshes)m.traverse(o=>{if(o.geometry===fg){if(o.userData.ry===undefined)o.userData.ry=o.rotation.y;flagList.push(o)}})}
 flagList.forEach((o,i)=>o.rotation.y=o.userData.ry+Math.sin(t*3+i)*.28);
-for(const c of carts){const h=c.h;if(!h)continue;const dx=h.x-s.hub[0],dz=h.z-s.hub[1],d=Math.hypot(dx,dz)||1,a=Math.min(.45,3.6/d),b=Math.max(a,1-2.8/d);c.f=(c.f+dt*1.3/d)%2;const back=c.f>1,u=back?c.f-1:1-c.f,q=a+(b-a)*u,x=s.hub[0]+dx*q,z=s.hub[1]+dz*q,dir=back?1:-1;c.position.set(x,H(x,z),z);c.rotation.y=Math.atan2(dx*dir,dz*dir);c.load.visible=!back}
+for(const c of carts){const h=c.h;if(!h)continue;const dx=h.x-s.hub[0],dz=h.z-s.hub[1],d=Math.hypot(dx,dz)||1,a=Math.min(.45,3.6/d),b=Math.max(a,1-2.8/d);c.f=(c.f+dt*1.3/d)%2;const back=c.f>1,u=back?c.f-1:1-c.f,q=a+(b-a)*u,x=s.hub[0]+dx*q,z=s.hub[1]+dz*q,dir=back?1:-1;c.position.set(x,H(x,z),z);c.rotation.y=Math.atan2(dx*dir,dz*dir);c.load.visible=!back;c.food.visible=back}
 sheep.forEach((g,i)=>{if(!g.visible)return;if(!g.to||g.wait<=0){g.to=[g.home[0]+Math.random()*3-1.5,g.home[1]+Math.random()*3-1.5];g.wait=3+Math.random()*5}g.wait-=dt;const dx=g.to[0]-g.position.x,dz=g.to[1]-g.position.z,d=Math.hypot(dx,dz),go=d>.15;if(go){g.position.x+=dx/d*Math.min(d,.7*dt);g.position.z+=dz/d*Math.min(d,.7*dt);g.rotation.y=Math.atan2(dx,dz)}g.position.y=H(g.position.x,g.position.z)+(go?Math.abs(Math.sin(t*9+i))*.07:0)})}
 const lifeDress=dressUp;dressUp=function(){lifeDress();tickLife()};
 // people without a job stroll between the buildings and stop to chat
@@ -3333,7 +3338,7 @@ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttr
 function folkMat(file){return folkMats[file]||(folkMats[file]=(()=>{const m=kkMat(file,'foe').clone();m.color.set('#ffffff');m.vertexColors=true;return m})())}
 function raceLook(u,c,who,friend){if(!u.kk)return u;try{const key=u.kkType==='stable'?'rider':u.kkType,k=u.kk;k.mesh.geometry=folkGeometry(key,c,u.kkType,who,friend);k.mesh.material=folkMat(k.file);k.mesh.frustumCulled=false;const f=FOLK[c].shape;k.root.scale.multiply(new T.Vector3(f[0],f[1],f[2]))}catch(e){console.log('look skipped: '+e.message)}return u}
 let stagN=0;
-function themeFoe(u,c,who){raceLook(u,c,who);const f=c===2?{stable:{v:1.18,hp:.88},archery:{r:1.5}}:c===3?{stable:{v:.92,hp:1.2},heavy:{hp:1.1}}:{},q=f[u.k];if(q){if(q.v)u.v*=q.v;if(q.hp){u.hp*=q.hp;u.max=u.hp}if(q.r)u.r+=q.r}
+function themeFoe(u,c,who){raceLook(u,c,who);const f=c===2?{stable:{v:1.18,hp:.88},archery:{r:1}}:c===3?{stable:{v:.92,hp:1.2},heavy:{hp:1.1}}:{},q=f[u.k];if(q){if(q.v)u.v*=q.v;if(q.hp){u.hp*=q.hp;u.max=u.hp}if(q.r)u.r+=q.r}
 // every third deer is a heavy stag: slower and stronger
 if(c===2&&u.k==='stable'&&++stagN%3===0){u.v*=.8;u.hp*=1.35;u.max=u.hp;u.m.scale.multiplyScalar(1.18)}return u}
 // ---- Buildings in the colours of a people: stone, roofs and the great hall ----
@@ -3510,7 +3515,7 @@ function onWay(w,d){d=Math.max(0,Math.min(w.len,d));let i=1;while(i<w.pts.length
 paveRoads=function(){const key=(s.hub||'')+'|'+padKey+'|'+s.huts.length;if(key===roadKey)return;roadKey=key;roads.children.slice().forEach(c=>{c.geometry.dispose?.();roads.remove(c)});if(!s.hub)return;navMap();const v=[];
 for(const h of s.huts){if(isW(h)||h.k.endsWith('tower'))continue;const w=wayTo(h);let prev=null;for(let q=2.6;q<w.len-1.4;q+=.6){const [x,z,dx,dz]=onWay(w,q),px=-dz*.38,pz=dx*.38,a=[x+px,H(x+px,z+pz)+.05,z+pz],b=[x-px,H(x-px,z-pz)+.05,z-pz];if(prev)v.push(...prev[0],...a,...prev[1],...prev[1],...a,...b);prev=[a,b]}}
 if(!v.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();const m=new T.Mesh(g,pathMat);m.material.side=T.DoubleSide;m.receiveShadow=true;roads.add(m)};
-const hillLife=tickLife;tickLife=function(){hillLife();if(!s.hub)return;for(const c of carts){const h=c.h;if(!h||!c.visible)continue;const w=wayTo(h),a=Math.min(w.len*.45,3.6),b=Math.max(a,w.len-2.8),back=c.f>1,u=back?c.f-1:1-c.f,[x,z,dx,dz]=onWay(w,a+(b-a)*u),dir=back?1:-1;c.position.set(x,H(x,z),z);c.rotation.y=Math.atan2(dx*dir,dz*dir)}};
+const hillLife=tickLife;tickLife=function(){hillLife();if(!s.hub)return;for(const c of carts){const h=c.h;if(!h||!c.visible)continue;const w=wayTo(h),a=Math.min(w.len*.45,3.6),b=Math.max(a,w.len-2.8),back=c.f>1,u=back?c.f-1:1-c.f,[x,z,dx,dz]=onWay(w,a+(b-a)*u),dir=back?1:-1;const q=(c.at=(c.at||0)+Math.hypot(x-c.position.x,z-c.position.z)%2);c.position.set(x,H(x,z),z);c.rotation.y=Math.atan2(dx*dir,dz*dir);crabWalk(c.crab,q);const fx=x+Math.sin(c.rotation.y)*1.95,fz=z+Math.cos(c.rotation.y)*1.95;c.crab.position.y=Math.max(-.4,Math.min(.4,H(fx,fz)-H(x,z)))}};
 // ---- Defending a hill: the same cliffs and ramps on the battlefield ----
 const sc2Still=sc2.children.filter(o=>o.isMesh&&!tiles.includes(o));
 const hillGrids=f2Grids;f2Grids=function(){hillGrids();if(!war.rel)return;const [hx,hz]=s.hub;for(let x=-24;x<=24;x++)for(let z=-24;z<=24;z++)if(stoneAt(hx+x,hz+z,natural)||hz+z>coast(hx+x)+1)war.grid.own[cell(x,z)]=war.grid.foe[cell(x,z)]=1;const G=s.wall&&rgPlan();if(G)for(let u=-3;u<=3;u+=.5)for(const w of [-.6,0,.6]){const x=Math.round(G.gate.x+G.ux*u-G.uz*w-hx),z=Math.round(G.gate.z+G.uz*u+G.ux*w-hz);if(Math.abs(x)<=24&&Math.abs(z)<=24)war.grid.own[cell(x,z)]=0}};
@@ -3558,7 +3563,7 @@ s.map=4;refreshTerrain();navMap();roadKey='';paveRoads();
 // =====================================================================================
 // ===== BEACH NATURE: palms, bare trees and driftwood, angular stone and gold piles =====
 // Models: Kenney Nature Kit and KayKit Forest, Dungeon and Medieval packs (all CC0). Stone and gold piles are made for this game.
-let nSeed=4711;const nR=()=>(nSeed=nSeed*16807%2147483647)/2147483647,TREES=[],BOULDERS=[],PILES=[],nModel=k=>HILL_GEO[k]?HILL_GEO[k]():mdGeo(k),swayT={value:0};
+let nSeed=4711;const nR=()=>(nSeed=nSeed*16807%2147483647)/2147483647,TREES=[],BOULDERS=[],PILES=[],BUSHES=[],nModel=k=>HILL_GEO[k]?HILL_GEO[k]():mdGeo(k),swayT={value:0};
 const swayMat=mdMat.clone();swayMat.onBeforeCompile=sh=>{sh.uniforms.uSway=swayT;sh.vertexShader='uniform float uSway;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat sw=transformed.y*transformed.y*.011;float ph=instanceMatrix[3].x*.6+instanceMatrix[3].z*.4;transformed.x+=sin(uSway*1.25+ph)*sw;transformed.z+=cos(uSway*.9+ph)*sw*.7;\n#endif')};
 {const at={},put=(k,x,z,q,ry,dy)=>(at[k]=at[k]||[]).push([x,z,q,ry,dy||0]),far=(x,z,l,d)=>!l.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
 WOODS.forEach(([cx0,cz0,r],a)=>{const got=[];for(let n=0;n<900&&got.length<r*6.2;n++){const t=nR()*6.283,q=Math.sqrt(nR())*r,x=cx0+Math.cos(t)*q,z=cz0+Math.sin(t)*q;if(!far(x,z,got,1.5)||z>coast(x)-1.5||natural(x+.6,z)-natural(x-.6,z)>1||PLATEAUS.some(P=>hillD(P,x,z)<P[2]+1.8))continue;got.push([x,z]);const w=nR(),k=w<.17?'palmA':w<.34?'palmB':w<.44?'palmC':w<.7?'oak':w<.95?'oak2':'drift',s0=k==='drift'?1+nR()*.5:k[0]==='p'?.95+nR()*.45:.95+nR()*.5;put(k,x,z,s0,nR()*6.28);if(k!=='drift')TREES.push({x,z,a,q:s0,bare:k[0]==='b'});else put('bushA',x+.9,z+.5,.7+nR()*.5,nR()*6)}
@@ -3568,7 +3573,7 @@ one(cx0,cz0,base*1.5);for(let i=0;i<5;i++){const t=i*1.257+nR()*.5;one(cx0+Math.
 for(let n=0;n<500&&got.length<9+r*3.2;n++){const t=nR()*6.283,q=(.45+Math.sqrt(nR())*.5)*r,s0=base*(1.05-.55*q/r+nR()*.3),x=cx0+Math.cos(t)*q,z=cz0+Math.sin(t)*q;if(got.every(g=>Math.hypot(g[0]-x,g[1]-z)>(g[2]+s0)*.33))one(x,z,s0)}
 for(let i=0;i<r*7;i++){const t=nR()*6.283,q=(.8+nR()*.4)*r;put(k+Math.floor(nR()*5),cx0+Math.cos(t)*q,cz0+Math.sin(t)*q,.25+nR()*.4,nR()*6.28)}});
 pile(ROCKS,'st',2.5);pile(GOLDS,'gd',2);
-const d=new T.Object3D();for(const [k,l] of Object.entries(at)){const palm=k.startsWith('palm'),oak=k.startsWith('oak'),m=new T.InstancedMesh(nModel(k),palm||oak?swayMat:mdMat,l.length);if(/^(st|gd)\d/.test(k))l.forEach(([x,z,q,ry,dy],i)=>PILES.push({m,i,x,z,q,ry,dy,gold:k[0]==='g'}));if(palm||oak)l.forEach(([x,z,q,ry],i)=>{const t=TREES.find(t=>t.x===x&&t.z===z);if(t)Object.assign(t,{m,i,ry})});l.forEach(([x,z,q,ry,dy],i)=>{d.position.set(x,natural(x,z)-.06*q+dy,z);d.scale.setScalar(q);d.rotation.y=ry;d.updateMatrix();m.setMatrixAt(i,d.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;sc.add(m)}
+const d=new T.Object3D();for(const [k,l] of Object.entries(at)){const palm=k.startsWith('palm'),oak=k.startsWith('oak'),m=new T.InstancedMesh(nModel(k),palm||oak?swayMat:mdMat,l.length);if(/^(st|gd)\d/.test(k))l.forEach(([x,z,q,ry,dy],i)=>PILES.push({m,i,x,z,q,ry,dy,gold:k[0]==='g'}));if(k==='bushA'||k==='drift')l.forEach(([x,z,q,ry,dy],i)=>BUSHES.push({m,i,x,z,q,ry,dy}));if(palm||oak)l.forEach(([x,z,q,ry],i)=>{const t=TREES.find(t=>t.x===x&&t.z===z);if(t)Object.assign(t,{m,i,ry})});l.forEach(([x,z,q,ry,dy],i)=>{d.position.set(x,natural(x,z)-.06*q+dy,z);d.scale.setScalar(q);d.rotation.y=ry;d.updateMatrix();m.setMatrixAt(i,d.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;sc.add(m)}
 sc.traverse(o=>{if(o.isInstancedMesh&&['palmA','palmB','palmC'].some(k=>o.geometry===mdGeo(k)))o.material=swayMat})}
 // ---- A smooth beach edge, and waves that roll in and fade ----
 {const rows=[[-3.6,.03,'#e9cf8a'],[-2.2,.06,'#e6ca86'],[-1,.065,'#dcbd79'],[.1,.05,'#cfae6b'],[.9,-.1,'#c2a062'],[2,-.62,'#b4935a']],P=[],C=[],q=new T.Color(),V=(x,r)=>[x,rows[r][1],coast(x)+rows[r][0]];for(let x=-62;x<62;x++)for(let r=0;r<rows.length-1;r++)for(const [i,j] of [[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]]){P.push(...V(x+i,r+j));q.set(rows[r+j][2]);C.push(q.r,q.g,q.b)}
@@ -3722,7 +3727,7 @@ if(!B[k].get&&k!=='harbour'&&Math.hypot(x-s.hub[0],z-s.hub[1])>radius())return'O
 if(z>coast(x)-1.5)return'That is the sea. Build on dry sand.';if(k==='harbour'&&z<coast(x)-8)return'The harbour must be close to the water.';
 if(!k.endsWith('tower')&&!COASTAL(k)&&rimAt(x,z))return'The edge of the hill belongs to the castle wall.';if(tooSteep(x,z,k))return'Too steep here.';if(!k.endsWith('tower')&&rampWay(x,z))return'Keep the ramp free.';
 if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<4||s.huts.some(o=>o!==me&&Math.hypot(o.x-x,o.z-z)<(o.ring!==undefined?2.3:k.endsWith('tower')&&/(wall|tower)$/.test(o.k)?1.7:3))||coastCheck(x,z,k,me))return'Too close to another building.';
-if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'Something is already there. Build next to it.';return''}
+if([...(isW({k})||k.endsWith('tower')?[]:WOODS),...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'Something is already there. Build next to it.';return''}
 // things that no other spot would solve
 function spotStop(k,me){if(me)return can(halfOf(me))?'':'Moving costs '+price(halfOf(me))+'. '+lack(halfOf(me));
 if(!unlocked(k))return'Needs castle level '+UNLOCK[k]+'.';if(k==='light'&&s.huts.some(h=>h.k==='light'))return'You can only have one Great Lighthouse.';
@@ -5313,7 +5318,10 @@ if(t.g<1.1){const f=t.g/1.1;treeSet(t,1,1.5*f*f)}else if(t.g<FELL.lie){if(was<1.
 else if(t.g<FELL.lie+.7)treeSet(t,1-(t.g-FELL.lie)/.7,1.5);else if(t.g<FELL.lie+FELL.wait){if(was<FELL.lie+.7)treeSet(t,0)}
 else{const f=(t.g-FELL.lie-FELL.wait)/FELL.grow;if(f>=1){t.g=undefined;treeSet(t,1);treesOn.delete(t)}else{if(was<FELL.lie+FELL.wait)stumpSet(t,false);treeSet(t,.16+.84*f)}}}}
 // trees step aside where something stands
-let treeKey='-';function treeRoom(){if(treeKey===padKey)return;treeKey=padKey;for(const t of TREES){if(!t.m)continue;const hide=s.huts.some(h=>h.ring===undefined&&Math.hypot(h.x-t.x,h.z-t.z)<2.1)||inWallWay(t.x,t.z)||!!s.hub&&Math.hypot(s.hub[0]-t.x,s.hub[1]-t.z)<4;if(hide!==!!t.hid){t.hid=hide;treeSet(t,hide?0:1)}else if(!hide&&t.g===undefined)treeSet(t,1)}}
+// (free walls and towers too, already while you draw them; when the wall is gone they come back)
+let treeKey='-',wayCells=[];function treeRoom(){const line=draft&&draft.k!=='road'&&isLineTool()?draft.stretches.flat():[],key=padKey+'|'+s.huts.filter(isW).map(h=>h.x+','+h.z).join(';')+'|'+line.join(';');if(treeKey===key)return;treeKey=key;wayCells=line.filter(([x,z])=>!cellState(draft.k,x,z).bad);const under=(x,z,r)=>wayCells.some(([a,b])=>Math.hypot(a-x,b-z)<r);
+for(const b of BUSHES){const hide=s.huts.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<1.7)||under(b.x,b.z,1.7);if(hide!==!!b.hid){b.hid=hide;treeObj.position.set(b.x,H(b.x,b.z)-.06*b.q+b.dy,b.z);treeObj.rotation.set(0,b.ry,0);treeObj.scale.setScalar(hide?0:b.q);treeObj.updateMatrix();b.m.setMatrixAt(b.i,treeObj.matrix);b.m.instanceMatrix.needsUpdate=true}}
+for(const t of TREES){if(!t.m)continue;const hide=s.huts.some(h=>h.ring===undefined&&Math.hypot(h.x-t.x,h.z-t.z)<2.1)||inWallWay(t.x,t.z)||under(t.x,t.z,2.1)||!!s.hub&&Math.hypot(s.hub[0]-t.x,s.hub[1]-t.z)<4;if(hide!==!!t.hid){t.hid=hide;treeSet(t,hide?0:1)}else if(!hide&&t.g===undefined)treeSet(t,1)}}
 const forestWork=work;work=function(dt){forestWork(dt);treeRoom();treeTick(dt)};
 // ---- The way to the trees: as long as people really walk it, around cliffs and through the gate ----
 const woodWays=new Map();let woodKey='';
@@ -5382,7 +5390,7 @@ const craneMast=big=>{const P=[],H0=big?3.7:2.6;for(const x of [-.36,.36])for(co
 const craneArm=big=>{const L=big?3.9:2.9,P=[['cyl',MDARK,0,.25,0,.42,.5],['box',MWOOD,L/2-.6,.62,0,L+1.2,.2,.22],['box',MDARK,.5,1.15,0,.16,1.15,.16],['box','#e6d3a0',L/2+.1,1.12,0,L*.93,.05,.05,0,0,-.3],['box','#e6d3a0',-.42,1.2,0,1.5,.05,.05,0,0,.62],['box','#6d737c',-1.05,.45,0,.6,.55,.6]];
 if(big){for(let i=0;i<8;i++)P.push(['box',i%2?MWOOD:MLITE,-.1+Math.cos(i*.785)*.62,.62+Math.sin(i*.785)*.62,.42,.5,.12,.12,0,0,i*.785+1.57]);P.push(['cyl',MDARK,-.1,.62,.36,.2,.5,.2,1.5708])}return P};
 function mineStage(g,l,k){const e=new T.Group(),mk=(geo2,to)=>{const m=new T.Mesh(geo2,propMat);m.castShadow=m.receiveShadow=true;to.add(m);return m};g.add(e);const q=k==='gold'?.8:1;e.scale.setScalar(q);e.position.y=.02;mk(mineGeo(k+l,()=>mineParts(k,l)),e);
-if(l>=3){const c=new T.Group();e.add(c);mk(mineGeo('cart'+k,()=>[['box',MWOOD,0,.62,0,.95,.5,1.2],['box',MDARK,0,.9,0,1.05,.1,1.3],['box','#4b5058',0,.34,0,.85,.1,1.1],...[-1,1].flatMap(n=>[-1,1].map(m=>['cyl','#3a3f46',n*.42,.28,m*.38,.34,.09,.34,0,0,1.5708]))]),c);c.load=mk(mineGeo('load'+k,()=>[0,1,2,3,4].map(i=>['ico',MINE_C[k].load,Math.cos(i*2.4)*.24,1+.08*(i%2),Math.sin(i*2.4)*.34,.46,.4,.44,i,i,0])),c);e.cart=c}
+if(l>=3){const c=new T.Group();e.add(c);mk(mineGeo('cart'+k,()=>[['box',MWOOD,0,.62,0,.95,.5,1.2],['box',MDARK,0,.9,0,1.05,.1,1.3],['box','#4b5058',0,.34,0,.85,.1,1.1],...[-1,1].flatMap(n=>[-1,1].map(m=>['cyl','#3a3f46',n*.42,.28,m*.38,.34,.09,.34,0,0,1.5708]))]),c);c.load=mk(mineGeo('load'+k,()=>[0,1,2,3,4].map(i=>['ico',MINE_C[k].load,Math.cos(i*2.4)*.24,1+.08*(i%2),Math.sin(i*2.4)*.34,.46,.4,.44,i,i,0])),c);c.crab=cartCrab();c.crab.position.set(0,0,1.3);c.add(c.crab);e.cart=c}
 if(l>=4){const big=l>=5,t=new T.Group(),a=new T.Group(),h=new T.Group();t.position.set(2.75,1.25,-1.7);e.add(t);mk(mineGeo('mast'+big,()=>craneMast(big)),t);a.position.y=big?3.7:2.6;t.add(a);mk(mineGeo('arm'+big,()=>craneArm(big)),a);h.position.set(big?3.8:2.8,.6,0);a.add(h);h.rope=mk(mineGeo('rope',()=>[['cyl','#e6d3a0',0,-.5,0,.06,1]]),h);h.block=mk(mineGeo('hook'+k,()=>[['box',MLITE,0,-.1,0,.8,.09,.8],['ico',MINE_C[k].load,-.15,.12,.05,.46,.4,.44],['ico',MINE_C[k].load,.17,.1,-.08,.4,.36,.4]]),h);e.arm=a;e.hook=h;e.big=big}return e}
 const mineOldStage=mdStage;mdStage=(g,l,k)=>mineK(k)?mineStage(g,l,k):mineOldStage(g,l,k);
 const mineModel=spotModelOf;spotModelOf=k=>{if(!mineK(k)||spotModel[k])return mineModel(k);const g=new T.Group();mineStage(g,1,k);g.traverse(o=>{if(o.isMesh){o.material=redMat;o.castShadow=false}});return spotModel[k]=g};
@@ -5409,7 +5417,7 @@ const mineSel=select;select=function(x,z){if(!silent&&!war&&!tool&&!moving&&!bpv
 // ---- Every frame: crane, cart, rings ----
 const mineDress=dressUp;dressUp=function(){mineDress();if(war)return;rockRoom();const t=performance.now()/1000;s.huts.forEach((h,i)=>{if(!mineK(h.k))return;const m=meshes[i+1],e=m&&m.userData.extra;if(!e)return;e.visible=!h.build;const on=(h.n||h.sp)&&!h.job&&!h.dmg,u=m.userData;u.mt=(u.mt||i*3)+(on?Math.min(.1,t-(u.ml||t)):0);u.ml=t;const q=u.mt;
 if(e.arm){const c=(q%14)/14,sw=f=>f*f*(3-2*f),turn=c<.35?0:c<.5?sw((c-.35)/.15):c<.85?1:1-sw((c-.85)/.15);e.arm.rotation.y=2.55+1.75*turn;const down=c<.35?Math.sin(c/.35*3.14):c>.5&&c<.85?Math.sin((c-.5)/.35*3.14):0,L=1.1+down*(e.big?3:2);e.hook.rope.scale.y=L;e.hook.block.position.y=-L}
-if(e.cart){const c=(q%11)/11,f=c<.4?c/.4:c<.55?1:c<.9?1-(c-.55)/.35:0;e.cart.position.z=.3+4.3*f*f*(3-2*f);e.cart.load.visible=c<.5}});
+if(e.cart){const c=(q%11)/11,f=c<.4?c/.4:c<.55?1:c<.9?1-(c-.55)/.35:0;const z0=e.cart.position.z;e.cart.position.z=.3+3.4*f*f*(3-2*f);e.cart.at=(e.cart.at||0)+Math.abs(e.cart.position.z-z0);crabWalk(e.cart.crab,e.cart.at);e.cart.load.visible=c<.5}});
 const L=bpv&&mineK(bpv.k)?mineFree(bpv.k):[];mineRings.forEach((m,i)=>{const p=L[i];m.visible=!!p&&Math.hypot(p[0]-bpv.x,p[1]-bpv.z)>1;if(m.visible){m.position.set(p[0],Math.max(0,H(p[0],p[1]))+.3,p[1]);m.scale.setScalar(p[2]+1+.25*Math.sin(t*4))}})};
 // ===== FOUR RESOURCES INSTEAD OF FIVE, AND EVERY MINE ON ITS ROCK: old cities are changed over once and paid back =====
 if(s.eco!==2){const N={pits:0,extra:0,moved:0},back={},pay=c=>{for(const r in c)back[r]=(back[r]||0)+c[r]},full=h=>{pay(B[h.k].c);const top=(h.l||1)+(h.job&&!h.job.path?1:0);for(let l=1;l<top;l++)try{pay(paceUp({...h,l}))}catch(e){}if(h.stock>=1){const r=B[h.k].get;back[r==='sand'?'stone':r]=(back[r==='sand'?'stone':r]||0)+Math.floor(h.stock)}};
@@ -5760,6 +5768,16 @@ for(let i=0;i<7;i++){const a=(i-3)*.62,x=-Math.sin(a)*1.86,z=-Math.cos(a)*1.86;a
 // the altar in the middle: a shell bowl with blue light
 add(g,'cyl','#c9bfa8',0,.62,0,.7,.42);add(g,'cyl','#efe7d5',0,.86,0,1,.12);const w=add(g,'cyl','#5fd8e8',0,.93,0,.8,.04);w.material=new T.MeshBasicMaterial({color:'#6fe6f2'});const o=add(g,'ball','#9ff4ff',0,1.22,0,.34,.34);o.material=new T.MeshBasicMaterial({color:'#c8fbff'});g.userData.orb=o;templeFill(g);return g};
 let tplAt=0;const tplDress=dressUp;dressUp=function(){tplDress();if(war||!s.hub)return;const t=performance.now(),slow=t-tplAt>700;if(slow)tplAt=t;s.huts.forEach((h,i)=>{if(h.k!=='altar')return;const m=meshes[i+1];if(!m||!m.userData.orb)return;m.userData.orb.position.y=1.24+Math.sin(t/700)*.06;if(slow)templeFill(m)})};
+// ===== THE HERO CAN FALL: enemies hit him harder and go for him (F2.heroHurt, F2.want.hero). When he falls, the army fights on =====
+const fairHurt=hurt;hurt=function(t,v,by,kind){if(t.god&&!t.foe&&by&&(by.foe||by.st||by.siege)&&by!==t)v*=F2.heroHurt*(1+.09*(heroLevel()-1));return fairHurt(t,v,by,kind)};
+// his last moment: he drops and stays on the ground for a while, the camera goes up and everybody who followed him attacks
+const fairFight=fight;fight=function(dt){const u=war&&war.god;fairFight(dt);if(!war||!u||war.god||war.fell)return;war.fell=1;const p=u.m.position;u.lies=9;puff(p.x,1,p.z,'#d9c9a0',14,.6);ringFx(p.x,p.z,3,'#ff6a4a',.8);
+for(const k of sqIds()){const g=war.groups['m'+k];if(!g||!g.fol&&g.order!=='follow')continue;g.fol=false;order(false,k,'advance')}
+if(war.over)return;if(war.view==='hero'||!war.over2){camSet('army');war.sel='all'}$('msg').textContent='';say(u.n+' has fallen. The battle goes on.');warUI()};
+const fairFx=effects;effects=function(dt){if(war)for(const u of war.dead)if(u.lies&&u.die<u.lies){u.lies-=dt;u.fall=(u.fall||0)+dt;const f=Math.min(1,u.fall*2.6);u.m.rotation.x=0;u.m.rotation.z=1.45*f*f;u.m.position.y=f2Height(u.m.position.x,u.m.position.z)+.35*f;u.die=-dt}fairFx(dt);if(war)for(const u of war.dead)if(u.lies>0)u.m.rotation.z=1.45*Math.min(1,(u.fall||0)*2.6)**2};
+// ---- How far archers shoot: a thin ring around every archer squad you select ----
+const bowRings=[];function bowRing(i){if(!bowRings[i]){const m=new T.Mesh(new T.RingGeometry(.972,1,72),new T.MeshBasicMaterial({color:'#ffe9a8',transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false,depthTest:false}));m.rotation.x=-Math.PI/2;m.renderOrder=9;sc2.add(m);bowRings[i]=m}return bowRings[i]}
+const bowHud=f2Hud;f2Hud=function(){bowHud();let n=0;if(war&&f2On()&&!war.over){const picked=!war.started?(war.pick&&war.pick!=='hero'&&(war.pick.sq||war.pick.k)):null;for(const k of squads()){if(kindOf(k)!=='archery'||!(war.started?war.over2&&war.sel!=='none'&&war.sel!=='all'&&isSel(k):picked===k))continue;const l=living(false,k);if(!l.length)continue;const c=centre(l),r=l.reduce((a,u)=>a+farOf(u),0)/l.length,m=bowRing(n++);m.visible=true;m.position.set(c[0],f2Height(c[0],c[1])+.25,c[1]);m.scale.setScalar(r)}}for(;n<bowRings.length;n++)bowRings[n].visible=false};
 scout.position.set(s.pos[0],0,s.pos[1]);
 if(s.hub){scout.visible=false;place('hub',...s.hub);s.huts.forEach(h=>{place(h.k,h.x,h.z);if(h.a!==undefined)meshes[meshes.length-1].rotation.y=h.a})}
 if(broken)setTimeout(()=>say('Your saved city could not be read. It is still there, and nothing will be saved over it.'));find();ui();say(s.hub?'There you are! Nothing burned down.':'Tap the sand to walk.');

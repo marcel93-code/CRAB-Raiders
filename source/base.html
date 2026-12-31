@@ -532,7 +532,7 @@ if(k==='light'&&s.huts.some(h=>h.k==='light'))return say('You can only have one 
 const wallish=k.endsWith('wall');if(!wallish&&busy()>=teams())return say(busyMsg());
 const n=s.huts.length;tapBase(x,z);if(s.huts.length>n&&!wallish){const h=s.huts.at(-1);h.build=Date.now()+(k==='light'?18e5:buildMs());save();say(B[k].n+' is under construction: '+dur(k==='light'?18e5:buildMs())+'.')}};
 function finishJobs(){let done=false;const now=Date.now();for(const h of s.huts){if(h.build&&h.build<=now){delete h.build;done=true;say(B[h.k].n+' is finished.')}if(h.job&&h.job.end<=now){if(h.job.path)h.path=h.job.path;else h.l++;delete h.job;done=true;say(B[h.k].n+' work is finished.')}}if(done){save();ui()}}
-const PATHS={smith:{a:'Swordsmen school (+20% swordsmen)',b:'Pike school (+20% spearmen)'},archery:{a:'Marksmen (+20% strength)',b:'Longbows (+3 range)'},stable:{a:'War horses (+25% health)',b:'Swift horses (+25% speed)'}};
+const PATHS={smith:{a:'Swordsmen school (+20% swordsmen)',b:'Pike school (+20% spearmen)'},archery:{a:'Marksmen (+20% strength)',b:'Longbows (+1.5 range)'},stable:{a:'War horses (+25% health)',b:'Swift horses (+25% speed)'}};
 const pathsOf=h=>PATHS[h.k]||(B[h.k].get?{a:'Busy crews (+20% speed)',b:'Deep stores (holds twice as long)'}:null);
 const has2=(k,p)=>s.huts.some(h=>h.k===k&&h.path===p&&!off(h));
 const repairCost=h=>Object.fromEntries(Object.entries(B[h.k].c).map(([r,v])=>[r,Math.ceil(v/2)]));
@@ -774,7 +774,7 @@ arrowSpeed:24,divineShield:.4,retarget:.25,switchMargin:3,aggro:7,alert:45,
 // research -> which statistics it raises per level (hp, attack, defense, attackSpeed, speed, range)
 tech:{u_smith:{unit:'smith',hp:.15,attack:.15},u_archery:{unit:'archery',hp:.15,attack:.15},u_spear:{unit:'spear',hp:.15,attack:.15},u_stable:{unit:'stable',hp:.15,attack:.15},u_heavy:{unit:'heavy',hp:.15,attack:.15}},
 armory:{hp:.1,attack:.1},veteran:{hp:.05,attack:.05},
-paths:[['smith','a','smith',{hp:.2,attack:.2}],['smith','b','spear',{hp:.2,attack:.2}],['archery','a','archery',{hp:.2,attack:.2}],['archery','b','archery',{rangeAdd:3}],['stable','a','stable',{hp:.25}],['stable','b','stable',{speed:.25}]]};
+paths:[['smith','a','smith',{hp:.2,attack:.2}],['smith','b','spear',{hp:.2,attack:.2}],['archery','a','archery',{hp:.2,attack:.2}],['archery','b','archery',{rangeAdd:1.5}],['stable','a','stable',{hp:.25}],['stable','b','stable',{speed:.25}]]};
 for(const [k,u] of Object.entries(COMBAT.units))ST[k]={n:u.name,i:u.icon,hp:u.hp,d:u.attack,r:u.range,cd:1/u.attackSpeed,v:u.speed,bl:0};
 UNIT.spear[0]='pikeman';RES.u_spear.n='Stronger pikemen';
 function modifiers(k){const m={hp:1,attack:1,defense:1,attackSpeed:1,speed:1,range:1,rangeAdd:0},apply=(b,n)=>{for(const [s2,v] of Object.entries(b))if(s2!=='unit')m[s2]+=v*n};

@@ -29,11 +29,11 @@ function f2Shots(dt){for(let i=war.shots.length-1;i>=0;i--){const f=war.shots[i]
 if(f.t.hp<=0||d<=Math.max(.6,st)){if(f.t.hp>0){const old=f.a.d;f.a.d=f.d;f2Strike(f.a,f.t,{...f.opt,arrow:true});f.a.d=old}sc2.remove(f.m);war.shots.splice(i,1);continue}
 p.x+=dx/d*st;p.z+=dz/d*st;p.y=1.2+(war.rel?war.rel(p.x,p.z):0)+Math.sin(Math.PI*Math.min(1,d/f.from))*Math.min(3,f.from*.12);f.m.lookAt(q.x,(war.rel?war.rel(q.x,q.z):0)+1,q.z)}}
 // ---- One soldier ----
-const farOf=u=>u.type==='archer'?u.r+(T2(u).range||0)+(T2(u).sight||0)+(u.onWall?3:0):u.r+(u.type==='rider'?0:0);
+const farOf=u=>u.type==='archer'?Math.min(13,u.r+(T2(u).range||0)+(T2(u).sight||0)+(u.onWall?2:0)):u.r+(u.type==='rider'?0:0);
 const reachOf=(u,t)=>t.st?u.r+.6:u.type==='archer'?farOf(u):u.r;
 function pick(u,list,max){let best=null,bv=1e9;const p=u.m.position;for(const o of list){if(o.hp<=0)continue;const d=hyp(o.m.position.x-p.x,o.m.position.z-p.z);if(d>max)continue;const bow=u.type==='archer';if(war.solids&&war.solids.length&&(bow||max<4)&&solidBetween(u,o,bow)){if(max<4||u.r>=max-6)continue}
 const w=F2.want;let v=d*(bow?.8:1)-(((F2.counter[u.type]||{})[o.type]||1)-1)*w.counter;if(o===u.foeTg)v-=w.keep;if(o.mt===u)v-=w.hitsMe;if(o.mt&&o.mt.type==='archer'&&(bow||u.k==='smith'||u.k==='heavy'))v-=w.hitsArchers;
-if(bow){if(o.charging&&o.type==='rider')v-=w.chargingRider;v-=w.weak*(1-o.hp/o.max)}else if(!o.st){const m=(o.mob||0)-(u.mt===o?1:0),c=mobCap(o);if(m>=c)v+=-w.crowded+(m-c)*1.5;if(u.type==='rider'&&o.k==='spear'&&o.form==='pike'&&o.inSlot)v-=w.pikeWall}
+if(o.god&&u.foe)v-=bow?w.heroBow:w.hero;if(bow){if(o.charging&&o.type==='rider')v-=w.chargingRider;v-=w.weak*(1-o.hp/o.max)}else if(!o.st){const m=(o.mob||0)-(u.mt===o?1:0),c=mobCap(o);if(m>=c)v+=-w.crowded+(m-c)*1.5;if(u.type==='rider'&&o.k==='spear'&&o.form==='pike'&&o.inSlot)v-=w.pikeWall}
 if(u.want&&isT(o,u.want))v-=40;if(u.fav&&isT(o,u.fav))v-=w.fav[war.ai?.skill||0]||0;if(v<bv){bv=v;best=o}}return best}
 // so many soldiers can fight one enemy at the same time; the others look for somebody else or wait for a gap
 // is there a rock, a house or a standing wall between two soldiers? Arrows fly over low things, over walls and from high places

@@ -37,7 +37,7 @@ function cellState(k,x,z,roadSet){if(z>coast(x)-1.5)return{bad:'water'};
 if(k==='road'){if(roadSet.has(x+','+z))return{old:true};if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<2.2||s.huts.some(o=>Math.hypot(o.x-x,o.z-z)<(isW(o)?1:1.8)))return{bad:'building'};if(slopeAt(x,z,1)>1.9)return{bad:'too steep'};return{}}
 const at=s.huts.find(o=>Math.abs(o.x-x)<.5&&Math.abs(o.z-z)<.5);if(at&&(isW(at)||at.k.endsWith('tower')))return{old:true};
 if(Math.hypot(s.hub[0]-x,s.hub[1]-z)<4||s.huts.some(o=>Math.hypot(o.x-x,o.z-z)<(isW(o)||o.k.endsWith('tower')?1.7:2.5))||coastCheck(x,z,k))return{bad:'building in the way'};
-if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return{bad:'resource site'};if(tooSteep(x,z,k))return{bad:'too steep'};return{}}
+if([...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return{bad:'resource site'};if(tooSteep(x,z,k))return{bad:'too steep'};return{}}
 function plan(){const k=draft.k,roadSet=roadKeys(),seen=new Set(),out=[];for(const stretch of draft.stretches)for(const [x,z] of stretch){const id=x+','+z;if(seen.has(id))continue;seen.add(id);out.push({x,z,...cellState(k,x,z,roadSet)})}
 const good=out.filter(c=>!c.bad&&!c.old),cost=Object.fromEntries(Object.entries(B[k].c).map(([r,v])=>[r,v*good.length]));return{out,good,cost}}
 function showDraft(){while(routeG.children.length){routeG.children[0].geometry.dispose?.();routeG.remove(routeG.children[0])}if(!draft)return;const {out,good,cost}=plan(),boxes=[];

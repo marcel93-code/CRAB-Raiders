@@ -37,7 +37,7 @@ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttr
 function folkMat(file){return folkMats[file]||(folkMats[file]=(()=>{const m=kkMat(file,'foe').clone();m.color.set('#ffffff');m.vertexColors=true;return m})())}
 function raceLook(u,c,who,friend){if(!u.kk)return u;try{const key=u.kkType==='stable'?'rider':u.kkType,k=u.kk;k.mesh.geometry=folkGeometry(key,c,u.kkType,who,friend);k.mesh.material=folkMat(k.file);k.mesh.frustumCulled=false;const f=FOLK[c].shape;k.root.scale.multiply(new T.Vector3(f[0],f[1],f[2]))}catch(e){console.log('look skipped: '+e.message)}return u}
 let stagN=0;
-function themeFoe(u,c,who){raceLook(u,c,who);const f=c===2?{stable:{v:1.18,hp:.88},archery:{r:1.5}}:c===3?{stable:{v:.92,hp:1.2},heavy:{hp:1.1}}:{},q=f[u.k];if(q){if(q.v)u.v*=q.v;if(q.hp){u.hp*=q.hp;u.max=u.hp}if(q.r)u.r+=q.r}
+function themeFoe(u,c,who){raceLook(u,c,who);const f=c===2?{stable:{v:1.18,hp:.88},archery:{r:1}}:c===3?{stable:{v:.92,hp:1.2},heavy:{hp:1.1}}:{},q=f[u.k];if(q){if(q.v)u.v*=q.v;if(q.hp){u.hp*=q.hp;u.max=u.hp}if(q.r)u.r+=q.r}
 // every third deer is a heavy stag: slower and stronger
 if(c===2&&u.k==='stable'&&++stagN%3===0){u.v*=.8;u.hp*=1.35;u.max=u.hp;u.m.scale.multiplyScalar(1.18)}return u}
 // ---- Buildings in the colours of a people: stone, roofs and the great hall ----

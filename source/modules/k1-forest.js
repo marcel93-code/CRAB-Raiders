@@ -11,7 +11,10 @@ if(t.g<1.1){const f=t.g/1.1;treeSet(t,1,1.5*f*f)}else if(t.g<FELL.lie){if(was<1.
 else if(t.g<FELL.lie+.7)treeSet(t,1-(t.g-FELL.lie)/.7,1.5);else if(t.g<FELL.lie+FELL.wait){if(was<FELL.lie+.7)treeSet(t,0)}
 else{const f=(t.g-FELL.lie-FELL.wait)/FELL.grow;if(f>=1){t.g=undefined;treeSet(t,1);treesOn.delete(t)}else{if(was<FELL.lie+FELL.wait)stumpSet(t,false);treeSet(t,.16+.84*f)}}}}
 // trees step aside where something stands
-let treeKey='-';function treeRoom(){if(treeKey===padKey)return;treeKey=padKey;for(const t of TREES){if(!t.m)continue;const hide=s.huts.some(h=>h.ring===undefined&&Math.hypot(h.x-t.x,h.z-t.z)<2.1)||inWallWay(t.x,t.z)||!!s.hub&&Math.hypot(s.hub[0]-t.x,s.hub[1]-t.z)<4;if(hide!==!!t.hid){t.hid=hide;treeSet(t,hide?0:1)}else if(!hide&&t.g===undefined)treeSet(t,1)}}
+// (free walls and towers too, already while you draw them; when the wall is gone they come back)
+let treeKey='-',wayCells=[];function treeRoom(){const line=draft&&draft.k!=='road'&&isLineTool()?draft.stretches.flat():[],key=padKey+'|'+s.huts.filter(isW).map(h=>h.x+','+h.z).join(';')+'|'+line.join(';');if(treeKey===key)return;treeKey=key;wayCells=line.filter(([x,z])=>!cellState(draft.k,x,z).bad);const under=(x,z,r)=>wayCells.some(([a,b])=>Math.hypot(a-x,b-z)<r);
+for(const b of BUSHES){const hide=s.huts.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<1.7)||under(b.x,b.z,1.7);if(hide!==!!b.hid){b.hid=hide;treeObj.position.set(b.x,H(b.x,b.z)-.06*b.q+b.dy,b.z);treeObj.rotation.set(0,b.ry,0);treeObj.scale.setScalar(hide?0:b.q);treeObj.updateMatrix();b.m.setMatrixAt(b.i,treeObj.matrix);b.m.instanceMatrix.needsUpdate=true}}
+for(const t of TREES){if(!t.m)continue;const hide=s.huts.some(h=>h.ring===undefined&&Math.hypot(h.x-t.x,h.z-t.z)<2.1)||inWallWay(t.x,t.z)||under(t.x,t.z,2.1)||!!s.hub&&Math.hypot(s.hub[0]-t.x,s.hub[1]-t.z)<4;if(hide!==!!t.hid){t.hid=hide;treeSet(t,hide?0:1)}else if(!hide&&t.g===undefined)treeSet(t,1)}}
 const forestWork=work;work=function(dt){forestWork(dt);treeRoom();treeTick(dt)};
 // ---- The way to the trees: as long as people really walk it, around cliffs and through the gate ----
 const woodWays=new Map();let woodKey='';
