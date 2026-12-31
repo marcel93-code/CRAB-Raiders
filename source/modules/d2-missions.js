@@ -2,7 +2,7 @@
 B.board={n:'Mission board',c:{wood:20,stone:10},i:'🗺️',info:()=>'New missions at midnight and at noon.'};ECO.splice(1,0,'board');WHY.board='Missions and the wheel of fortune';
 const nxBuilding=building;building=function(k){if(k!=='board')return nxBuilding(k);const g=new T.Group();sc.add(g);add(g,'cyl','#b7a98c',0,.05,0,3.2,.1);for(const n of [-1,1])add(g,'cyl','#6b4222',n*1.1,1.2,0,.22,2.4);add(g,'box','#a9713c',0,1.5,0,2.3,1.4,.18);add(g,'box','#8a2f25',0,2.45,0,2.8,.2,.8);
 for(const [x,y,c] of [[-.65,1.75,'#fff6df'],[.05,1.55,'#ffe27a'],[.7,1.8,'#fff6df'],[-.3,1.15,'#fff6df'],[.6,1.15,'#ffd0d0']])add(g,'box',c,x,y,.11,.5,.45,.04);return g};
-const NXM={collect:['Collect from buildings 3 times',3],train:['Train 3 soldiers',3],work:['Start a building or an upgrade',1],battle:['Win a battle or defend your city',1],research:['Start a research',1],folk:['Train 2 villagers',2],joust:['Ride in the Turnier',1]};
+const NXM={collect:['Collect from buildings 3 times',3],train:['Train 3 soldiers',3],work:['Start a building or an upgrade',1],battle:['Win a battle or defend your city',1],research:['Start a research',1],folk:['Train 2 villagers',2],joust:['Ride in the tournament',1]};
 const nxHasBoard=()=>s.huts.some(h=>h.k==='board'&&!h.build);
 function missions(){const d=new Date(),key=today()+'-'+(d.getHours()<12?0:1),m=s.mis&&s.mis.day?s.mis:(s.mis={key:'',day:'',list:[],gold:null});
 if(m.key!==key){m.key=key;const keys=Object.keys(NXM),a=Math.floor(Math.random()*keys.length);m.list=[0,2,4].map(i=>({k:keys[(a+i)%keys.length],p:0,done:false,got:false}))}

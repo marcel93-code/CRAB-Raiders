@@ -1,5 +1,5 @@
 // ---- Beta: daily tasks with three chests ----
-const TASKS=[['collect','Collect from your buildings 5 times',5,20],['train','Train 5 soldiers',5,20],['work','Start a building or an upgrade',1,20],['battle','Win a battle or defend your city',1,25],['joust','Ride in the Turnier',1,15]];
+const TASKS=[['collect','Collect from your buildings 5 times',5,20],['train','Train 5 soldiers',5,20],['work','Start a building or an upgrade',1,20],['battle','Win a battle or defend your city',1,25],['joust','Ride in the tournament',1,15]];
 const CHESTS=[[40,{boost:1},.125],[70,{boost:6},.25],[100,{boost:7,shards:1},.5]];
 function tasks(){const day=today();if(s.tasks?.day!==day)s.tasks={day,p:{},got:[]};return s.tasks}
 function bump(k,n=1){if(!s.hub)return;const t=tasks();t.p[k]=(t.p[k]||0)+n}

@@ -83,7 +83,7 @@ for i in range(80):
     if g.js("return !war||war.over"): break
 g.p.wait_for_timeout(1200); g.step(40,render=False); g.p.wait_for_timeout(300); g.js('leave()'); T_('invasion ends and is counted',g.js("return !war&&s.inv.n")==n0+1,g.js("return [s.inv,s.boost1h,parties.length]")); g.step(40,render=False); closeP(g)
 # 11 a duel in the Turnier with its buttons
-g.js("closeWin();joustOpen()"); r=g.js("return !!jo")
+g.js("s.tlearn={ride:1,aim:1,block:1};closeWin();joustOpen()"); r=g.js("return !!jo")
 def jb(t): return g.js(f"const b=[...joBox.querySelectorAll('button')].find(b=>b.textContent.includes('{t}'));if(b)b.click();return !!b")
 jb('Ride')
 for i in range(3500):

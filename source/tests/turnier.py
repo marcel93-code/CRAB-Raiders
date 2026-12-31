@@ -8,7 +8,7 @@ def errs(g): return [e for e in g.err if 'GPU' not in e and 'ERR_FAILED' not in 
 def click(g,t): return g.js("const b=[...joBox.querySelectorAll('button')].find(b=>b.textContent.startsWith('%s'));if(!b)return 0;b.click();return 1"%t)
 if __name__=='__main__':
     what=sys.argv[1] if len(sys.argv)>1 else 'shots'; W,H=(780,360) if 'wide' in sys.argv else (390,740)
-    g=game(city(0,1),W,H,True); g.js("s.guide.off=true;s.boost1h=0;parties.length=0;s.tseen=2;save();closeWin();"+BOT); g.step(3); n=[0]
+    g=game(city(0,1),W,H,True); g.js("s.guide.off=true;s.boost1h=0;parties.length=0;s.tseen=2;s.tlearn={ride:1,aim:1,block:1};save();closeWin();"+BOT); g.step(3); n=[0]
     def pic(): g.step(1); g.page('tn%d.png'%n[0]); n[0]+=1
     def until(st,mx=400,bot='average',frac=0):
         for i in range(mx):
@@ -18,6 +18,20 @@ if __name__=='__main__':
     if what=='shots':
         g.js("joustOpen()"); g.step(5); pic(); print(g.js("return joBox.innerText")); click(g,'Your rider'); g.step(5); pic(); click(g,'Done'); g.step(3)
         print('ride',click(g,'Ride')); until('ride',400,'good',2.6); pic(); until('aim',400,'good',.5); pic(); until('aim',400,'good',2.5); pic(); until('block',200,'good',.45); pic(); until('hit',200,'good',.12); pic(); until('hit',200,'good',1.0); pic(); until('result',4000,'good',.8); pic(); print(g.js("return joBox.innerText")); print(errs(g)); print(g.js("return [R.info.render.calls,R.info.render.triangles,R.info.memory.geometries]"))
+    if what=='learn':
+        # the menu button, the help page and the pauses of the first duel
+        g.js("s.clevel=7;s.told=6;s.knightMet=1;delete s.tlearn;parties.length=0;closeWin()"); g.step(30); g.js("if(fab.getClientRects().length)fab.click()"); g.step(3); pic(); print('menu',g.js("return btns.filter(([b])=>b.getClientRects().length).map(([b,k])=>k+':'+b.textContent)"))
+        print(g.js("const q=btns.find(([b,k])=>k==='joust'&&b.getClientRects().length);if(!q)return 'NO BUTTON';q[0].click();return joBox.querySelector('h3').textContent")); g.step(3); pic(); click(g,'How it works'); g.step(3); pic(); click(g,'Back'); click(g,'Ride')
+        g.step(30); pic(); print('ride paused',g.js("const t=jo.t;return [jo.pause,t]")); g.step(20); print('still',g.js("return jo.t")); g.js("tnE.teach.querySelector('button').click()")
+        for st in ('aim','block'):
+            for i in range(600):
+                g.js("tnBot(%s)"%HANDS['good'] if st!='block' or g.js("return jo.state!=='block'") else ''); g.step(1,render=False)
+                if g.js("return jo.pause==='%s'"%st): break
+            g.step(3); pic(); print(st,g.js("return [jo.pause,jo.t,tnE.teach.innerText]"))
+            if st=='aim': g.js("tnE.teach.querySelector('button').click()")
+            else:
+                g.js("tnGuard((tnSeen()+1)%3)"); print('wrong button keeps waiting',g.js("return [jo.pause,jo.def]")); g.js("tnGuard(tnSeen())"); print('right one goes on',g.js("return [jo.pause,jo.def,s.tlearn]"))
+        until('hit',200,'good',.1); print(g.js("return [jo.mine,jo.them,jo.def===jo.atk]"),errs(g))
     if what=='play':
         # real fingers: a tap in the ride, a drag while aiming, a tap on a shield button
         g.js("s.shards=0;s.boost=0;s.jwins=0;s.joust={day:'2020-01-01',streak:9};delete s.turnier;delete s.cups;joustOpen()"); g.step(2); click(g,'Ride'); g.step(1)

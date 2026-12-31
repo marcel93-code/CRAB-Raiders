@@ -1,6 +1,6 @@
 // ---- Pop-up windows ----
 const DECO={crabstatue:{n:'Golden crab',i:'🦀',wins:2},champbanner:{n:'Champion banners',i:'🚩',wins:5},victoryarch:{n:'Victory arch',i:'🏆',wins:10}};
-for(const k in DECO){B[k]={n:DECO[k].n,c:{},i:DECO[k].i,info:()=>'a rare prize from the Turnier'};KKB[k]=undefined}
+for(const k in DECO){B[k]={n:DECO[k].n,c:{},i:DECO[k].i,info:()=>'a rare prize from the tournament'};KKB[k]=undefined}
 const decoBuilding=building;building=function(k){if(!DECO[k])return decoBuilding(k);const g=new T.Group();sc.add(g);const G='#f2c14a',S='#cfc8b8',R0='#c0392b';
 if(k==='crabstatue'){add(g,'box',S,0,.45,0,2.4,.9,2.4);add(g,'ball',G,0,1.6,0,2,1,1.6);for(const n of [-1,1]){add(g,'ball',G,n*1.35,1.95,.6,.7,.55,.6);add(g,'cyl',G,n*.35,2.2,.6,.14,.6);add(g,'ball','#222',n*.35,2.55,.6,.22,.22);for(let i=0;i<3;i++)add(g,'cyl',G,n*1,1.15,-.5+i*.4,.14,.8).rotation.z=n*1}}
 else if(k==='champbanner'){add(g,'cyl',S,0,.15,0,3,.3);for(const [x,c] of [[-1,R0],[0,'#2f6fc1'],[1,R0]]){add(g,'cyl','#6b4222',x,2,0,.14,3.8);add(g,'box',c,x+.38,3.2,0,.66,1.3,.08);add(g,'ball',G,x,4,0,.3,.3)}}
@@ -125,7 +125,7 @@ STEPS.forEach((g,i)=>{if(!s.guide.done.includes(i)&&g.ok()){s.guide.done.push(i)
 const next=stepNow();if(next===undefined){guideBar.style.display='none';return}guideBar.style.display='';nuBar(next)}
 const guideGoals=goals;goals=function(){if(s.hub&&!(s.guide&&(s.guide.off||s.guide.done.length>=STEPS.length))){$('goal').textContent='';return}guideGoals()};
 const guideCollect=collect;collect=function(h){const r=resOf(h),before=s.res[r];guideCollect(h);if(s.res[r]>before)s.gCollect=true};
-function decoCheck(){if(jo)return;for(const k in DECO){const d=DECO[k];if((s.jwins||0)>=d.wins&&!(s.decoGot||{})[k]){(s.decoGot=s.decoGot||{})[k]=true;(s.deco=s.deco||{})[k]=decoHave(k)+1;save();celebrate('Rare decoration!','Your '+d.wins+' Turnier duels earned a prize. Find it in your Bag.',[d.n])}}}
+function decoCheck(){if(jo)return;for(const k in DECO){const d=DECO[k];if((s.jwins||0)>=d.wins&&!(s.decoGot||{})[k]){(s.decoGot=s.decoGot||{})[k]=true;(s.deco=s.deco||{})[k]=decoHave(k)+1;save();celebrate('Rare decoration!','Your '+d.wins+' tournament duels earned a prize. Find it in your Bag.',[d.n])}}}
 // a red dot when there is something worth doing
 const trainable=k=>trainHomes(k).length&&!(k==='spear'&&spearLocked())&&k!=='heavy';
 function armyReady(){return !!s.hub&&!(s.train||[]).length&&Object.keys(UNIT).some(k=>trainable(k)&&can(COST[k])&&smax(k)>0)}

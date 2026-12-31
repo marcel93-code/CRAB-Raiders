@@ -6,7 +6,7 @@ celebrate=function(title,text,won,big){const p={title,text,won:won||[],big};big|
 const calmBag=DRAW.bag;DRAW.bag=function(){calmBag();const l=s.news||[];if(!l.length)return;we(win,'h4','News');for(const n of l)we(win,'p',n.t,'news')};
 function nuNews(k){nuSay('New: '+ACT[k][1]+' ('+NU_WHY[k]+')')}
 // ---- One button for windows that belong together. The first one gives the button its place ----
-const WGROUPS={build:['Build',['build','up']],battle:['Battle',['battle','camp']],tasks:['Daily',['tasks','joust','friends']],castle:['City',['castle','workers','bag']]};
+const WGROUPS={build:['Build',['build','up']],battle:['Battle',['battle','camp']],tasks:['Daily',['tasks','friends']],castle:['City',['castle','workers','bag']]};
 const WKEY={battle:'scout',look:'ui'},grpOf=k=>Object.keys(WGROUPS).find(g=>WGROUPS[g][1].includes(k)),wkOf=k=>WKEY[k]||k,actOf=w=>Object.keys(ACT).find(k=>wkOf(k)===w);
 let calmWant='';const grpOpen=g=>WGROUPS[g][1].filter(k=>ACT[k]&&nuOpen(k));
 function goTab(k){if(k==='joust'){closeWin();return joustOpen()}if(HOMES[k])openMenu(k);else openWin(wkOf(k))}
@@ -18,8 +18,8 @@ ACT.battle[1]='Next battle';ACT.look[1]='Settings';
 nuBtnOf=k=>{calmWant=k;const g=grpOf(k),b=btns.find(([b,key])=>key===(g||k)&&nuShown(b));return b?b[0]:nuShown(fab)?fab:null};
 const calmAim=nuAimOf;nuAimOf=function(i){const a=calmAim(i);if(a&&a.at===fab)a.say='Tap the castle button.';else if(a&&a.at){const e=btns.find(q=>q[0]===a.at);if(e&&grpOf(e[1]))a.say='Tap '+WGROUPS[grpOf(e[1])][0]+'.'}return a};
 // ---- Drawn icons for the menu ----
-Object.assign(RTI,{basket:'<path d="M3.500 10h17l-2 9h-13zM8 10l3-6M16 10l-3-6M9.500 13v3M14.500 13v3"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 1.500-2M4 12l1 1 1.500-2M4 18l1 1 1.500-2"/>',bag:'<path d="M6 9h12v11H6zM9 9V6.500a3 3 0 0 1 6 0V9M6 13h12"/>',castle:'<path d="M4 20V8h3v2h3V8h4v2h3V8h3v12zM10 20v-4a2 2 0 0 1 4 0v4"/>',map:'<path d="M3.500 6 9 4l6 2 5.500-2v14L15 20l-6-2-5.500 2zM9 4v14M15 6v14"/>',build:'<path d="m13 7 4 4M4 20l9.500-9.500M10 5l3-2 7 7-2 3-3-1-4-4z"/>',dots:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/>',talk:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>'});
-const MICO={build:'build',up:'advance',battle:'sword',army:'army',tasks:'list',collect:'basket',bag:'bag',joust:'hero',castle:'home',workers:'army',look:'gear',more:'dots',friends:'heart',camp:'map'};
+Object.assign(RTI,{lances:'<path d="M4 4l14 14M20 4 6 18M16 20l4-4M8 20l-4-4"/><path d="M4 4l4 1-3 3zM20 4l-4 1 3 3z"/>',basket:'<path d="M3.500 10h17l-2 9h-13zM8 10l3-6M16 10l-3-6M9.500 13v3M14.500 13v3"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 1.500-2M4 12l1 1 1.500-2M4 18l1 1 1.500-2"/>',bag:'<path d="M6 9h12v11H6zM9 9V6.500a3 3 0 0 1 6 0V9M6 13h12"/>',castle:'<path d="M4 20V8h3v2h3V8h4v2h3V8h3v12zM10 20v-4a2 2 0 0 1 4 0v4"/>',map:'<path d="M3.500 6 9 4l6 2 5.500-2v14L15 20l-6-2-5.500 2zM9 4v14M15 6v14"/>',build:'<path d="m13 7 4 4M4 20l9.500-9.500M10 5l3-2 7 7-2 3-3-1-4-4z"/>',dots:'<path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/>',talk:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>'});
+const MICO={build:'build',up:'advance',battle:'sword',army:'army',tasks:'list',collect:'basket',bag:'bag',joust:'lances',castle:'home',workers:'army',look:'gear',more:'dots',friends:'heart',camp:'map'};
 function skinBtn(b,k){const t=WGROUPS[k]?WGROUPS[k][0]:ACT[k][1];b.innerHTML=rtIcon(MICO[k])+'<small>'+t+'</small>';b.setAttribute('aria-label',t)}
 for(const [b,k] of btns){skinBtn(b,k);if(WGROUPS[k])b.onclick=()=>{fan.style.display='none';grpTap(k)}}
 fab.innerHTML=rtIcon('castle');fab.setAttribute('aria-label','Menu');
