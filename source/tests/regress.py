@@ -82,20 +82,14 @@ for i in range(80):
     g.step(100,render=False)
     if g.js("return !war||war.over"): break
 g.p.wait_for_timeout(1200); g.step(40,render=False); g.p.wait_for_timeout(300); g.js('leave()'); T_('invasion ends and is counted',g.js("return !war&&s.inv.n")==n0+1,g.js("return [s.inv,s.boost1h,parties.length]")); g.step(40,render=False); closeP(g)
-# 11 joust with its buttons
-g.js("closeWin();joustOpen()"); r=g.js("return !!jo"); 
+# 11 a duel in the Turnier with its buttons
+g.js("closeWin();joustOpen()"); r=g.js("return !!jo")
 def jb(t): return g.js(f"const b=[...joBox.querySelectorAll('button')].find(b=>b.textContent.includes('{t}'));if(b)b.click();return !!b")
-jb('Charge'); 
-for rnd in range(3):
-    for i in range(700):
-        g.js("const i=Math.round((jo.t-LEAD)/GAP);if(jo.state==='charge'&&i>=0&&i<BEATS&&!jo.hit.has(i)&&Math.abs(jo.t-LEAD-i*GAP)<.06)joTap()"); g.step(1)
-        if g.js("return jo.state")!='charge': break
-    jb('Chest'); jb('Head')
-    for i in range(400):
-        g.step(1)
-        if g.js("return jo.state")=='result': break
-    if not jb('Next round'): break
-T_('joust from start to result',g.js("return jo.state==='result'&&!!s.joust.day"),g.js("return [s.joust,joBox.textContent.slice(0,120)]")); jb('Back to my city'); g.step(10); T_('back from the joust',g.js("return jo===null"))
+jb('Ride')
+for i in range(3500):
+    g.js("if(jo.state==='ride'){const i=Math.round((jo.t-TN.lead)/TN.gap);if(i>=0&&i<TN.beats&&!jo.hits.has(i)&&jo.t>=tnBeat(i))joTap()}else if(jo.state==='aim'){const P=tnPoint();tnMove((-P[0])*.2,(jo.foe.y[1]-P[1])*.2)}else if(jo.state==='block'&&jo.t>.4)tnGuard(jo.atk)"); g.step(1,render=i%60==0)
+    if g.js("return jo.state")=='result': break
+T_('a duel from start to result',g.js("return jo.state==='result'&&!!s.joust.day&&s.turnier.stage+s.turnier.lost===1"),g.js("return [s.joust,s.turnier,joBox.textContent.slice(0,120)]")); jb('Back to my city'); g.step(10); T_('back from the Turnier',g.js("return jo===null"))
 # 12 missions
 r=g.js("const m=missions();m.list[0].p=9;m.list[0].done=true;m.list[0].got=false;const a=JSON.stringify([s.boost||0,s.boost1h||0,s.shards||0,s.res]);wheelSpin(m.list[0],false);return a!==JSON.stringify([s.boost||0,s.boost1h||0,s.shards||0,s.res])"); g.p.wait_for_timeout(3200); r2=g.js("const b=[...document.querySelectorAll('#wheel button')][0];if(b)b.click();return [!!b,!document.getElementById('wheel')]"); T_('mission wheel gives a reward',r and all(r2),(r,r2))
 r=g.js("nxProgress('train',3);return missions().list.map(x=>[x.k,x.p,x.done])"); T_('missions count',isinstance(r,list),r)

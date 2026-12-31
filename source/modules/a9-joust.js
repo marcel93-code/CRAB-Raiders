@@ -6,7 +6,7 @@ if(s.hallJob?.end>now)out.push({n:'Upgrading the castle',end:s.hallJob.end,cut:m
 const boostBox=document.createElement('div');boostBox.id='boostbox';boostBox.style.display='none';document.body?.append(boostBox);
 function drawBoosts(){boostBox.innerHTML='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;boostBox.append(e);return e};el('h3','Speed-ups: '+boosts()+' × 5 minutes');const list=timers();if(!list.length)el('p','Nothing to wait for.');
 boostRows=[];boostSig=list.map(t=>t.n).join();for(const t of list){const b=el('button',t.n+' · '+dur(t.end-Date.now())+' left');boostRows.push(b);b.disabled=!boosts();b.onclick=()=>{if(!boosts()||t.end<=Date.now())return drawBoosts();s.boost--;t.cut(BOOST_MS);save();ui();drawBoosts()}}
-if(!boosts())el('p','Win the daily joust to get more.');el('button','Close').onclick=()=>{boostBox.style.display='none'}}
+if(!boosts())el('p','Win in the Turnier to get more.');el('button','Close').onclick=()=>{boostBox.style.display='none'}}
 // refresh the countdowns in place, so a button never vanishes under your finger
 let boostRows=[],boostSig='';function tickBoosts(){const list=timers();if(list.map(t=>t.n).join()!==boostSig)return drawBoosts();list.forEach((t,i)=>boostRows[i].textContent=t.n+' · '+dur(t.end-Date.now())+' left')}
 // ---- The daily crab joust ----
@@ -125,4 +125,4 @@ jcam.updateProjectionMatrix()}
 const joRender=R.render.bind(R);R.render=function(a,b){if(jo&&!war){joTick();return joRender(jsc,jcam)}return joRender(a,b)};
 globalThis.addEventListener?.('keydown',e=>{if(jo&&e.key===' '&&!e.repeat){e.preventDefault();joTap()}});
 {const bar=$('bar'),mk=(id,t,fn)=>{const e=document.createElement('button');e.id=id;e.textContent=t;e.onclick=fn;bar?.append(e);return e};mk('jbtn','Joust',joustOpen);const sb=mk('sbtn','Speed-ups',()=>{boostBox.style.display='';drawBoosts()});
-let barAt=0;const barDress=dressUp;dressUp=function(){barDress();if(Date.now()-barAt<900)return;barAt=Date.now();sb.textContent='Speed-ups ('+boosts()+')';sb.style.display=boosts()?'':'none';$('jbtn').textContent='Joust'+(s.joust?.day===today()?'':' ❗');if(boostBox.style.display!=='none')tickBoosts()}}
+let barAt=0;const barDress=dressUp;dressUp=function(){barDress();if(Date.now()-barAt<900)return;barAt=Date.now();sb.textContent='Speed-ups ('+boosts()+')';sb.style.display=boosts()?'':'none';$('jbtn').textContent='Turnier'+(s.joust?.day===today()?'':' ❗');if(boostBox.style.display!=='none')tickBoosts()}}

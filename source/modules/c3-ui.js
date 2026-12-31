@@ -24,7 +24,7 @@ const style=()=>s.ui||'c';
 function setStyle(v){s.ui=v;save();for(const x of 'abc')document.body?.classList?.toggle('ui-'+x,x===v);fan.style.display='none';$('bar').classList?.remove('more')}
 const winToggle=k=>()=>wk===k?closeWin():openWin(k);
 const ACT={build:['🔨','Build',winToggle('build')],up:['⬆️','Upgrade',winToggle('up')],battle:['⚔️','Battle',winToggle('scout')],army:['🛡️','Army',winToggle('army')],
-tasks:['📋','Tasks',winToggle('tasks')],collect:['🧺','Collect',()=>collectAll()],bag:['🎒','Bag',winToggle('bag')],joust:['🏇','Joust',()=>joustOpen()],
+tasks:['📋','Tasks',winToggle('tasks')],collect:['🧺','Collect',()=>collectAll()],bag:['🎒','Bag',winToggle('bag')],joust:['🏇','Turnier',()=>joustOpen()],
 castle:['🏰','Castle',()=>openMenu('castle')],workers:['👥','Workers',()=>openMenu('workers')],look:['🎨','Looks',winToggle('ui')],more:['⋯','More',()=>$('bar').classList.toggle('more')]};
 const hot={up:()=>upReady(),army:()=>armyReady(),tasks:()=>claimable()>0,joust:()=>s.joust?.day!==today()};
 const btns=[];function mkb(parent,k,cls){const [i,t,fn]=ACT[k],b=document.createElement('button');b.id=parent.id+'-'+k;b.textContent=i;const l=document.createElement('small');l.textContent=t;b.append(l);if(cls)b.className=cls;b.onclick=()=>{fan.style.display='none';fn()};parent.append(b);btns.push([b,k,cls]);return b}
