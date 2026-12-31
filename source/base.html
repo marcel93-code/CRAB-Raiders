@@ -567,7 +567,7 @@ function specText(h){const n=h.sp;return n?' · ⭐ '+n+' specialist'+(n>1?'s':'
 function xptHut(r){return{wood:'wood',food:'fish',stone:'stone',sand:'sand',gold:'gold'}[r]}
 function xptFree(r){return Math.max(0,((s.spec||{})[r]||0)-s.huts.reduce((a,h)=>a+(B[h.k].get===r?h.sp||0:0),0))}
 function xptRoom(h){return slotsOf(h)-h.n-(h.sp||0)}
-function reward(){s.shards=(s.shards||0)+1;s.shardWins=1;const n=(s.wins=(s.wins||0)+1),r=SPEC[(n-1)%5];(s.spec=s.spec||{})[r]=(s.spec[r]||0)+1;if(n%3===0)s.vet=(s.vet||0)+1;return ' +1 hero shard. A '+r+' specialist joins you! He waits at your castle: give him a place in a '+B[xptHut(r)].n+'.'+(n%3===0?' Your army gains +5% strength for good.':'')}
+function reward(){s.shards=(s.shards||0)+1;s.shardWins=1;const n=(s.wins=(s.wins||0)+1),r=SPEC[(n-1)%SPEC.length];(s.spec=s.spec||{})[r]=(s.spec[r]||0)+1;if(n%3===0)s.vet=(s.vet||0)+1;return ' +1 hero shard. A '+r+' specialist joins you! He waits at your castle: give him a place in a '+B[xptHut(r)].n+'.'+(n%3===0?' Your army gains +5% strength for good.':'')}
 const troopBase=troop;troop=function(k,foe,x,z,boost){const u=troopBase(k,foe,x,z,boost);if(!foe){let m=1+.05*(s.vet||0);
 if((k==='smith'&&has2('smith','a'))||(k==='spear'&&has2('smith','b'))||(k==='archery'&&has2('archery','a')))m*=1.2;u.d*=m;u.hp*=m;if(k==='stable'&&has2('stable','a'))u.hp*=1.25;u.max=u.hp;if(k==='archery'&&has2('archery','b'))u.r+=3;if(k==='stable'&&has2('stable','b'))u.v*=1.25}return u};
 // Path finding on a 1-step grid: walls, towers and the keep block; your own gate lets your troops through.
