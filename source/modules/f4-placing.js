@@ -17,7 +17,7 @@ if([...WOODS,...ROCKS,...GOLDS].some(([a,b,r])=>Math.hypot(a-x,b-z)<r))return'So
 function spotStop(k,me){if(me)return can(halfOf(me))?'':'Moving costs '+price(halfOf(me))+'. '+lack(halfOf(me));
 if(!unlocked(k))return'Needs castle level '+UNLOCK[k]+'.';if(k==='light'&&s.huts.some(h=>h.k==='light'))return'You can only have one Great Lighthouse.';
 if(k==='breeder'){const w=breederLock()?'Needs '+breederLock()+'.':capReason();if(w)return w}
-if(k==='siegeshop'){if(!lvl('siegecraft'))return'Research Siege craft at the university first.';if(s.huts.some(h=>h.k==='siegeshop'))return'One Siege workshop is enough. Ask the neighbours.'}
+if(k==='siegeshop'){if(!lvl('siegecraft'))return'Research Siege craft at the university first.';if(s.huts.some(h=>h.k==='siegeshop'))return'You can only have one Siege workshop.'}
 if(!DECO[k]&&busy()>=teams())return busyMsg();return can(B[k].c)?'':lack(B[k].c)}
 function spotStart(k,me){let ox=me?me.x:cx,oz=me?me.z:cz;/* homes, barracks and the like are suggested up on the hill, inside the wall */if(!me&&s.hub&&!COASTAL(k)&&k!=='harbour'&&!k.endsWith('tower')&&!B[k].get&&!hillOf(cx,cz))[ox,oz]=s.hub;if(me){bpv={k,me,x:me.x,z:me.z}}else{let best=null;
 for(let i=0;i<700&&!best;i++){const r=.5*Math.sqrt(i)*1.1,a=i*2.4;let x=ox+Math.cos(a)*r,z=oz+Math.sin(a)*r;if(COASTAL(k)||k==='harbour'){x=ox+(i%2?-1:1)*Math.ceil(i/16)*.8;z=coast(x)-1-(i%8)*.7}[x,z]=spotSnap(k,x,z);if(Math.abs(x)>44)continue;if(!spotWhy(k,x,z))best=[x,z]}
@@ -28,10 +28,10 @@ function spotDraw(note){const {k,me}=bpv;for(const c of spotG.children.slice())i
 spotG.position.set(bpv.x,y,bpv.z);spotRing.position.y=.12;spotG.visible=true;const same=me&&Math.hypot(me.x-bpv.x,me.z-bpv.z)<.3&&(!COASTAL(k)||(me.r||0)===pendRot),stop=spotStop(k,me),bad=spotWhy(k,bpv.x,bpv.z,me)||note||'';spotRing.material.color.set(bad||stop?'#e0392b':'#35c957');/* the whole building shows it: green = you can build here, red = not here */redMat.color.set(bad||stop?'#ff3322':'#14c443');redMat.emissive.set(bad||stop?'#4a0500':'#033a0c');
 if(k==='fish')for(let t=1.6,L=pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4;t<=L;t+=1){const m=add(spotG,'box','#ff3322',Math.sin(pendRot)*t,.35-Math.max(0,y)*.5,Math.cos(pendRot)*t,1,.18,.9);m.rotation.y=pendRot;m.material=redMat;m.castShadow=false}
 if(COASTAL(k)){const L=k==='fish'?pierLen({k,x:bpv.x,z:bpv.z,r:pendRot})||4:3;add(spotG,'cone','#fff',Math.sin(pendRot)*L,1.2,Math.cos(pendRot)*L,.8,1.2)}
-placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?'❌ '+(bad||stop):same?'👉 Drag the building to a green place.':'✅ Good spot. You can also drag it to another green place.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
+placeBar.innerHTML='';const t=document.createElement('b');t.textContent=B[k].i+' '+(me?'Move ':'')+B[k].n;const p=document.createElement('span');p.textContent=bad||stop?''+(bad||stop):same?'Drag the building to a green place.':'Good spot. You can also drag it to another green place.';if(bad||stop)p.className='no';const row=document.createElement('div');placeBar.append(t,p,row);
 const btn=(n,f,c)=>{const e=document.createElement('button');e.textContent=n;e.onclick=f;if(c)e.className=c;row.append(e);return e};
-btn('✖ Cancel',spotCancel);if(COASTAL(k))btn('⟳ Turn',()=>{pendRot=(pendRot+Math.PI/4)%(Math.PI*2);spotDraw()});
-const cost=price(me?halfOf(me):B[k].c),ok=btn((me?'✔ Move here':'✔ Build here')+(cost?' ('+cost+')':''),spotBuild,'go');ok.disabled=!!(bad||stop||same);
+btn('Cancel',spotCancel);if(COASTAL(k))btn('⟳ Turn',()=>{pendRot=(pendRot+Math.PI/4)%(Math.PI*2);spotDraw()});
+const cost=price(me?halfOf(me):B[k].c),ok=btn((me?'Move here':'Build here')+(cost?' ('+cost+')':''),spotBuild,'go');ok.disabled=!!(bad||stop||same);
 placeBar.style.bottom=($('bar')?.offsetHeight||0)+14+'px';placeBar.style.display='';document.body.classList.add('placing')}
 function spotEnd(){bpv=null;bpGrab=null;spotG.visible=false;placeBar.style.display='none';document.body.classList.remove('placing')}
 function spotCancel(){spotEnd();pend=null;tool=null;moving=null;ui();preview();say('All right, nothing was built.')}

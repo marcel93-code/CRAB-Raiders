@@ -20,12 +20,12 @@ function lvWorkers(){const t=performance.now()/1000,want=new Set();if(!war)for(c
 for(const [k,g] of lvCrew)if(!want.has(k)){sc.remove(g);lvCrew.delete(k)}}
 // finished work arrives as a gift to open
 const giftable=h=>!isW(h)&&!isDeco(h)&&h.k!=='road'&&!h.small,gifts=new Map();
-const lvDone=finishJobs;finishJobs=function(){const busyOnes=s.huts.filter(h=>(h.build||h.job)&&giftable(h)),hall=!!s.hallJob;lvDone();let n=0;for(const h of busyOnes)if(!h.build&&!h.job){h.gift=true;n++}if(hall&&!s.hallJob){s.hallGift=true;n++}if(n){save();say('🎁 Work is finished. Tap the gift to open it.')}};
+const lvDone=finishJobs;finishJobs=function(){const busyOnes=s.huts.filter(h=>(h.build||h.job)&&giftable(h)),hall=!!s.hallJob;lvDone();let n=0;for(const h of busyOnes)if(!h.build&&!h.job){h.gift=true;n++}if(hall&&!s.hallJob){s.hallGift=true;n++}if(n){save();say('Work is finished. Tap the gift to open it.')}};
 function giftBox(x,z){const g=new T.Group();sc.add(g);add(g,'box','#d8432f',0,1,0,2.2,1.8);add(g,'box','#ffd23f',0,1,0,.45,1.86,2.26);add(g,'box','#ffd23f',0,1,0,2.26,1.86,.45);add(g,'box','#d8432f',0,2.05,0,2.5,.4);add(g,'box','#ffd23f',0,2.08,0,.45,.45,2.56);for(const n of [-1,1])add(g,'ball','#ffd23f',n*.35,2.45,0,.65,.4,.4);g.position.set(x,H(x,z),z);return g}
 function giftList(){const l=s.huts.filter(h=>h.gift).map(h=>({key:h.x+','+h.z,h,x:h.x,z:h.z}));if(s.hallGift&&s.hub)l.push({key:'hall',x:s.hub[0],z:s.hub[1]});return l}
 function lvGifts(){const want=new Set(),t=performance.now()/1000;if(!war)for(const q of giftList()){want.add(q.key);if(!gifts.has(q.key))gifts.set(q.key,giftBox(q.x,q.z));const g=gifts.get(q.key);g.rotation.y=Math.sin(t*2)*.25;g.position.y=H(q.x,q.z)+Math.abs(Math.sin(t*3))*.35}
 for(const [k,g] of gifts)if(!want.has(k)){sc.remove(g);gifts.delete(k)}
 s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m)return;if(h.gift)m.visible=false;else if(m.userData.gifted)m.visible=true;m.userData.gifted=!!h.gift});if(meshes[0])meshes[0].visible=!s.hallGift}
-function openGift(q){const h=q.h;if(h)delete h.gift;else delete s.hallGift;save();lvGifts();celebrate(h?B[h.k].n+' is ready!':'Your castle grew!',h?'Level '+(h.l||1):'Castle level '+(1+(s.hl||0))+'. Room for 5 more people.',[h?B[h.k].i+' '+B[h.k].n+' · level '+(h.l||1):'🏰 More room in your city'])}
+function openGift(q){const h=q.h;if(h)delete h.gift;else delete s.hallGift;save();lvGifts();celebrate(h?B[h.k].n+' is ready!':'Your castle grew!',h?'Level '+(h.l||1):'Castle level '+(1+(s.hl||0))+'. Room for 5 more people.',[h?B[h.k].n+' · level '+(h.l||1):'More room in your city'])}
 const lvSel=select;select=function(x,z){if(!silent&&!war&&!tool&&!moving){const q=giftList().find(q=>Math.hypot(q.x-x,q.z-z)<(q.h?2.8:4.5));if(q)return openGift(q)}lvSel(x,z)};
 

@@ -2,7 +2,7 @@
 const tipsOn=()=>!s.noTips;
 function counsel(){const d=scoutData(),out=[],avg=(worth('archery')+worth('smith'))/2,n=Math.max(0,Math.ceil((1.1*d.them-d.us)/avg)),f=d.foe,m=d.mine;
 out.push(n?'Numbers: train about '+n+' more soldiers.':'We are enough people.');
-if((f.stable||0)>=3&&(m.spear||0)<(f.stable||0))out.push('Mix: bring spearmen, they have '+f.stable+' riders.');else if((m.smith||0)+(m.spear||0)+(m.heavy||0)<(m.archery||0))out.push('The archers need more swordsmen to hide behind.');else if((m.archery||0)<((m.smith||0))/2)out.push('A few more archers would help.');else out.push('Good mix. I have no complaints. Strange.');
+if((f.stable||0)>=3&&(m.spear||0)<(f.stable||0))out.push('Mix: bring spearmen, they have '+f.stable+' riders.');else if((m.smith||0)+(m.spear||0)+(m.heavy||0)<(m.archery||0))out.push('The archers need more swordsmen to hide behind.');else if((m.archery||0)<((m.smith||0))/2)out.push('A few more archers would help.');else out.push('Good mix of soldiers.');
 out.push((f.archery||0)>=6?'Use a shield wall. They have a lot of arrows.':(f.stable||0)>=3?'Pikemen in one line. They will charge.':'Swordsmen in front, archers behind.');return{d,n,out}}
 function captain(box,lines){const c=we(box,'div',null,'captain');const face=we(c,'div',null,'face');face.innerHTML='<svg viewBox="0 0 40 40" width="54" height="54"><circle cx="20" cy="22" r="13" fill="#e8b98f"/><path d="M6 17Q8 3 20 3T34 17Z" fill="#8d939b"/><rect x="5" y="15" width="30" height="4" rx="2" fill="#6d737c"/><circle cx="15" cy="22" r="1.6" fill="#222"/><circle cx="25" cy="22" r="1.6" fill="#222"/><path d="M9 26Q20 44 31 26Q26 30 20 27Q14 30 9 26Z" fill="#f4f4f4"/></svg>';
 const t=we(c,'div');we(t,'b','Old captain');for(const l of lines)we(t,'div','• '+l)}
@@ -12,11 +12,11 @@ if(!war.defend){if(won){s.lossRun=0;const f=total?lost/total:0,n=f<=.25?3:f<=.55
 if(won)return;const k=war.killers||{},by=Object.entries(k).sort((a,b)=>b[1]-a[1]).map(([u,n])=>n+' to their '+plural(F2.units[u]?F2.units[u].one:'soldier'));
 if(by.length)we(box,'p','Your losses: '+by.join(', ')+'.');captain(box,q.out);
 const leave=then=>()=>{const b=[...box.querySelectorAll('button')].find(e=>e.textContent.includes('Back to my city'));if(b)b.onclick();then()};
-wbtn(box,'🛡️ Train these soldiers',leave(()=>openWin('army')));
-if(!war.defend&&s.lossRun>=3){we(box,'p','Three times now. Upgrade your barracks and archery, or practise first. In practice nobody gets hurt.');wbtn(box,'⬆️ Upgrades',leave(()=>openWin('up')));wbtn(box,'🧪 Practice battle',leave(()=>{testing=true;enter()}))}}
-const nxSettings=DRAW.ui;DRAW.ui=function(){nxSettings();const t=win.querySelector('.whead b');if(t)t.textContent='⚙️ Settings';const a=card(win,'👴','Captain’s advice',[tipsOn()?'On':'Off']);wbtn(a,tipsOn()?'Turn off':'Turn on',()=>{s.noTips=tipsOn();save();drawWin(true)})};
+wbtn(box,'Train these soldiers',leave(()=>openWin('army')));
+if(!war.defend&&s.lossRun>=3){we(box,'p','Three times now. Upgrade your barracks and archery, or practise first. In practice you lose nothing.');wbtn(box,'Upgrades',leave(()=>openWin('up')));wbtn(box,'Practice battle',leave(()=>{testing=true;enter()}))}}
+const nxSettings=DRAW.ui;DRAW.ui=function(){nxSettings();const t=win.querySelector('.whead b');if(t)t.textContent='Settings';const a=card(win,'👴','Captain’s advice',[tipsOn()?'On':'Off']);wbtn(a,tipsOn()?'Turn off':'Turn on',()=>{s.noTips=tipsOn();save();drawWin(true)})};
 for(const [b,k] of btns)if(k==='look'){b.textContent='⚙️';const l=document.createElement('small');l.textContent='Settings';b.append(l)}
-$('lookbtn')&&($('lookbtn').textContent='⚙️ Settings');
+$('lookbtn')&&($('lookbtn').textContent='Settings');
 // ---- one place that keeps the new things up to date ----
 const nxCss=document.createElement('style');nxCss.textContent=`#shipbtn,#backbtn{position:absolute;left:50%;transform:translateX(-50%);z-index:11;background:var(--hi);color:var(--on);min-height:44px;white-space:nowrap}#shipbtn{top:118px}#backbtn{top:168px}
 body.field #shipbtn,body.field #backbtn,body.jousting #shipbtn,body.jousting #backbtn{display:none!important}

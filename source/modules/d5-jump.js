@@ -5,10 +5,10 @@ function goTo(h,fromList){closeWin();nxGlideTo(h.x,h.z+4);select(h.x,h.z);nxBack
 const MIL=['archery','smith','stable','armory','hospital'],GROUPS=[['Military',h=>MIL.includes(h.k)||h.k.endsWith('tower')],['Economy',h=>!(MIL.includes(h.k)||h.k.endsWith('tower'))]];
 const nxCan=h=>!h.job&&!h.dmg&&(h.l||1)<(s.hl||0)+1&&can(upCost(h));
 function nxCard(h){const top=(s.hl||0)+1,capped=h.l>=top,c=upCost(h),a=card(win,B[h.k].i||'🏠',B[h.k].n+' · level '+h.l+(capped?'':' → '+(h.l+1)),[h.job?()=>h.job?'In progress: '+dur(h.job.end-Date.now())+' left':'Done':h.dmg?'Damaged: repair it first':capped?'Upgrade the castle first':info({...h,l:h.l+1}),!h.job&&!capped&&!h.dmg?price(c)+' · '+dur(upMs(h.l+1))+missing(c):''],h.job?'':capped||h.dmg?'locked':can(c)?'':'poor');
-const eye=wbtn(a,'👁 Show',()=>goTo(h,true));if(eye)eye.className='eye';if(h.job)wbtn(a,'⏩ Speed up',()=>openWin('bag'));else if(!capped&&!h.dmg)wbtn(a,'Upgrade',()=>upgradeHut(h))}
-DRAW.up=function(){winHead('⬆️ Upgrade · builders '+busy()+'/'+teams()+' busy');const row=we(win,'div',null,'chips');for(const [k,l] of [['all','All'],['can','Affordable'],['Military','Military'],['Economy','Economy']])wbtn(row,l,()=>{nxFilter=k;drawWin(true)},nxFilter===k?'on':'');
+const eye=wbtn(a,'Show',()=>goTo(h,true));if(eye)eye.className='eye';if(h.job)wbtn(a,'Speed up',()=>openWin('bag'));else if(!capped&&!h.dmg)wbtn(a,'Upgrade',()=>upgradeHut(h))}
+DRAW.up=function(){winHead('Upgrade · builders '+busy()+'/'+teams()+' busy');const row=we(win,'div',null,'chips');for(const [k,l] of [['all','All'],['can','Affordable'],['Military','Military'],['Economy','Economy']])wbtn(row,l,()=>{nxFilter=k;drawWin(true)},nxFilter===k?'on':'');
 if(wnote)we(win,'div',wnote,'wnote');const hl=s.hl||0;
-if(nxFilter==='all'||nxFilter==='can'){if(s.hallJob)card(win,'🏰','Castle',[()=>s.hallJob?'Upgrading: '+dur(s.hallJob.end-Date.now())+' left':'Done']);else if(hl<5){const up=HALL_UP(),need=hallNeed();if(nxFilter==='all'||(!need&&can(up))){const a=card(win,'🏰','Castle · level '+(hl+1)+' → '+(hl+2),[need||price(up)+' · '+dur(hallMs(hl))+missing(up)],need?'locked':(can(up)?'':'poor'));if(!need)wbtn(a,'Upgrade',()=>{const b=[...$('menu').children].find(e=>e.textContent.startsWith('🏰 Upgrade castle'));if(b){b.onclick();wnote=$('msg').textContent;say('')}drawWin(true)})}}}
+if(nxFilter==='all'||nxFilter==='can'){if(s.hallJob)card(win,'🏰','Castle',[()=>s.hallJob?'Upgrading: '+dur(s.hallJob.end-Date.now())+' left':'Done']);else if(hl<5){const up=HALL_UP(),need=hallNeed();if(nxFilter==='all'||(!need&&can(up))){const a=card(win,'🏰','Castle · level '+(hl+1)+' → '+(hl+2),[need||price(up)+' · '+dur(hallMs(hl))+missing(up)],need?'locked':(can(up)?'':'poor'));if(!need)wbtn(a,'Upgrade',()=>{const b=[...$('menu').children].find(e=>e.textContent.startsWith('Upgrade castle'));if(b){b.onclick();wnote=$('msg').textContent;say('')}drawWin(true)})}}}
 const list=s.huts.filter(h=>!h.build&&!isW(h)&&!isLook(h)&&h.k!=='road'&&h.k!=='board'&&(h.l||1)<5&&(nxFilter!=='can'||nxCan(h)));let any=false;
 for(const [name,is] of GROUPS){if((nxFilter==='Military'||nxFilter==='Economy')&&nxFilter!==name)continue;const part=list.filter(is).sort((a,b)=>a.k.localeCompare(b.k)||a.l-b.l);if(!part.length)continue;any=true;we(win,'h4',name);part.forEach(nxCard)}
 if(!any)we(win,'p',nxFilter==='can'?'No building is affordable right now.':'Nothing to upgrade here yet.')};
@@ -18,8 +18,8 @@ function markTick(){const on=nxTarget&&!war&&performance.now()<nxMarkUntil&&s.hu
 nxMarker.visible=!!on;if(on){nxMarker.position.set(nxTarget.x,H(nxTarget.x,nxTarget.z),nxTarget.z);nxMarker.userData.arrow.position.y=7+Math.sin(performance.now()/180)*.5}}
 // the same jump from tasks and from the guide
 const nxTasks=DRAW.tasks;DRAW.tasks=function(){nxTasks();const go={collect:()=>{const h=readyHuts()[0];h?goTo(h):closeWin()},train:()=>openWin('army'),work:()=>openWin('up'),battle:()=>openWin('scout'),joust:()=>{closeWin();joustOpen()}};
-const cards=[...win.querySelectorAll('.card')];TASKS.forEach((t,i)=>{if(cards[i]&&!taskDone(t))wbtn(cards[i].children[1]||cards[i],'👁 Go',go[t[0]])});
+const cards=[...win.querySelectorAll('.card')];TASKS.forEach((t,i)=>{if(cards[i]&&!taskDone(t))wbtn(cards[i].children[1]||cards[i],'Go',go[t[0]])});
 if(!nxHasBoard())we(win,'small','Build a Mission board (Build → Economy) for extra missions and the wheel of fortune.')};
 const STEP_GO=['build','wood','fish','build','ready','build','build','army','scout','scout'];
-const nxHow=showHow;showHow=function(i){nxHow(i);const g=STEP_GO[i],hut=g==='ready'?readyHuts()[0]:s.huts.find(h=>h.k===g);wbtn(win,'👁 Show me',()=>{if(hut)goTo(hut);else openWin(g==='army'||g==='scout'?g:'build')},'go')};
+const nxHow=showHow;showHow=function(i){nxHow(i);const g=STEP_GO[i],hut=g==='ready'?readyHuts()[0]:s.huts.find(h=>h.k===g);wbtn(win,'Show me',()=>{if(hut)goTo(hut);else openWin(g==='army'||g==='scout'?g:'build')},'go')};
 

@@ -27,10 +27,10 @@ const ai=war.ai;if(g.foe&&ai&&ai.st){const q=ai.st[g.sq];if(q){q.back=g.runTo;q.
 if(g.hitBy&&g.hitBy.foe!==g.foe){const w=g.hitBy;w.routs=(w.routs||0)+1;w.mo=Math.min(100,moral(w)+M.cheer)}
 // fear jumps to friends nearby
 for(const o of Object.values(war.groups))if(o!==g&&o.foe===g.foe&&moHas(o)){const q=gl(o);if(q.length&&gap(moMid(q),c)<M.panicR)moLose(o,M.panic)}
-war.stats.routs=war.stats.routs||{own:0,foe:0};war.stats.routs[g.foe?'foe':'own']++;fxRingAt(c[0],c[1],3,g.foe?'#ffe14a':'#ffffff',.6,false,.8,.5);moSay(g,'🏳️ '+moName(g)+' run away!',!g.foe)}
+war.stats.routs=war.stats.routs||{own:0,foe:0};war.stats.routs[g.foe?'foe':'own']++;fxRingAt(c[0],c[1],3,g.foe?'#ffe14a':'#ffffff',.6,false,.8,.5);moSay(g,''+moName(g)+' run away!',!g.foe)}
 function moRally(g,l){const M=F2.morale;g.run=0;g.mo=Math.max(moral(g),M.rally);g.calm=war.time+M.rest;order(g.foe,g.sq,'hold');if(g.form==='custom')g.form='line';const c=moMid(l),w=g.was;g.was=null;
 // your squad goes on with what it did before, so you do not have to look after it
-if(w){if(w.fol)followHero([g.sq]);else if(w.o==='attack'&&w.t&&living(true,w.t).length)order(false,g.sq,'attack',w.t);else if(w.o==='advance'||w.o==='attack'||w.o==='charge')order(false,g.sq,'advance')}if(!g.foe){moSay(g,'🚩 '+moName(g)+' are back in line.');fxRingAt(c[0],c[1],2.4,'#7fe08a',.6,false,.9,.5)}const q=g.foe&&war.ai?.st?.[g.sq];if(q){q.back=war.time;q.lock=0}}
+if(w){if(w.fol)followHero([g.sq]);else if(w.o==='attack'&&w.t&&living(true,w.t).length)order(false,g.sq,'attack',w.t);else if(w.o==='advance'||w.o==='attack'||w.o==='charge')order(false,g.sq,'advance')}if(!g.foe){moSay(g,''+moName(g)+' are back in line.');fxRingAt(c[0],c[1],2.4,'#7fe08a',.6,false,.9,.5)}const q=g.foe&&war.ai?.st?.[g.sq];if(q){q.back=war.time;q.lock=0}}
 let moAt=0;function moStep(){if(war.time<moAt&&war.time>moAt-1)return;const M=F2.morale,dt=.25;moAt=war.time+dt;if(war.moHero===undefined)war.moHero=!!war.god;
 if(war.moHero&&!rtHeroOk()){war.moHero=false;if(war.stats.heroFell===undefined){war.stats.heroFell=war.time;for(const g of Object.values(war.groups))if(!g.foe)moLose(g,M.heroDown)}}
 const own=living(false),foes=living(true);

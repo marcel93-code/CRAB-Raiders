@@ -14,7 +14,7 @@ const STORE_MIN=[400,1500,8000,20000,45000,45000],paceStore=store;store=r=>Math.
 function ecoLoot(hours){const own=s.huts.reduce((a,h)=>a+(B[h.k].get?rate(h)*3600:0),0),c=paceSplit(hours*Math.max(G_HOUR[HL()],own),'loot');
 for(const r in c)s.res[r]=(s.res[r]||0)+c[r];return 'You got '+price(c)+'.'}
 var lastLoot='';
-const paceSiege=endSiege;endSiege=function(won){const gold=s.res.gold;paceSiege(won);if(won){s.res.gold=gold;lastLoot=ecoLoot(2)+' Plus one 1 hour speed-up.';s.boost1h=(s.boost1h||0)+1;say('🏆 Your city held! '+lastLoot);save()}};
+const paceSiege=endSiege;endSiege=function(won){const gold=s.res.gold;paceSiege(won);if(won){s.res.gold=gold;lastLoot=ecoLoot(2)+' Plus one 1 hour speed-up.';s.boost1h=(s.boost1h||0)+1;say('Your city held! '+lastLoot);save()}};
 // raids: at random moments, never more than twice a day, only once you have won your first battle
 function raidDay(){const now=Date.now(),day=new Date(now).toDateString();if(s.raidPlan?.day===day)return s.raidPlan;
 const late=new Date(now);late.setHours(23,0,0,0);const from=now+12e4,span=Math.max(72e5,late-from),x=Math.random(),n=x<.2?0:x<.6?1:2;
@@ -25,6 +25,6 @@ next=p.t.length?(p.t[0]-now)/1000:1e9}
 const had=s.raidAt;paceRaid(dt);if(!had&&s.raidAt){s.raidPlan?.t.shift();save()}};
 // a chest every day
 function dailyChest(){const day=new Date().toDateString();if(!s.hub||war||s.chest===day||(typeof jo!=='undefined'&&jo))return;s.chest=day;
-s.boost=(s.boost||0)+3;s.boost1h=(s.boost1h||0)+1;const got=ecoLoot(1);save();celebrate('Daily chest',got,['⏩ 3 speed-ups of 5 minutes','⏩ 1 speed-up of 1 hour'])}
+s.boost=(s.boost||0)+3;s.boost1h=(s.boost1h||0)+1;const got=ecoLoot(1);save();celebrate('Daily chest',got,['3 speed-ups of 5 minutes','1 speed-up of 1 hour'])}
 const paceDress=dressUp;let chestAt=0;dressUp=function(){paceDress();if(Date.now()-chestAt<1500)return;chestAt=Date.now();dailyChest()};
 

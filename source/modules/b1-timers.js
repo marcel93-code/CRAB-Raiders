@@ -14,7 +14,7 @@ const fastRate=rate;rate=h=>fastRate(h)*SLOW;
 const smallCap=hcap;hcap=h=>{if(!B[h.k].get)return smallCap(h);return Math.max(30*(h.l||1),Math.ceil(rate(h)*FILL[HL()]*(h.path==='b'?2:1)))};
 // one building team; three joust wins earn a second one
 const EARN_WINS=3;teams=()=>(s.jwins||0)>=EARN_WINS?2:1;
-const busyMsg=()=>teams()>1?'Both building teams are busy. You could help. No? All right.':'Your builders are busy. Win '+(EARN_WINS-(s.jwins||0))+' more joust'+(EARN_WINS-(s.jwins||0)>1?'s':'')+' to earn a second team.';
+const busyMsg=()=>teams()>1?'Both building teams are busy.':'Your builders are busy. Win '+(EARN_WINS-(s.jwins||0))+' more joust'+(EARN_WINS-(s.jwins||0)>1?'s':'')+' to earn a second team.';
 // the road to the top: the hall only grows once enough buildings have reached its level
 const HALL_NEED=[2,4,7,11,16];
 function hallNeed(){const l=(s.hl||0)+1,n=HALL_NEED[l-1];if(!n)return'';const have=s.huts.filter(h=>!h.build&&!h.k.endsWith('wall')&&h.k!=='road'&&!isLook(h)&&(h.l||1)>=l).length;return have>=n?'':'Castle level '+(l+1)+' needs '+n+' buildings at level '+l+' (you have '+have+').'}

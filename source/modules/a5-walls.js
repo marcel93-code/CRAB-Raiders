@@ -3,7 +3,7 @@ const wallMat=new T.MeshPhongMaterial({vertexColors:true,flatShading:true,shinin
 function boxMesh(list,material){const pos=new Float32Array(list.length*108),col=new Float32Array(list.length*108),c=new T.Color();list.forEach(([color,x,y,z,w,h,d],i)=>{c.set(color);for(let v=0;v<36;v++){const o=i*108+v*3;pos[o]=x+boxUnit[v*3]*w;pos[o+1]=y+boxUnit[v*3+1]*h;pos[o+2]=z+boxUnit[v*3+2]*d;col[o]=c.r;col[o+1]=c.g;col[o+2]=c.b}});
 const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();const m=new T.Mesh(g,material||wallMat);m.castShadow=m.receiveShadow=true;return m}
 const wallTopOf=h=>1.9+.3*(((h&&h.l)||1)-1);
-const WDECO={banner:'🚩 Banners',torch:'🔥 Torches',flowers:'🌼 Flower boxes'};
+const WDECO={banner:'Banners',torch:'Torches',flowers:'Flower boxes'};
 drawWall=function(shape,k,arms,bends){const [body,teeth,walk]=WALLC[k],h=shape.parent&&shape.parent.userData.h;while(shape.children.length){shape.children[0].geometry.dispose?.();shape.remove(shape.children[0])}
 const B3=[],top=wallTopOf(h),iron=h&&h.iron,low=-2.6,tall=top-low,mid=(top+low)/2;
 const seg=(x1,z1,x2,z2)=>{const along=z1===z2,len=Math.abs(along?x2-x1:z2-z1),cx=(x1+x2)/2,cz=(z1+z2)/2;if(!len)return;
@@ -21,10 +21,10 @@ shape.add(boxMesh(B3))};
 const wallDress=dressUp;dressUp=function(){let redo=false;s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m||!isW(h)||!m.userData.shape)return;const look0=[h.l||1,h.iron||0,h.deco||'',h.small||0].join();m.userData.h=h;if(m.userData.look!==look0){m.userData.look=look0;m.userData.sig='';redo=true}});wallDress();if(redo)link(s.huts.map((h,i)=>({k:h.k,x:h.x,z:h.z,m:meshes[i+1]})).filter(o=>o.m))};
 function replaceMesh(h){const i=s.huts.indexOf(h);sc.remove(meshes[i+1]);place(h.k,h.x,h.z);meshes[i+1]=meshes.pop()}
 const wallTools=tools;tools=function(h){wallTools(h);if(!isW(h)||h.build||h.dmg)return;const m=$('msg'),btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{fn();save();ui();select(h.x,h.z)};m.append(e)},buy=c=>{if(!can(c)){say(lack(c));return false}for(const r in c)s.res[r]-=c[r];return true};
-if(h.k!=='gatewall'){btn('🗼 Make a tower ('+price(B.tower.c)+')',()=>{if(!unlocked('tower'))return say('Towers need castle level '+UNLOCK.tower+'.');if(!buy(B.tower.c))return;h.k='tower';delete h.deco;delete h.iron;replaceMesh(h)});
-const sg={wood:15,stone:10};btn('🚪 Small gate ('+price(sg)+')',()=>{if(!buy(sg))return;h.k='gatewall';h.gp=0;h.small=1;replaceMesh(h)})}
-else if(h.small)btn('🧱 Close the gate (wall again)',()=>{h.k='wall';delete h.gp;delete h.small;replaceMesh(h)});
-if(!h.iron){const c={stone:20,gold:10};btn('⛓️ Iron bands: +50% strength ('+price(c)+')',()=>{if(buy(c))h.iron=1})}
+if(h.k!=='gatewall'){btn('Make a tower ('+price(B.tower.c)+')',()=>{if(!unlocked('tower'))return say('Towers need castle level '+UNLOCK.tower+'.');if(!buy(B.tower.c))return;h.k='tower';delete h.deco;delete h.iron;replaceMesh(h)});
+const sg={wood:15,stone:10};btn('Small gate ('+price(sg)+')',()=>{if(!buy(sg))return;h.k='gatewall';h.gp=0;h.small=1;replaceMesh(h)})}
+else if(h.small)btn('Close the gate (wall again)',()=>{h.k='wall';delete h.gp;delete h.small;replaceMesh(h)});
+if(!h.iron){const c={stone:20,gold:10};btn('Iron bands: +50% strength ('+price(c)+')',()=>{if(buy(c))h.iron=1})}
 const order=['','banner','torch','flowers'],next=order[(order.indexOf(h.deco||'')+1)%order.length],c=next?{wood:5}:null;btn(next?'Decorate: '+WDECO[next]+' (5 wood)':'Remove decoration',()=>{if(c&&!buy(c))return;if(next)h.deco=next;else delete h.deco})};
 const wallBegin=begin;begin=function(from){wallBegin(from);for(const o of war?.st||[])if(o.src?.iron){o.hp*=1.5;o.max*=1.5}};
 // ---- Drawing a route: preview first, build when confirmed ----
@@ -47,9 +47,9 @@ if(boxes.length){const m=boxMesh(boxes,new T.MeshBasicMaterial({vertexColors:tru
 const why={};for(const c of out)if(c.bad)why[c.bad]=(why[c.bad]||0)+1;const skipped=Object.entries(why).map(([w,n])=>n+' '+w).join(', '),old=out.filter(c=>c.old).length;
 say(!out.length?'Drag on the ground to draw the '+(draft.k==='road'?'road':'wall')+'.':good.length+' new section'+(good.length===1?'':'s')+' · '+(good.length?price(cost):'no cost')+(skipped?' · red, will be skipped: '+skipped:'')+(old?' · blue, already there: '+old:'')+(good.length&&!can(cost)?' · '+lack(cost):''));
 const m=$('msg'),btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=fn;m.append(e)};
-if(good.length&&can(cost))btn('✔ Build',buildDraft);if(draft.stretches.length)btn('↶ Undo last stretch',()=>{draft.stretches.pop();showDraft()});
-if(draft.k==='road'&&old)btn('🧽 Remove '+old+' road tile'+(old>1?'s':''),()=>{const gone=new Set(out.filter(c=>c.old).map(c=>c.x+','+c.z));s.roads=s.roads.filter(p=>!gone.has(p.join()));s.res.stone+=gone.size;save();draft={k:'road',stretches:[]};drawRoads();showDraft()});
-btn('✖ Cancel',()=>{draft=null;tool=null;showDraft();ui();say('Cancelled.')})}
+if(good.length&&can(cost))btn('Build',buildDraft);if(draft.stretches.length)btn('↶ Undo last stretch',()=>{draft.stretches.pop();showDraft()});
+if(draft.k==='road'&&old)btn('Remove '+old+' road tile'+(old>1?'s':''),()=>{const gone=new Set(out.filter(c=>c.old).map(c=>c.x+','+c.z));s.roads=s.roads.filter(p=>!gone.has(p.join()));s.res.stone+=gone.size;save();draft={k:'road',stretches:[]};drawRoads();showDraft()});
+btn('Cancel',()=>{draft=null;tool=null;showDraft();ui();say('Cancelled.')})}
 function buildDraft(){const {good,cost}=plan(),k=draft.k;if(!good.length||!can(cost))return showDraft();for(const r in cost)s.res[r]-=cost[r];
 if(k==='road')for(const c of good)s.roads.push([c.x,c.z]);else for(const c of good){s.huts.push({k,x:c.x,z:c.z,n:0,l:1});place(k,c.x,c.z)}
 draft=null;tool=null;showDraft();save();ui();drawRoads();say(good.length+' section'+(good.length>1?'s':'')+' of '+B[k].n.toLowerCase()+' built.'+(k==='road'?'':' Tap a section to customise it.'))}

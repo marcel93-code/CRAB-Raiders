@@ -24,7 +24,7 @@ const style=()=>s.ui||'c';
 function setStyle(v){s.ui=v;save();for(const x of 'abc')document.body?.classList?.toggle('ui-'+x,x===v);fan.style.display='none';$('bar').classList?.remove('more')}
 const winToggle=k=>()=>wk===k?closeWin():openWin(k);
 const ACT={build:['🔨','Build',winToggle('build')],up:['⬆️','Upgrade',winToggle('up')],battle:['⚔️','Battle',winToggle('scout')],army:['🛡️','Army',winToggle('army')],
-tasks:['📋','Tasks',winToggle('tasks')],collect:['🧺','Collect ⭐',()=>collectAll()],bag:['🎒','Bag',winToggle('bag')],joust:['🏇','Joust',()=>joustOpen()],
+tasks:['📋','Tasks',winToggle('tasks')],collect:['🧺','Collect',()=>collectAll()],bag:['🎒','Bag',winToggle('bag')],joust:['🏇','Joust',()=>joustOpen()],
 castle:['🏰','Castle',()=>openMenu('castle')],workers:['👥','Workers',()=>openMenu('workers')],look:['🎨','Looks',winToggle('ui')],more:['⋯','More',()=>$('bar').classList.toggle('more')]};
 const hot={up:()=>upReady(),army:()=>armyReady(),tasks:()=>claimable()>0,joust:()=>s.joust?.day!==today()};
 const btns=[];function mkb(parent,k,cls){const [i,t,fn]=ACT[k],b=document.createElement('button');b.id=parent.id+'-'+k;b.textContent=i;const l=document.createElement('small');l.textContent=t;b.append(l);if(cls)b.className=cls;b.onclick=()=>{fan.style.display='none';fn()};parent.append(b);btns.push([b,k,cls]);return b}
@@ -34,8 +34,8 @@ for(const k of ['build','up','battle','army','tasks','collect','bag','joust','ca
 fab.textContent='🏰';fab.onclick=()=>{if(wk)closeWin();fan.style.display=fan.style.display==='none'?'':'none'};
 // in B the other menus sit behind "More"
 const LOOKS=[['a','A · Classic','The old rows of buttons.'],['b','B · Mobile strategy','Five big buttons along the bottom, shortcuts down the left side.'],['c','C · Quiet','One castle button. The city gets the whole screen.']];
-DRAW.ui=function(){winHead('🎨 Choose a look');for(const [v,n,d] of LOOKS){const a=card(win,style()===v?'✅':'🎨',n,[d]);if(style()!==v)wbtn(a,'Try it',()=>{setStyle(v);drawWin(true)})}};
-{const b=document.createElement('button');b.id='lookbtn';b.textContent='🎨 Looks';b.onclick=()=>openWin('ui');$('bar').append(b)}
+DRAW.ui=function(){winHead('Choose a look');for(const [v,n,d] of LOOKS){const a=card(win,style()===v?'✅':'🎨',n,[d]);if(style()!==v)wbtn(a,'Try it',()=>{setStyle(v);drawWin(true)})}};
+{const b=document.createElement('button');b.id='lookbtn';b.textContent='Looks';b.onclick=()=>openWin('ui');$('bar').append(b)}
 placeWin=function(){const shown=style()==='b'?nav:style()==='c'?fab:$('bar'),h=(shown?.offsetHeight||0)+20;win.style.bottom=h+'px';win.style.maxHeight=wk==='sel'?'56%':'calc(100% - '+(h+8)+'px)'};
 let dressAt=0;const uDress=dressUp;dressUp=function(){uDress();if(Date.now()-dressAt<600)return;dressAt=Date.now();const on=!!s.hub&&!war;rail.style.display=on?'':'none';nav.style.display=on&&style()==='b'?'':'none';fab.style.display=on&&style()==='c'?'':'none';if(!on)fan.style.display='none';
 const ready=readyHuts().length;for(const [b,k,cls] of btns){b.className=(cls||'')+(hot[k]?.()?' dot':'');if(k==='collect')b.style.display=ready?'':'none'}};

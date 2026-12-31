@@ -34,7 +34,7 @@ g.js("s.res.food=500;trainWorkers()"); shift(g,36e5); n=g.js("collectWorkers();r
 for q in range(2): g.js("for(const h of s.huts.slice())select(h.x,h.z);closeWin()"); g.step(20,render=False); closeP(g)
 T_('gift boxes of finished buildings open',g.js("return s.huts.every(h=>!h.gift)"))
 g.js("const h=s.huts.find(h=>h.k==='wood');select(h.x,h.z)"); g.step(3,render=False)
-r=g.js("const h=s.huts.find(h=>h.k==='wood');const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/➕/.test(b.textContent));if(b)b.click();return [h.n,!!b]"); T_('assign a villager with the button',r[0]==1,r)
+r=g.js("const h=s.huts.find(h=>h.k==='wood');const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^\\+/.test(b.textContent));if(b)b.click();return [h.n,!!b]"); T_('assign a villager with the button',r[0]==1,r)
 g.js("for(const h of s.huts)if(B[h.k].get&&!h.n&&idle()>0)h.n=1;save()")
 g.js("for(const h of s.huts)h.stock=0"); shift(g,18e5); T_('workers produce',g.js("return s.huts.filter(h=>h.n).every(h=>h.stock>0)"),g.js("return s.huts.map(h=>[h.k,h.n,+(h.stock||0).toFixed(1)])"))
 r=g.js("const h=s.huts.find(h=>h.k==='wood');h.stock=20;const a=s.res.wood;s.res.wood=10;collect(h);return s.res.wood"); T_('collect resources',r>=30,r)
@@ -50,7 +50,7 @@ q=g.js("return s.train.length"); shift(g,36e5*4); closeP(g); T_('recruit and fin
 # 5 research
 r=g.js("const k=Object.keys(RES)[0];const t=startResearch(k);return [k,t,!!s.study[k]]"); shift(g,36e5*200); closeP(g); T_('research starts and finishes',r[2] and g.js(f"return lvl('{r[0]}')")>=1,r)
 # 6 hero
-r=g.js("const a=heroLevel();s.heroXp=heroXp()+400;s.shards=60;buyStar('knight');return [a,heroLevel(),nxStars(),champ(),s.shards]"); closeP(g); T_('hero level and second hero',r[1]>r[0] and r[2]==1 and r[3]=='knight',r); g.js("s.champ='sea'")
+r=g.js("const a=heroLevel();s.heroXp=heroXp()+400;s.shards=60;buyStar('eel');return [a,heroLevel(),nxStars(),champ(),s.shards]"); closeP(g); T_('hero level and second hero',r[1]>r[0] and r[2]==1 and r[3]=='eel',r); g.js("s.champ='sea'")
 # 7 every window opens
 r=g.js("const bad=[];for(const k in DRAW){if(k==='raid')s.inv.plan=raidPlan();try{openWin(k);if(!win.textContent.trim())bad.push(k+' empty')}catch(e){bad.push(k+' '+e.message)}try{closeWin()}catch(e){}}s.inv.plan=null;return [Object.keys(DRAW).length,bad]"); g.step(5); T_('every window opens',not r[1],r)
 # 8 campaign: fight to the end
