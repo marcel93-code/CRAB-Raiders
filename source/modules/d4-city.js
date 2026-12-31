@@ -11,7 +11,7 @@ function lvMarks(){const want=new Set();if(!war&&s.hub)for(const h of s.huts){if
 if(!war&&s.hub&&!s.hallGift){const key='hall,'+(s.hl||0);want.add(key);if(!lvDeco.has(key)){const g=lvBuild({k:'hub',x:s.hub[0],z:s.hub[1],l:1+(s.hl||0)});g.scale.set(1.6,1.6,1.6);lvDeco.set(key,g)}}
 for(const [k,g] of lvDeco)if(!want.has(k)){sc.remove(g);lvDeco.delete(k)}}
 // walls turn from wood to stone to reinforced (the wall blocks are drawn with their own vertex colours, so they are tinted)
-const wallTint=[[1.2,.82,.46],[1,1,1],[.66,.72,.86]].map((c,i)=>{if(i===1)return wallMat;const m=wallMat.clone();m.color.setRGB(...c);return m});
+const wallTint=[[1.42,1.18,.82],[1,1,1],[.66,.72,.86]].map((c,i)=>{if(i===1)return wallMat;const m=wallMat.clone();m.color.setRGB(...c);return m});
 function wallColour(h,m){if(h.k==='sandwall')return;const want=wallTint[Math.min(3,h.l||1)-1];m.traverse(o=>{if(o.isMesh&&o.material&&o.material.vertexColors&&wallTint.includes(o.material))o.material=want})}
 // scaffolding with two builders hammering
 const lvCrew=new Map();

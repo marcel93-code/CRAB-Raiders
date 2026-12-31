@@ -20,12 +20,10 @@ shape.add(boxMesh(B3))};
 // keep each section's own height, iron bands and decoration on screen
 const wallDress=dressUp;dressUp=function(){let redo=false;s.huts.forEach((h,i)=>{const m=meshes[i+1];if(!m||!isW(h)||!m.userData.shape)return;const look0=[h.l||1,h.iron||0,h.deco||'',h.small||0].join();m.userData.h=h;if(m.userData.look!==look0){m.userData.look=look0;m.userData.sig='';redo=true}});wallDress();if(redo)link(s.huts.map((h,i)=>({k:h.k,x:h.x,z:h.z,m:meshes[i+1]})).filter(o=>o.m))};
 function replaceMesh(h){const i=s.huts.indexOf(h);sc.remove(meshes[i+1]);place(h.k,h.x,h.z);meshes[i+1]=meshes.pop()}
-const wallTools=tools;tools=function(h){wallTools(h);if(!isW(h)||h.build||h.dmg)return;const m=$('msg'),btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{fn();save();ui();select(h.x,h.z)};m.append(e)},buy=c=>{if(!can(c)){say(lack(c));return false}for(const r in c)s.res[r]-=c[r];return true};
-if(h.k!=='gatewall'){btn('Make a tower ('+price(B.tower.c)+')',()=>{if(!unlocked('tower'))return say('Towers need castle level '+UNLOCK.tower+'.');if(!buy(B.tower.c))return;h.k='tower';delete h.deco;delete h.iron;replaceMesh(h)});
-const sg={wood:15,stone:10};btn('Small gate ('+price(sg)+')',()=>{if(!buy(sg))return;h.k='gatewall';h.gp=0;h.small=1;replaceMesh(h)})}
-else if(h.small)btn('Close the gate (wall again)',()=>{h.k='wall';delete h.gp;delete h.small;replaceMesh(h)});
-if(!h.iron){const c={stone:20,gold:10};btn('Iron bands: +50% strength ('+price(c)+')',()=>{if(buy(c))h.iron=1})}
-const order=['','banner','torch','flowers'],next=order[(order.indexOf(h.deco||'')+1)%order.length],c=next?{wood:5}:null;btn(next?'Decorate: '+WDECO[next]+' (5 wood)':'Remove decoration',()=>{if(c&&!buy(c))return;if(next)h.deco=next;else delete h.deco})};
+const wallTools=tools;tools=function(h){wallTools(h);if(!isW(h)||h.build||h.dmg)return;const m=$('msg'),btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;/* whatever stops you is written under the buttons, after the window was drawn again */e.onclick=()=>{const why=fn();save();ui();select(h.x,h.z);if(why)we($('msg'),'div',why,'wnote')};m.append(e)},buy=c=>{if(!can(c))return false;for(const r in c)s.res[r]-=c[r];return true};
+if(h.k!=='gatewall'){const T1=towerFor(h),tc=B[T1].c;btn('Make a tower ('+price(tc)+')',()=>{if(!unlocked(T1))return'Towers need castle level '+UNLOCK[T1]+'.';if(!buy(tc))return lack(tc);wallToTower(h)});
+const sg={wood:15,stone:10};btn('Small gate ('+price(sg)+')',()=>{if(!buy(sg))return lack(sg);h.of=h.k;h.k='gatewall';h.gp=0;h.small=1;replaceMesh(h)})}
+else if(h.small)btn('Close the gate (wall again)',()=>{h.k=h.of||'wall';delete h.of;delete h.gp;delete h.small;replaceMesh(h)})};
 const wallBegin=begin;begin=function(from){wallBegin(from);for(const o of war?.st||[])if(o.src?.iron){o.hp*=1.5;o.max*=1.5}};
 // ---- Drawing a route: preview first, build when confirmed ----
 s.roads=s.roads||[];
@@ -52,7 +50,7 @@ if(draft.k==='road'&&old)btn('Remove '+old+' road tile'+(old>1?'s':''),()=>{cons
 btn('Cancel',()=>{draft=null;tool=null;showDraft();ui();say('Cancelled.')})}
 function buildDraft(){const {good,cost}=plan(),k=draft.k;if(!good.length||!can(cost))return showDraft();for(const r in cost)s.res[r]-=cost[r];
 if(k==='road')for(const c of good)s.roads.push([c.x,c.z]);else for(const c of good){s.huts.push({k,x:c.x,z:c.z,n:0,l:1});place(k,c.x,c.z)}
-draft=null;tool=null;showDraft();save();ui();drawRoads();say(good.length+' section'+(good.length>1?'s':'')+' of '+B[k].n.toLowerCase()+' built.'+(k==='road'?'':' Tap a section to customise it.'))}
+draft=null;tool=null;showDraft();save();ui();drawRoads();say(good.length+' section'+(good.length>1?'s':'')+' of '+B[k].n.toLowerCase()+' built.'+(k==='road'?'':' Tap a piece to make it a tower or a gate.'))}
 // grid steps from one point to the next
 function stepsTo(from,to){const out=[];let [x,z]=from,guard=0;while((x!==to[0]||z!==to[1])&&guard++<80){const dx=to[0]-x,dz=to[1]-z,both=Math.abs(dx)&&Math.abs(dz)&&Math.min(Math.abs(dx),Math.abs(dz))/Math.max(Math.abs(dx),Math.abs(dz))>.45;if(both||Math.abs(dx)>=Math.abs(dz))x+=Math.sign(dx)*2;if(both||Math.abs(dz)>Math.abs(dx))z+=Math.sign(dz)*2;out.push([x,z])}return out}
 let drawing=null;
